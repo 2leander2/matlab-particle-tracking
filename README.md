@@ -3,6 +3,9 @@
 ## About
 TODO
 
+## Running
+This project requires the MATLAB working directory to be set to the directory where the file is being executed. So if you're trying to execute the **src/tests/testReadVteyeTiff.m** for example, the have to change the current directory to **src/tests**.
+
 ## Project structure
 ```
 matlab-particle-tracking
