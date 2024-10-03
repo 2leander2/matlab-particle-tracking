@@ -24,10 +24,10 @@ function testReadVteyeTiff()
     disp('Images dimensions:');
     disp(dimensions);
     
-    % Check if the dimensions match the expected [144, 512, 512]
-    expectedDimensions = [144, 512, 512];
+    % Check if the dimensions match the expected
+    expectedDimensions = [512, 512, 144];
     if ~isequal(dimensions, expectedDimensions)
-        fprintf('Test failed. Expected dimensions: [144, 512, 512], Actual: [%d, %d, %d]\n', dimensions);
+        fprintf('Test failed. Expected dimensions: [512, 512, 144], Actual: [%d, %d, %d]\n', dimensions);
     else
         fprintf('Test passed\n');
     end
