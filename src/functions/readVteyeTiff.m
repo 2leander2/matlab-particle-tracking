@@ -1,43 +1,41 @@
-function image = readVteyeTiff(filePath)
+function images = readVteyeTiff(filePath)
     % This function reads a VTEye-style TIFF file using Bio-Formats in MATLAB.
+    % It supports 8-bit and 16-bit grayscale images.
     % Inputs:
-    %   fn: Filename of the TIFF file
+    %   filePath: Filename of the TIFF file
     % Outputs:
-    %   image: 3D image array (either uint8 or single, depending on the bit depth)
+    %   images: 3D image array (numImages x sizeY x sizeX)
 
+    % Add Bio-Formats MATLAB toolbox to the path
     addpath(genpath('../../toolboxes/bfmatlab'));
-
+    
     % Add Bio-Formats library to the Java class path
     bfCheckJavaPath();
 
-    % Create the Bio-Formats reader
     reader = bfGetReader(filePath);
 
-    % Get image dimensions
+    % Get image metadata
     numImages = reader.getImageCount();
     sizeX = reader.getSizeX();
     sizeY = reader.getSizeY();
     bitsPerPixel = reader.getBitsPerPixel();
 
-    % Determine the data type based on bits per pixel
-    if bitsPerPixel == 8
-        image = zeros(sizeY, sizeX, numImages, 'uint8');
-    else
-        image = zeros(sizeY, sizeX, numImages, 'single');
+    % Allocate memory for the image array
+    switch (bitsPerPixel)
+        case 8
+            images = zeros(numImages, sizeY, sizeX, 'uint8');
+        case 16
+            images = zeros(numImages, sizeY, sizeX, 'uint16');
+        otherwise
+            error('Unsupported bit depth: %d bits per pixel', bitsPerPixel);
     end
 
     % Read all the images
     for i = 1:numImages
         plane = bfGetPlane(reader, i);
-        if bitsPerPixel ~= 8
-            plane = single(plane);
-        end
-        image(:,:,i) = plane;
+        images(i,:,:) = plane;
     end
 
-    % Close the reader
     reader.close();
-
-    % Print success message
     fprintf('Successfully read the file: %s\n', filePath);
 end
