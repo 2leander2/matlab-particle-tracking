@@ -6,9 +6,6 @@ function images = readVteyeTiff(filePath)
     % Outputs:
     %   images: 3D image array (numImages x sizeY x sizeX)
 
-    % Add Bio-Formats MATLAB toolbox to the path
-    addpath(genpath('../../toolboxes/bfmatlab'));
-
     % Add Bio-Formats library to the Java class path
     bfCheckJavaPath();
 

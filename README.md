@@ -4,7 +4,13 @@
 TODO
 
 ## Running
-This project requires the MATLAB working directory to be set to the directory where the file is being executed. So if you're trying to execute the **src/tests/testReadVteyeTiff.m** for example, the have to change the current directory to **src/tests**.
+
+### Working directory
+This project requires the MATLAB working directory to be set to the directory where the file is being executed. So if you're trying to execute the **src/tests/testReadVteyeTiff.m** for example, the have to change the current directory to **src/tests**. For the **src/main.m** file, the directory has to be set to **src**.
+
+### Dependencies
+
+This project requires [Bio-Formats Toolbox](https://www.openmicroscopy.org/bio-formats/downloads/) to be added to the MATLAB path.
 
 ## Project structure
 ```
