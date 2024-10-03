@@ -15,13 +15,13 @@ function testReadVteyeTiff()
     addpath(genpath('../functions'));
 
     % Read the TIFF stack using the previously defined function
-    image = readVteyeTiff(tiffStack);
+    images = readVteyeTiff(tiffStack);
     
     % Get the dimensions of the image
-    dimensions = size(image);
+    dimensions = size(images);
     
     % Print the dimensions for verification
-    disp('Image dimensions:');
+    disp('Images dimensions:');
     disp(dimensions);
     
     % Check if the dimensions match the expected [144, 512, 512]

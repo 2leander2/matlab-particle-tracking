@@ -8,7 +8,7 @@ function images = readVteyeTiff(filePath)
 
     % Add Bio-Formats MATLAB toolbox to the path
     addpath(genpath('../../toolboxes/bfmatlab'));
-    
+
     % Add Bio-Formats library to the Java class path
     bfCheckJavaPath();
 
@@ -23,9 +23,9 @@ function images = readVteyeTiff(filePath)
     % Allocate memory for the image array
     switch (bitsPerPixel)
         case 8
-            images = zeros(numImages, sizeY, sizeX, 'uint8');
+            images = zeros(sizeY, sizeX, numImages, 'uint8');
         case 16
-            images = zeros(numImages, sizeY, sizeX, 'uint16');
+            images = zeros(sizeY, sizeX, numImages, 'uint16');
         otherwise
             error('Unsupported bit depth: %d bits per pixel', bitsPerPixel);
     end
@@ -33,7 +33,7 @@ function images = readVteyeTiff(filePath)
     % Read all the images
     for i = 1:numImages
         plane = bfGetPlane(reader, i);
-        images(i,:,:) = plane;
+        images(:,:,i) = plane;
     end
 
     reader.close();
