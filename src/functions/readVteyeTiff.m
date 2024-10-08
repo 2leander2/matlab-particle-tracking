@@ -1,10 +1,12 @@
 function images = readVteyeTiff(filePath)
+    % ----------------------------------------------------------------------------
     % This function reads a VTEye-style TIFF file using Bio-Formats in MATLAB.
     % It supports 8-bit and 16-bit grayscale images.
     % Inputs:
     %   filePath: Filename of the TIFF file
     % Outputs:
     %   images: 3D image array (numImages x sizeY x sizeX)
+    % ----------------------------------------------------------------------------
 
     % Add Bio-Formats library to the Java class path
     bfCheckJavaPath();
