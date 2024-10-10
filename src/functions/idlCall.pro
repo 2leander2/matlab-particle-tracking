@@ -24,9 +24,13 @@ pro idlCall, functionName, inputFiles
     ; Call the IDL function using call_function with the deserialized inputs
     result = call_function(functionName, inputs.toArray())
 
-    ; Serialize the output result and write to stdout
+    ; Serialize the output result and write to file
     serializedOutput = serializeArr(result)
-    writeu, 1, serializedOutput
+    openw, unit, 'C:\Users\Leand\Documents\repos\matlab-particle-tracking\src\functions\test_output.txt', /get_lun
+    writeu, unit, serializedOutput
+    close, unit
+
+    free_lun, unit
 end
 
 function readFileAsBytes, fileName

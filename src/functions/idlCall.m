@@ -1,4 +1,4 @@
-function arr = idlCall(idlFunction, idlPath, idlCallFilePath, varargin)
+function arr = idlCall(idlFunction, idlPath, idlCallFileDir, varargin)
     % ----------------------------------------------------------------------------
     % This function calls an IDL function with the specified arguments.
     % The function is called by executing a system command that compiles the idlCall.pro file
@@ -7,8 +7,8 @@ function arr = idlCall(idlFunction, idlPath, idlCallFilePath, varargin)
     % The output is deserialized and returned as a MATLAB array.
     % Inputs:
     %   idlFunction: The function to be executed in IDL (with format specifiers).
-    %   idlPath: Path to the IDL executable.
-    %   idlCallFilePath: Path to the idlCall.pro file.
+    %   idlPath: Path to the IDL executable. (x86)
+    %   idlCallFileDir: Path of the idlCall.pro directory.
     %   varargin: The input arrays to be passed to the IDL function.
     % Outputs:
     %   arr: The output array returned by the IDL function.
@@ -18,10 +18,13 @@ function arr = idlCall(idlFunction, idlPath, idlCallFilePath, varargin)
         error('Number of array args does not match the number of format specifiers in the IDL function call');
     end
 
-    % Write the serialized arrays to temporary files
-    tempFiles = cell(1, length(varargin));
-    for i = 1:length(varargin)
-        byteStream = serializeArr(varargin{i});
+    % Write the serialized arrays to temporary files. The first file is the output file.
+    tempFiles = cell(1, length(varargin) + 1);
+    tempFiles{1} = tempname;
+    fid = fopen(tempFiles{1}, 'wb');
+    fclose(fid);
+    for i = 2:length(varargin) + 1
+        byteStream = serializeArr(varargin{i - 1});
         
         tempFiles{i} = tempname;
         disp(tempFiles{i});
@@ -31,28 +34,56 @@ function arr = idlCall(idlFunction, idlPath, idlCallFilePath, varargin)
     end
 
     % Prepare the command to call the IDL function
-    escapedFunction = ['"', idlFunction, '"'];
-    commandParts = cell(1, length(tempFiles) + 1);
-    commandParts{1} = sprintf('%s -e "@%s & idlCall, %s"', idlPath, idlCallFilePath, escapedFunction);
-    for i = 1:length(tempFiles)
-        commandParts{i+1} = tempFiles{i};
-    end
-    command = strjoin(commandParts, ' ');
+    [idlDirPath, idlCallFileName, ~] = fileparts(idlCallFileDir);
+    idlDirPath = relToAbsPath(idlDirPath);
+    setenv('IDL_PATH', ['<IDL_DEFAULT>;' idlDirPath]);
+
+    tempFilesString = sprintf('''%s'', ', tempFiles{:});
+    tempFilesString = tempFilesString(1:end-2);
+    executeCommand = sprintf('%s, ''%s'', [ %s ]', idlCallFileName, idlFunction, tempFilesString);
+
+    idlCommands = [
+        ".compile " + idlCallFileName ...
+        executeCommand ...
+        "exit"
+    ];
+
+    % create temp .pro script at the same location as the idlCallFileDir
+    idlLauncherScript = fullfile(idlDirPath, 'idlScript.pro');
+    fid = fopen(idlLauncherScript, 'w');
+    fprintf(fid, '%s\n', idlCommands);
+    fclose(fid);
 
     % Call the IDL function
-    [status, output] = system(command);
+    [status, output] = system(sprintf('"%s" -e "@%s"', idlPath, idlLauncherScript));
 
-    if status ~= 0
+    if status ~= 0 || isempty(output) || contains(output, 'Error')
+        delete(idlLauncherScript);
         error('IDL call failed with message: %s', output);
     end
 
+    outputFile = fopen(tempFiles{1}, 'rb');
+    outputData = fread(outputFile, inf, 'uint8');
+    fclose(outputFile);
+    if isempty(outputData)
+        delete(idlLauncherScript);
+        error('IDL call failed with message: %s', output);
+    end
     % Deserialize and set the output array
-    arr = deserializeArr(output);
+    arr = deserializeArr(outputData);
 
     % Clean up temporary files
+    delete(idlLauncherScript);
     for i = 1:length(tempFiles)
         delete(tempFiles{i});
     end
+end
+
+function absPath = relToAbsPath(relPath)
+    currentDir = pwd;
+    cd(relPath)
+    absPath = pwd;
+    cd(currentDir);
 end
 
 function byteStream = serializeArr(arr)
