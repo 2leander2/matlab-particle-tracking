@@ -27,7 +27,7 @@ function testBpass3d()
     % Calculate the maximum absolute difference
     absDifference = abs(imagesBpassed(:,:,1) - imagesBpassedIdl(:,:,1));
     maxDifference = max(absDifference);
-    figure, surf(absDifference), shading 'interp';
+    figure, surf(absDifference), shading 'interp', shading;
     
     % Find the linear index of the maximum difference
     maxDiffIndexLinear = find(absDifference == maxDifference);
