@@ -95,9 +95,11 @@ function res = bpass3d(image, lnoise, lobject, varargin)
             padyw = round(max(lobject(2), 2 * bb));
             padzw = round(max(lobject(3), 2 * bb));
         end
-
-        % Compute the average intensity for padding (same as IDL)
-        ave = mean(reshape(single(image), [], nf), 1);
+        
+        ave = zeros(nf, 1, 'single');
+        for i = 1:nf
+            ave(i) = sum(image(:, :, i), 'all', 'double') / (nx * ny);
+        end
         g = zeros(nx + 2 * padxw, ny + 2 * padyw, nf + 2 * padzw, 'single');
         g(:, :, 1:padzw) = ave(1);
         g(:, :, nf + padzw + 1:end) = ave(end);
@@ -121,18 +123,21 @@ function res = bpass3d(image, lnoise, lobject, varargin)
 
     % X and Y convolutions
     for i = padzw + 1:nf - padzw
-        g(:, :, i) = convn(g(:, :, i), gx, 'same');
-        g(:, :, i) = convn(g(:, :, i), gy, 'same');
+        g(:, :, i) = padConvn(g(:, :, i), gx);
+        g(:, :, i) = padConvn(g(:, :, i), gy);
 
-        b(:, :, i) = convn(b(:, :, i), bx, 'same');
-        b(:, :, i) = convn(b(:, :, i), by, 'same');
+        b(:, :, i) = padConvn(b(:, :, i), bx);
+        b(:, :, i) = padConvn(b(:, :, i), by);
     end
 
     % Z convolution (perform across slices)
+    % fprintf('%.16f\n', sum(squeeze(g(1, :, :)), 'all', 'double'));
     for i = padxw + 1:nx - padxw
-        g(i, :, :) = convn(reshape(g(i, :, :), ny, nf), gz, 'same');
-        b(i, :, :) = convn(reshape(b(i, :, :), ny, nf), bz, 'same');
+        g(i, :, :) = idlLikeConvol(squeeze(g(i, :, :)), gz);
+        b(i, :, :) = idlLikeConvol(squeeze(b(i, :, :)), bz);
     end
+
+    fprintf('%.16f\n', sum(g, 'all', 'double'));
 
     % Remove padding if added
     if ~nopad
@@ -149,4 +154,47 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     else
         res = max(g / factor, 0);  % Thresholding to avoid negative values
     end
+end
+
+function padded = padConvn(image, kernel)
+    % ----------------------------------------------------------------------------
+    % 'Valid' convolution with padding, imitating the behavior of the 'convol' function in IDL.
+    % Inputs:
+    %   image  - 2D array representing the input image
+    %   kernel - 2D array representing the convolution kernel
+    % Outputs:
+    %   padded - 2D array representing the padded image
+    % ----------------------------------------------------------------------------
+    
+    % Get the size of the image and kernel
+    [m, n] = size(image);
+    
+    % Convolve the image with the kernel
+    convolved = convn(image, kernel, 'valid');
+
+    % Pad the image with zeros
+    padded = padarray(convolved, [floor((m-size(convolved,1))/2), floor((n-size(convolved,2))/2)], 0, 'both');
+end
+
+function result = idlLikeConvol(image, kernel)
+    [m, n] = size(image);
+    [km, kn] = size(kernel);
+    
+    % Ensure kernel is odd-sized
+    if mod(km, 2) == 0 || mod(kn, 2) == 0
+        error('Kernel dimensions must be odd');
+    end
+    
+    % Pad the image
+    padded = padarray(image, [(km-1)/2, (kn-1)/2]);
+    
+    % Flip the kernel for correlation (equivalent to convolution with flipped kernel)
+    kernel = rot90(kernel, 2);
+    
+    % Perform convolution using conv2 (faster than nested loops)
+    result = conv2(padded, kernel, 'valid');
+    
+    % Handle edge effects
+    result(:, 1) = 0;
+    result(:, end) = 0;
 end
