@@ -13,6 +13,7 @@ function testBpass3d()
 
     % Add the functions folder to the MATLAB path where the bpass3d function is located
     addpath(genpath('../functions'));
+    addpath("C:\Program Files\MATLAB\R2024a\toolbox\bfmatlab");
 
     imagesRaw = readVteyeTiff(tiffStackRaw);
     imagesBpassedIdl = readVteyeTiff(tiffStackBpassed);
@@ -20,11 +21,13 @@ function testBpass3d()
     % Apply the bpass3d filter
     imagesBpassed = uint16(bpass3d(imagesRaw, lnoise, lobject));
 
-    imshowpair(imagesBpassed(:,:,1), imagesBpassedIdl(:,:,1), "diff");
+    figure, imshow(imagesBpassed(:,:,1), []);
+    figure, imshow(imagesBpassedIdl(:,:,1),[]);
 
     % Calculate the maximum absolute difference
-    absDifference = abs(imagesBpassed(:) - imagesBpassedIdl(:));
+    absDifference = abs(imagesBpassed(:,:,1) - imagesBpassedIdl(:,:,1));
     maxDifference = max(absDifference);
+    figure, surf(absDifference), shading 'interp';
     
     % Find the linear index of the maximum difference
     maxDiffIndexLinear = find(absDifference == maxDifference);
