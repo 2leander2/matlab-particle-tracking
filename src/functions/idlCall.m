@@ -5,6 +5,10 @@ function arr = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     % and then calls the specified IDL function with the arguments.
     % The input arrays are serialized into temporary files and passed to IDL.
     % The output is deserialized and returned as a MATLAB array.
+    % Known issues/limitations:
+    % - The code is ugly and needs to be refactored.
+    % - Sometimes, when IDL executes quickly, the idlLauncherScript cannot be deleted.
+    % - As of right now, the function parameters only support arrays. The implementation of other types is trivial.
     % Inputs:
     %   idlFunction: The function to be executed in IDL (with format specifiers).
     %   idlPath: Path to the IDL executable. (x86)
