@@ -15,15 +15,15 @@ function testBpass3d()
     addpath(genpath('../functions'));
 
     imagesRaw = readVteyeTiff(tiffStackRaw);
-    imagesBpassedIDL = readVteyeTiff(tiffStackBpassed);
+    imagesBpassedIdl = readVteyeTiff(tiffStackBpassed);
 
     % Apply the bpass3d filter
     imagesBpassed = uint16(bpass3d(imagesRaw, lnoise, lobject));
 
-    % imshowpair(imagesBpassed(:,:,1), imagesBpassedIDL(:,:,1), "diff");
+    imshowpair(imagesBpassed(:,:,1), imagesBpassedIdl(:,:,1), "diff");
 
     % Calculate the maximum absolute difference
-    absDifference = abs(imagesBpassed(:) - imagesBpassedIDL(:));
+    absDifference = abs(imagesBpassed(:) - imagesBpassedIdl(:));
     maxDifference = max(absDifference);
     
     % Find the linear index of the maximum difference

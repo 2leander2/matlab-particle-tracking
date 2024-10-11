@@ -7,15 +7,15 @@ function testWriteTiffStack()
     tiffStackWrite = '../../data/test_tiff_stacks/write_test.tif';
     
     % Read the original image stack
-    image = readVteyeTiff(tiffStackRead);
+    images = readVteyeTiff(tiffStackRead);
     
     % Write the test image stack to a TIFF file
-    writeTiffStack(image, tiffStackWrite);
+    writeTiffStack(images, tiffStackWrite);
     
     % Read the written TIFF file
-    writtenImage = readVteyeTiff(tiffStackWrite);
+    writtenImages = readVteyeTiff(tiffStackWrite);
     
     % Compare the original and written images
-    assert(isequal(writtenImage, image), 'The written image is not the same as the original image.');
+    assert(isequal(writtenImages, images), 'The written image is not the same as the original image.');
     fprintf('Test passed.\n');
 end
