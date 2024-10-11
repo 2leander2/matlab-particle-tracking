@@ -77,6 +77,8 @@ function arr = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     % Call the IDL function
     [status, output] = system(sprintf('"%s" -e "@%s"', idlPath, idlLauncherScript));
 
+    disp(output);
+
     if status ~= 0 || isempty(output) || contains(output, 'Error')
         delete(idlLauncherScript);
         error('IDL call failed with message: %s', output);
