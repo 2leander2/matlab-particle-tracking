@@ -123,11 +123,11 @@ function res = bpass3d(image, lnoise, lobject, varargin)
 
     % X and Y convolutions
     for i = padzw + 1:nf - padzw
-        g(:, :, i) = padConvn(g(:, :, i), gx);
-        g(:, :, i) = padConvn(g(:, :, i), gy);
+        g(:, :, i) = idlLikeConv(g(:, :, i), gx);
+        g(:, :, i) = idlLikeConv(g(:, :, i), gy);
 
-        b(:, :, i) = padConvn(b(:, :, i), bx);
-        b(:, :, i) = padConvn(b(:, :, i), by);
+        b(:, :, i) = idlLikeConv(b(:, :, i), bx);
+        b(:, :, i) = idlLikeConv(b(:, :, i), by);
     end
 
     % Z convolution (perform across slices)
@@ -156,45 +156,9 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     end
 end
 
-function padded = padConvn(image, kernel)
-    % ----------------------------------------------------------------------------
-    % 'Valid' convolution with padding, imitating the behavior of the 'convol' function in IDL.
-    % Inputs:
-    %   image  - 2D array representing the input image
-    %   kernel - 2D array representing the convolution kernel
-    % Outputs:
-    %   padded - 2D array representing the padded image
-    % ----------------------------------------------------------------------------
-    
-    % Get the size of the image and kernel
+function convolved = idlLikeConv(image, kernel)
     [m, n] = size(image);
-    
-    % Convolve the image with the kernel
     convolved = convn(image, kernel, 'valid');
-
     % Pad the image with zeros
-    padded = padarray(convolved, [floor((m-size(convolved,1))/2), floor((n-size(convolved,2))/2)], 0, 'both');
-end
-
-function result = idlLikeConvol(image, kernel)
-    [m, n] = size(image);
-    [km, kn] = size(kernel);
-    
-    % Ensure kernel is odd-sized
-    if mod(km, 2) == 0 || mod(kn, 2) == 0
-        error('Kernel dimensions must be odd');
-    end
-    
-    % Pad the image
-    padded = padarray(image, [(km-1)/2, (kn-1)/2]);
-    
-    % Flip the kernel for correlation (equivalent to convolution with flipped kernel)
-    kernel = rot90(kernel, 2);
-    
-    % Perform convolution using conv2 (faster than nested loops)
-    result = conv2(padded, kernel, 'valid');
-    
-    % Handle edge effects
-    result(:, 1) = 0;
-    result(:, end) = 0;
+    convolved = padarray(convolved, [floor((m-size(convolved,1))/2), floor((n-size(convolved,2))/2)], 0, 'both');
 end

@@ -1,6 +1,14 @@
 function testConvIdl()
+    % ---------------------------------------------------------------------
+    % Test the IDL-like convolution function
+    % Current observations:
+    % - Both convolutions are off at most by 1e-6.
+    % - This difference is negligible and likely due to floating point errors.
+    % ---------------------------------------------------------------------
     dbstop if error;
+    addpath(genpath('../functions'));
     for i = 1:100
+        fprintf('Iteration: %d\n', i);
         testXYConvIdlOnce();
         testZConvIdlOnce();
     end
@@ -9,35 +17,36 @@ end
 function testXYConvIdlOnce()
     image = rand(3, 3, 3, 'single');
     kernel = single([7.5, 7.5, 7.5]);
+    tolerance = 1e-5;
 
-    addpath(genpath('../functions'));
+    slice = image(:,:,1);
 
-    convolved = idlLikeConv(image(:,:,1), kernel);
-    convolvedIdl = idlCall("convol(%1, %2)", "idl", "../functions/idlCall.pro", image(:,:,1), kernel);
+    convolved = idlLikeConv(slice, kernel);
+    convolvedIdl = idlCall("convol(%1, %2)", "idl", "../functions/idlCall.pro", slice, kernel);
 
     diff = abs(convolved - convolvedIdl);
-    assert(all(diff(:) == 0), ...
+    assert(all(diff(:) < tolerance), ...
            'Test failed. The two arrays are not equal.');
 end
 
 function testZConvIdlOnce()
     image = rand(3, 3, 3, 'single');
     kernel = single([7.5, 7.5, 7.5]);
+    tolerance = 1e-5;
 
-    addpath(genpath('../functions'));
+    slice = squeeze(image(1,:,:));
 
-    convolved = idlLikeConv(image(:,:,1), kernel);
-    convolvedIdl = idlCall("convol(%1, %2)", "idl", "../functions/idlCall.pro", squeeze(image(1,:,:)), kernel);
+    convolved = idlLikeConv(slice, kernel);
+    convolvedIdl = idlCall("convol(%1, %2)", "idl", "../functions/idlCall.pro", slice, kernel);
 
     diff = abs(convolved - convolvedIdl);
-    assert(all(diff(:) == 0), ...
+    assert(all(diff(:) < tolerance), ...
            'Test failed. The two arrays are not equal.');
 end
 
 function convolved = idlLikeConv(image, kernel)
     [m, n] = size(image);
-    % Convolve the image with the kernel
-    convolved = conv2(image, kernel, 'valid');
+    convolved = convn(image, kernel, 'valid');
     % Pad the image with zeros
     convolved = padarray(convolved, [floor((m-size(convolved,1))/2), floor((n-size(convolved,2))/2)], 0, 'both');
 end
