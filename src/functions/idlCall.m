@@ -1,4 +1,4 @@
-function arr = idlCall(idlFunction, idlPath, idlCallFileDir, varargin)
+function arr = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     % ----------------------------------------------------------------------------
     % This function calls an IDL function with the specified arguments.
     % The function is called by executing a system command that compiles the idlCall.pro file
@@ -8,7 +8,7 @@ function arr = idlCall(idlFunction, idlPath, idlCallFileDir, varargin)
     % Inputs:
     %   idlFunction: The function to be executed in IDL (with format specifiers).
     %   idlPath: Path to the IDL executable. (x86)
-    %   idlCallFileDir: Path of the idlCall.pro directory.
+    %   idlCallFile: Path of the idlCall.pro file.
     %   varargin: The input arrays to be passed to the IDL function.
     % Outputs:
     %   arr: The output array returned by the IDL function.
@@ -27,16 +27,32 @@ function arr = idlCall(idlFunction, idlPath, idlCallFileDir, varargin)
         byteStream = serializeArr(varargin{i - 1});
         
         tempFiles{i} = tempname;
-        disp(tempFiles{i});
         fid = fopen(tempFiles{i}, 'wb');
         fwrite(fid, byteStream, 'uint8');
         fclose(fid);
     end
 
     % Prepare the command to call the IDL function
-    [idlDirPath, idlCallFileName, ~] = fileparts(idlCallFileDir);
-    idlDirPath = relToAbsPath(idlDirPath);
-    setenv('IDL_PATH', ['<IDL_DEFAULT>;' idlDirPath]);
+    [idlCallFileDir, idlCallFileName, ~] = fileparts(idlCallFile);
+    idlCallFileDir = relToAbsPath(idlCallFileDir);
+    setenv('IDL_PATH', ['<IDL_DEFAULT>;' idlCallFileDir]);
+
+    % Copy the content of the idlCallFile into a string
+    idlCallFileContent = fileread(idlCallFile);
+    % Replace "FUNCTION_NAME" with the actual function name
+    idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME', extractBetween(idlFunction, 1, strfind(idlFunction, '(') - 1));
+    % Replace "ARRAY_INPUTS" with inputs[0], inputs[1], inputs[2], ...
+    inputsStr = '';
+    for i = 1:length(varargin)
+        inputsStr = strcat(inputsStr, sprintf('inputs[%d], ', i - 1));
+    end
+    idlCallFileContent = strrep(idlCallFileContent, 'ARRAY_INPUTS', inputsStr(1:end-1));
+
+    idlCallFileContent = strrep(idlCallFileContent, idlCallFileName, strcat(idlCallFileName, '_temp'));
+    idlCallFileName = strcat(idlCallFileName, '_temp');
+    idlCallFile = fopen(fullfile(idlCallFileDir, strcat(idlCallFileName, ".pro")), 'w');
+    fprintf(idlCallFile, '%s', idlCallFileContent);
+    fclose(idlCallFile);
 
     tempFilesString = sprintf('''%s'', ', tempFiles{:});
     tempFilesString = tempFilesString(1:end-2);
@@ -49,7 +65,7 @@ function arr = idlCall(idlFunction, idlPath, idlCallFileDir, varargin)
     ];
 
     % create temp .pro script at the same location as the idlCallFileDir
-    idlLauncherScript = fullfile(idlDirPath, 'idlScript.pro');
+    idlLauncherScript = fullfile(idlCallFileDir, 'idlScript.pro');
     fid = fopen(idlLauncherScript, 'w');
     fprintf(fid, '%s\n', idlCommands);
     fclose(fid);
@@ -72,8 +88,8 @@ function arr = idlCall(idlFunction, idlPath, idlCallFileDir, varargin)
     % Deserialize and set the output array
     arr = deserializeArr(outputData);
 
-    % Clean up temporary files
     delete(idlLauncherScript);
+    delete(fullfile(idlCallFileDir, strcat(idlCallFileName, ".pro")));
     for i = 1:length(tempFiles)
         delete(tempFiles{i});
     end
@@ -101,27 +117,26 @@ function byteStream = serializeArr(arr)
     %   byteStream - The serialized byte stream
     % ----------------------------------------------------------------------------
     dataType = class(arr);
+    % Below are all the data types supported by IDL.
     switch dataType
-        case 'double'
+        case 'uint8'
             dataType = uint8(1);
-        case 'single'
-            dataType = uint8(2);
-        case 'int8'
-            dataType = uint8(3);
         case 'int16'
-            dataType = uint8(4);
+            dataType = uint8(2);
+        case 'uint16'
+            dataType = uint8(3);
         case 'int32'
+            dataType = uint8(4);
+        case 'uint32'
             dataType = uint8(5);
         case 'int64'
             dataType = uint8(6);
-        case 'uint8'
-            dataType = uint8(7);
-        case 'uint16'
-            dataType = uint8(8);
-        case 'uint32'
-            dataType = uint8(9);
         case 'uint64'
-            dataType = uint8(10);
+            dataType = uint8(7);
+        case 'single'
+            dataType = uint8(8);
+        case 'double'
+            dataType = uint8(9);
         otherwise
             error('Unsupported data type');
     end
@@ -148,6 +163,7 @@ function arr = deserializeArr(byteStream)
     %   arr - The deserialized MATLAB array
     % ----------------------------------------------------------------------------
     
+    byteStream = uint8(byteStream);
     dataType = byteStream(1);
     numDims = double(byteStream(2));
     dimSizes = zeros(1, numDims, 'uint32');
@@ -160,25 +176,23 @@ function arr = deserializeArr(byteStream)
     
     switch dataType
         case 1
-            arr = typecast(byteStream(idx:end), 'double');
+            arr = byteStream(idx:end);
         case 2
-            arr = typecast(byteStream(idx:end), 'single');
-        case 3
-            arr = typecast(byteStream(idx:end), 'int8');
-        case 4
             arr = typecast(byteStream(idx:end), 'int16');
-        case 5
-            arr = typecast(byteStream(idx:end), 'int32');
-        case 6
-            arr = typecast(byteStream(idx:end), 'int64');
-        case 7
-            arr = byteStream(idx:end);  % uint8 data doesn't need typecast
-        case 8
+        case 12
             arr = typecast(byteStream(idx:end), 'uint16');
-        case 9
+        case 3
+            arr = typecast(byteStream(idx:end), 'int32');
+        case 13
             arr = typecast(byteStream(idx:end), 'uint32');
-        case 10
+        case 14
+            arr = typecast(byteStream(idx:end), 'int64');
+        case 15
             arr = typecast(byteStream(idx:end), 'uint64');
+        case 4
+            arr = typecast(byteStream(idx:end), 'single');
+        case 5
+            arr = typecast(byteStream(idx:end), 'double');
         otherwise
             error('Unsupported data type in deserialization');
     end
