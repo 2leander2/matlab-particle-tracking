@@ -16,8 +16,8 @@ function testBpass3d()
 
     imagesRaw = readVteyeTiff(tiffStackRaw);
     imagesRaw = single(imagesRaw);
-    imagesBpassedIdlBridge = idlCall("bpass3d(%1, %2, %3)", "idl", "../functions/idlCall.pro", imagesRaw, lnoise, lobject);
     imagesBpassed = bpass3d(imagesRaw, lnoise, lobject);
+    imagesBpassedIdlBridge = idlCall("bpass3d(%1, %2, %3)", "idl", "../functions/idlCall.pro", imagesRaw, lnoise, lobject);
 
     absDifference = abs(imagesBpassed(:,:,1) - imagesBpassedIdlBridge(:,:,1));
     meanDifference = mean(absDifference(:));
