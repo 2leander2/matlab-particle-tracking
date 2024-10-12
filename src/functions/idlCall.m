@@ -202,6 +202,6 @@ function arr = deserializeArr(byteStream)
         otherwise
             error('Unsupported data type in deserialization');
     end
-    
+    % Known issue: On some arrays, like gx and gy from bpass3d, this does not work.
     arr = reshape(arr, dimSizes);
 end

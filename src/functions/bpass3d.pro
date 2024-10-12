@@ -127,7 +127,7 @@ function bpass3d, image, lnoise, lobject, noclip=noclip, nopad = nopad
     
     ; pad out the array with average values of corresponding frames
     ave = fltarr(nf)
-    for i = 0,nf-1 do ave(i) = total(image(*,*,i), /double)/(nx*ny)
+    for i = 0,nf-1 do ave(i) = total(image(*,*,i))/(nx*ny)
     g = fltarr(nx+(2*padxw),ny+(2*padyw),nf+(2*padzw))
     g(*,*,0:padzw-1) = ave(0)
     g(*,*,nf-padzw:*) = ave(nf-1)
@@ -160,8 +160,6 @@ function bpass3d, image, lnoise, lobject, noclip=noclip, nopad = nopad
     g(i,*,*) = convol( reform(g(i,*,*)), gz )
     b(i,*,*) = convol( reform(b(i,*,*)), bz )
   endfor
-
-  print, total(g, /double), FORMAT='(F32.16)'
 
   if not keyword_set(nopad) then begin
     g = g(padxw:nx-padxw-1,padyw:ny-padyw-1,padzw:nf-padzw-1)

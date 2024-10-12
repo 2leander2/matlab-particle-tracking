@@ -98,7 +98,7 @@ function res = bpass3d(image, lnoise, lobject, varargin)
         
         ave = zeros(nf, 1, 'single');
         for i = 1:nf
-            ave(i) = sum(image(:, :, i), 'all', 'double') / (nx * ny);
+            ave(i) = sum(image(:, :, i), 'all') / (nx * ny);
         end
         g = zeros(nx + 2 * padxw, ny + 2 * padyw, nf + 2 * padzw, 'single');
         g(:, :, 1:padzw) = ave(1);
@@ -131,13 +131,10 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     end
 
     % Z convolution (perform across slices)
-    % fprintf('%.16f\n', sum(squeeze(g(1, :, :)), 'all', 'double'));
     for i = padxw + 1:nx - padxw
-        g(i, :, :) = idlLikeConvol(squeeze(g(i, :, :)), gz);
-        b(i, :, :) = idlLikeConvol(squeeze(b(i, :, :)), bz);
+        g(i, :, :) = idlLikeConv(squeeze(g(i, :, :)), gz');
+        b(i, :, :) = idlLikeConv(squeeze(b(i, :, :)), bz);
     end
-
-    fprintf('%.16f\n', sum(g, 'all', 'double'));
 
     % Remove padding if added
     if ~nopad
