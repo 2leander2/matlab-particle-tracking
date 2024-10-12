@@ -9,9 +9,12 @@ function testConvIdl()
     addpath(genpath('../functions'));
     for i = 1:100
         fprintf('Iteration: %d\n', i);
+        fprintf('Testing XY convolution...\n');
         testXYConvIdlOnce();
+        fprintf('Testing Z convolution...\n');
         testZConvIdlOnce();
     end
+    fprintf('All tests passed.\n');
 end
 
 function testXYConvIdlOnce()
@@ -27,6 +30,7 @@ function testXYConvIdlOnce()
     diff = abs(convolved - convolvedIdl);
     assert(all(diff(:) < tolerance), ...
            'Test failed. The two arrays are not equal.');
+    fprintf('Test passed.\n');
 end
 
 function testZConvIdlOnce()
@@ -42,6 +46,7 @@ function testZConvIdlOnce()
     diff = abs(convolved - convolvedIdl);
     assert(all(diff(:) < tolerance), ...
            'Test failed. The two arrays are not equal.');
+    fprintf('Test passed.\n');
 end
 
 function convolved = idlLikeConv(image, kernel)
