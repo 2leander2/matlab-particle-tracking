@@ -30,15 +30,13 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     bb = single(lnoise(1));
     w = round(max(lobject(1), 2 * bb));
     N = 2 * w + 1;
-    r = (0:N-1) - w;
-    r = r / (2 * bb);
+    r = (single(0:N - 1) - w) / (2 * bb);
 
     gx = exp(-r.^2);
-    gx = gx / sum(gx);  % Normalize Gaussian kernel
-    bx = -ones(N, 1, 'single') / N;  % Boxcar filter (uniform subtraction)
-
-    % Compute scaling factor for output normalization
-    factor = (sum(gx.^2) - 1 / N);
+    gx = gx / sum(gx);
+    bx = ones(1, N, 'single') * (-1 / N);
+    
+    factor = sum(gx.^2) - 1 / N;
 
     % Handle Y- and Z-direction filters, similar to X
     if isscalar(lnoise)
@@ -51,27 +49,23 @@ function res = bpass3d(image, lnoise, lobject, varargin)
         bb = single(lnoise(2));
         w = round(max(lobject(2), 2 * bb));
         N = 2 * w + 1;
-        r = (0:N-1) - w;
-        r = r / (2 * bb);
+        r = (single(0:N - 1) - w) / (2 * bb);
 
         gy = exp(-r.^2);
         gy = gy / sum(gy);  % Normalize Gaussian kernel for Y
         gy = gy';
-        by = -ones(N, 1, 'single') / N;
+        by = ones(1, N, 'single') * (-1 / N);
         by = by';
 
         % Z-direction masks
         bb = single(lnoise(3));
         w = round(max(lobject(3), 2 * bb));
         N = 2 * w + 1;
-        r = (0:N-1) - w;
-        r = r / (2 * bb);
+        r = (single(0:N - 1) - w) / (2 * bb);
 
         gz = exp(-r.^2);
         gz = gz / sum(gz);  % Normalize Gaussian kernel for Z
-        gz = gz';
-        bz = -ones(N, 1, 'single') / N;
-        bz = bz';
+        bz = ones(1, N, 'single') * (-1 / N);
     end
 
     % Get image size
@@ -96,7 +90,7 @@ function res = bpass3d(image, lnoise, lobject, varargin)
             padzw = round(max(lobject(3), 2 * bb));
         end
         
-        ave = zeros(nf, 1, 'single');
+        ave = zeros(1, nf, 'single');
         for i = 1:nf
             ave(i) = sum(image(:, :, i), 'all') / (nx * ny);
         end
@@ -132,7 +126,7 @@ function res = bpass3d(image, lnoise, lobject, varargin)
 
     % Z convolution (perform across slices)
     for i = padxw + 1:nx - padxw
-        g(i, :, :) = idlLikeConv(squeeze(g(i, :, :)), gz');
+        g(i, :, :) = idlLikeConv(squeeze(g(i, :, :)), gz);
         b(i, :, :) = idlLikeConv(squeeze(b(i, :, :)), bz);
     end
 

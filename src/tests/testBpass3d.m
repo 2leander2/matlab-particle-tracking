@@ -8,16 +8,16 @@ function testBpass3d()
     dbstop if error;
     tiffStackRaw = '../../data/test_tiff_stacks/write_test.tif';
 
-    lnoise = [1, 1, 1];
-    lobject = [7.5, 7.5, 7.5];
+    lnoise = [2, 1, 1];
+    lobject = [15, 15, 9];
     tolerance = 1e-2;
 
     addpath(genpath('../functions'));
 
     imagesRaw = readVteyeTiff(tiffStackRaw);
-    imagesRaw = single(imagesRaw);
-    imagesBpassed = bpass3d(imagesRaw, lnoise, lobject);
-    imagesBpassedIdlBridge = idlCall("bpass3d(%1, %2, %3)", "idl", "../functions/idlCall.pro", imagesRaw, lnoise, lobject);
+    imagesBpassed = uint16(bpass3d(imagesRaw, lnoise, lobject));
+    % imagesBpassedIdlBridge = idlCall("bpass3d(%1, %2, %3)", "idl", "../functions/idlCall.pro", imagesRaw, lnoise, lobject);
+    imagesBpassedIdlBridge = readVteyeTiff('../../data/test_tiff_stacks_idl/write_test_bpass.tif');
 
     absDifference = abs(imagesBpassed(:,:,1) - imagesBpassedIdlBridge(:,:,1));
     meanDifference = mean(absDifference(:));
