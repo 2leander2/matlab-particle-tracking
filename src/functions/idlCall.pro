@@ -1,4 +1,4 @@
-pro idlCall, functionName, inputFiles
+pro idlCall, inputFiles
     compile_opt idl2
     ; ----------------------------------------------------------------------------
     ; This procedure is called by the MATLAB code to execute an IDL function

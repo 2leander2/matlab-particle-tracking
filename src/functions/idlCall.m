@@ -23,7 +23,7 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     tempFiles = createTempFiles(varargin{:});
 
     tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, varargin{:});
-    idlLauncherScriptFile = createIdlLauncherScriptFile(idlFunction, tempIdlCallFile, tempFiles);
+    idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, tempFiles);
 
     [status, output] = callLaunchCommand(idlPath, idlLauncherScriptFile);
     disp(output);
@@ -78,13 +78,13 @@ function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, vara
     fclose(fid);
 end
 
-function idlLauncherScriptFile = createIdlLauncherScriptFile(idlFunction, tempIdlCallFile, tempFiles)
+function idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, tempFiles)
     [tempIdlCallFileDir, tempIdlCallFileName, ~] = fileparts(tempIdlCallFile);
     tempIdlCallFileDir = relToAbsPath(tempIdlCallFileDir);
 
     tempFilesString = sprintf('''%s'', ', tempFiles{:});
     tempFilesString = tempFilesString(1:end-2);
-    executeCommand = sprintf('%s, ''%s'', [ %s ]', tempIdlCallFileName, idlFunction, tempFilesString);
+    executeCommand = sprintf('%s, [ %s ]', tempIdlCallFileName, tempFilesString);
 
     idlCommands = [
         ".compile " + tempIdlCallFileName ...
