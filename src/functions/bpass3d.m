@@ -30,11 +30,11 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     bb = single(lnoise(1));
     w = round(max(lobject(1), 2 * bb));
     N = 2 * w + 1;
-    r = (single(0:N - 1) - w) / (2 * bb);
+    r = (single(0:N - 1)' - w) / (2 * bb);
 
     gx = exp(-r.^2);
     gx = gx / sum(gx);
-    bx = ones(1, N, 'single') * (-1 / N);
+    bx = ones(N, 1, 'single') * (-1 / N);
     
     factor = sum(gx.^2) - 1 / N;
 
@@ -49,24 +49,24 @@ function res = bpass3d(image, lnoise, lobject, varargin)
         bb = single(lnoise(2));
         w = round(max(lobject(2), 2 * bb));
         N = 2 * w + 1;
-        r = (single(0:N - 1) - w) / (2 * bb);
+        r = (single(0:N - 1)' - w) / (2 * bb);
 
         gy = exp(-r.^2);
         gy = gy / sum(gy);  % Normalize Gaussian kernel for Y
         gy = gy';
-        by = ones(1, N, 'single') * (-1 / N);
+        by = ones(N, 1, 'single') * (-1 / N);
         by = by';
 
         % Z-direction masks
         bb = single(lnoise(3));
         w = round(max(lobject(3), 2 * bb));
         N = 2 * w + 1;
-        r = (single(0:N - 1) - w) / (2 * bb);
+        r = (single(0:N - 1)' - w) / (2 * bb);
 
         gz = exp(-r.^2);
         gz = gz / sum(gz);  % Normalize Gaussian kernel for Z
         gz = gz';
-        bz = ones(1, N, 'single') * (-1 / N);
+        bz = ones(N, 1, 'single') * (-1 / N);
         bz = bz';
     end
 
@@ -121,17 +121,17 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     % I don't know why, but it's the best match I could produce.
     % X and Y convolutions
     for i = padzw + 1:nf - padzw
-        g(:, :, i) = idlLikeConv(g(:, :, i), gx');
-        g(:, :, i) = idlLikeConv(g(:, :, i), gy');
+        g(:, :, i) = idlLikeConv(g(:, :, i), gx);
+        g(:, :, i) = idlLikeConv(g(:, :, i), gy);
 
-        b(:, :, i) = idlLikeConv(b(:, :, i), bx');
-        b(:, :, i) = idlLikeConv(b(:, :, i), by');
+        b(:, :, i) = idlLikeConv(b(:, :, i), bx);
+        b(:, :, i) = idlLikeConv(b(:, :, i), by);
     end
 
     % Z convolution (perform across slices)
     for i = padxw + 1:nx - padxw
-        g(i, :, :) = idlLikeConv(squeeze(g(i, :, :)), gz');
-        b(i, :, :) = idlLikeConv(squeeze(b(i, :, :)), bz');
+        g(i, :, :) = idlLikeConv(squeeze(g(i, :, :)), gz);
+        b(i, :, :) = idlLikeConv(squeeze(b(i, :, :)), bz);
     end
 
     % Remove padding if added
