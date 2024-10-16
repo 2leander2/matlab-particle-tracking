@@ -65,7 +65,9 @@ function res = bpass3d(image, lnoise, lobject, varargin)
 
         gz = exp(-r.^2);
         gz = gz / sum(gz);  % Normalize Gaussian kernel for Z
+        gz = gz';
         bz = ones(1, N, 'single') * (-1 / N);
+        bz = bz';
     end
 
     % Get image size
@@ -115,19 +117,21 @@ function res = bpass3d(image, lnoise, lobject, varargin)
 
     b = g;  % Store original padded data for subtraction pass
 
+    % NOTE: To match IDL convolution, the gx, gy, etc. need to be transposed. 
+    % I don't know why, but it's the best match I could produce.
     % X and Y convolutions
     for i = padzw + 1:nf - padzw
-        g(:, :, i) = idlLikeConv(g(:, :, i), gx);
-        g(:, :, i) = idlLikeConv(g(:, :, i), gy);
+        g(:, :, i) = idlLikeConv(g(:, :, i), gx');
+        g(:, :, i) = idlLikeConv(g(:, :, i), gy');
 
-        b(:, :, i) = idlLikeConv(b(:, :, i), bx);
-        b(:, :, i) = idlLikeConv(b(:, :, i), by);
+        b(:, :, i) = idlLikeConv(b(:, :, i), bx');
+        b(:, :, i) = idlLikeConv(b(:, :, i), by');
     end
 
     % Z convolution (perform across slices)
     for i = padxw + 1:nx - padxw
-        g(i, :, :) = idlLikeConv(squeeze(g(i, :, :)), gz);
-        b(i, :, :) = idlLikeConv(squeeze(b(i, :, :)), bz);
+        g(i, :, :) = idlLikeConv(squeeze(g(i, :, :)), gz');
+        b(i, :, :) = idlLikeConv(squeeze(b(i, :, :)), bz');
     end
 
     % Remove padding if added

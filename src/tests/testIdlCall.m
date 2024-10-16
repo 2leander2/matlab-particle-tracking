@@ -11,7 +11,7 @@ function testIdlCall()
     imagesBpassedIdlBridge = idlCall("bpass3d(%1, %2, %3)", "idl", "../functions/idlCall.pro", imagesRaw, lnoise, lobject);
     imagesBpassedIdlBridge = uint16(imagesBpassedIdlBridge);
 
-    imagesBpassedIdl = readVteyeTiff(tiffStackBpassedIdl);
+    imagesBpassedIdl = uint16(readVteyeTiff(tiffStackBpassedIdl));
 
     absDifference = abs(imagesBpassedIdl(:,:,1) - imagesBpassedIdlBridge(:,:,1));
     meanDifference = mean(absDifference(:));

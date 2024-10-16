@@ -19,7 +19,7 @@ end
 
 function testXYConvIdlOnce()
     image = rand(3, 3, 3, 'single');
-    kernel = single([7.5, 7.5, 7.5]);
+    kernel = single([5, 5, 10]);
     tolerance = 1e-5;
 
     slice = image(:,:,1);
@@ -35,7 +35,7 @@ end
 
 function testZConvIdlOnce()
     image = rand(3, 3, 3, 'single');
-    kernel = single([7.5, 7.5, 7.5]);
+    kernel = single([5, 5, 10]);
     tolerance = 1e-5;
 
     slice = squeeze(image(1,:,:));
@@ -51,6 +51,7 @@ end
 
 function convolved = idlLikeConv(image, kernel)
     [m, n] = size(image);
+    kernel = flip(kernel);
     convolved = convn(image, kernel, 'valid');
     % Pad the image with zeros
     convolved = padarray(convolved, [floor((m-size(convolved,1))/2), floor((n-size(convolved,2))/2)], 0, 'both');
