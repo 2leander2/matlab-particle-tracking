@@ -20,19 +20,17 @@ function images = readVteyeTiff(filePath)
     bitsPerPixel = reader.getBitsPerPixel();
 
     % Allocate memory for the image array
-    switch (bitsPerPixel)
-        case 8
-            images = zeros(sizeY, sizeX, numImages, 'uint8');
-        case 16
-            images = zeros(sizeY, sizeX, numImages, 'uint16');
-        otherwise
-            error('Unsupported bit depth: %d bits per pixel', bitsPerPixel);
+    if (bitsPerPixel == 8)
+        images = zeros(sizeX, sizeY, numImages, 'uint8');
+    else
+        images = zeros(sizeX, sizeY, numImages, 'single');
     end
 
     % Read all the images
     for i = 1:numImages
         plane = bfGetPlane(reader, i);
-        images(:,:,i) = plane;
+        % Transpose to match IDL image orientation
+        images(:,:,i) = plane';
     end
 
     reader.close();
