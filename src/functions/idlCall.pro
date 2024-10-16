@@ -13,12 +13,20 @@ pro idlCall, inputFile, outputFile
     inputs = readInputFile(inputFile)
     result = FUNCTION_NAME(INPUTS)
 
+    if size(result, /n_dimensions) eq 0 then begin
+        dataToWrite = [result]
+        dims = [1]
+    endif else begin
+        dataToWrite = result
+        dims = size(result, /dimensions)
+    endelse
+    
     fileId = h5f_create(outputFile)
-    datatypeId = h5t_idl_create(result)
-    dataspaceId = h5s_create_simple(size(result, /DIMENSIONS))
+    datatypeId = h5t_idl_create(dataToWrite)
+    dataspaceId = h5s_create_simple(dims)
     datasetId = h5d_create(fileId, '/output', datatypeId, dataspaceId)
     
-    h5d_write, datasetId, result
+    h5d_write, datasetId, dataToWrite
     
     h5d_close, datasetId
     h5s_close, dataspaceId
