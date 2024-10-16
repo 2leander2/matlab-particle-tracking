@@ -28,6 +28,10 @@ end
 
 function readInputFile, inputFile
     compile_opt idl2
+    info = file_info(inputFile)
+    if info.size eq 0 then begin
+        return, list()
+    endif
     fileId = h5f_open(inputFile)
     rootId = h5g_open(fileId, '/')
 

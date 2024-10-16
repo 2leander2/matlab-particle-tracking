@@ -53,9 +53,6 @@ function [inputTempFile, outputTempFile] = createTempFiles(varargin)
     end
 
     outputTempFile = tempname;
-    % Note: it's possible the following two lines can be removed, this needs to be tested.
-    fid = fopen(outputTempFile, 'wb');
-    fclose(fid);
 end
 
 function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, varargin)
@@ -112,11 +109,4 @@ function cleanUp(inputTempFile, outputTempFile, tempIdlCallFile, idlLauncherScri
     delete(outputTempFile);
     delete(tempIdlCallFile);
     delete(idlLauncherScriptFile);
-end
-
-function absPath = relToAbsPath(relPath)
-    currentDir = pwd;
-    cd(relPath)
-    absPath = pwd;
-    cd(currentDir);
 end
