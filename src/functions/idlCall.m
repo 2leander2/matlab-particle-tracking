@@ -62,13 +62,12 @@ function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, vara
     [idlCallFileDir, idlCallFileName, ~] = fileparts(idlCallFile);
     idlCallFileDir = relToAbsPath(idlCallFileDir);
 
-    idlCallFileContent = fileread(idlCallFile);
-    idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME', extractBetween(idlFunction, 1, strfind(idlFunction, '(') - 1));
-    inputsStr = '';
     for i = 1:length(varargin)
-        inputsStr = strcat(inputsStr, sprintf('inputs[%d], ', i - 1));
+        idlFunction = strrep(idlFunction, sprintf('%%%d', i), sprintf('inputs[%d]', i - 1));
     end
-    idlCallFileContent = strrep(idlCallFileContent, 'INPUTS', inputsStr(1:end-1));
+    
+    idlCallFileContent = fileread(idlCallFile);
+    idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME(INPUTS)', idlFunction);
     idlCallFileContent = strrep(idlCallFileContent, idlCallFileName, strcat(idlCallFileName, '_temp'));
 
     tempIdlCallFileName = strcat(idlCallFileName, '_temp');
