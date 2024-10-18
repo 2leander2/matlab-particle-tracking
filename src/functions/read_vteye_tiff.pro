@@ -9,8 +9,6 @@ function read_vteye_tiff,fn
   start = 0
   stop = info.num_images-1
   
-  print, info.dimensions
-  
   bytes=info.bits_per_sample
   if bytes eq 8 then image=bytarr(info.dimensions[0],info.dimensions[1],info.num_images) else image=fltarr(info.dimensions[0],info.dimensions[1],info.num_images)
   
