@@ -92,13 +92,13 @@ function res = bpass3d(image, lnoise, lobject, varargin)
             padzw = round(max(lobject(3), 2 * bb));
         end
         
-        ave = zeros(1, nf, 'single');
+        ave = zeros(nf, 1, 'single');
         for i = 1:nf
             ave(i) = sum(image(:, :, i), 'all') / (nx * ny);
         end
         g = zeros(nx + 2 * padxw, ny + 2 * padyw, nf + 2 * padzw, 'single');
         g(:, :, 1:padzw) = ave(1);
-        g(:, :, nf + padzw + 1:end) = ave(end);
+        g(:, :, nf - padzw + 1:end) = ave(end);
         for i = 1:nf
             g(:, :, padzw + i) = ave(i);
         end
