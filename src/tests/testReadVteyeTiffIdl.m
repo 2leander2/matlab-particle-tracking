@@ -11,13 +11,11 @@ function testReadVteyeTiffIdl()
     images = readVteyeTiff(tiffStack);
     imagesIdl = idlCall(sprintf('read_vteye_tiff(''%s'')', relToAbsPath(tiffStack)), "idl", "../functions/idlCall.pro");
 
-    absDifference = abs(images(:,:,1) - imagesIdl(:,:,1));
-    meanDifference = mean(absDifference(:));
-    figure, surf(absDifference), shading 'interp';
+    relTolerance = 0;
+    epsilon = 0;
 
-    assert(meanDifference == 0, ...
-           'Test failed. The output does not match the expected result within the specified tolerance. Mean difference: %f', ...
-           meanDifference);
-
-    fprintf('Test passed\n');
+    desc = sprintf('tol=%.1f%%, eps=%.1e', ...
+        relTolerance, epsilon);
+    
+    assert3dImagesEqual(images, imagesIdl, desc, relTolerance, epsilon, true);
 end
