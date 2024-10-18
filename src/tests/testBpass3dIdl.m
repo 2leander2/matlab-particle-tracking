@@ -1,4 +1,4 @@
-function testIdlCall()
+function testBpass3dIdl()
     dbstop if error;
     tiffStackRaw = '../../data/test_tiff_stacks/cropped_test.tif';
 
