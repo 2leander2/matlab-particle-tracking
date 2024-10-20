@@ -9,8 +9,8 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     % - Sometimes, when IDL executes quickly, the idlLauncherScript cannot be deleted.
     % Inputs:
     %   idlFunction: The function to be executed in IDL (with format specifiers).
-    %   idlPath: Path to the IDL executable.
-    %   idlCallFile: Path of the idlCall.pro file.
+    %   idlPath: Absolute path to the IDL executable.
+    %   idlCallFile: Relative path of the idlCall.pro file.
     %   varargin: The input arrays to be passed to the IDL function.
     % Outputs:
     %   outputData: The output data returned by the IDL function.
@@ -57,7 +57,6 @@ end
 
 function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, varargin)
     [idlCallFileDir, idlCallFileName, ~] = fileparts(idlCallFile);
-    idlCallFileDir = relToAbsPath(idlCallFileDir);
 
     for i = 1:length(varargin)
         idlFunction = strrep(idlFunction, sprintf('%%%d', i), sprintf('inputs[%d]', i - 1));
@@ -76,7 +75,6 @@ end
 
 function idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, inputTempFile, outputTempFile)
     [tempIdlCallFileDir, tempIdlCallFileName, ~] = fileparts(tempIdlCallFile);
-    tempIdlCallFileDir = relToAbsPath(tempIdlCallFileDir);
 
     executeCommand = sprintf('%s, ''%s'', ''%s''', tempIdlCallFileName, inputTempFile, outputTempFile);
 
@@ -94,10 +92,9 @@ end
 
 function [status, output] = callLaunchCommand(idlPath, idlLauncherScriptFile)
     [idlLauncherScriptDir, ~, ~] = fileparts(idlLauncherScriptFile);
-    idlLauncherScriptDir = relToAbsPath(idlLauncherScriptDir);
 
-    setenv('IDL_PATH', ['<IDL_DEFAULT>;' idlLauncherScriptDir]);
-    [status, output] = system(sprintf('"%s" -e "@%s"', idlPath, idlLauncherScriptFile));
+    setenv('IDL_PATH', ['<IDL_DEFAULT>;' relToAbsPath(idlLauncherScriptDir)]);
+    [status, output] = system(sprintf('"%s" -e "@%s"', idlPath, relToAbsPath(idlLauncherScriptFile)));
 end
 
 function outputData = readOutputFile(outputFile)
