@@ -27,7 +27,7 @@ end
 
 function testParameters(imagesRaw, lnoise, lobject, relTolerance, epsilon)
     imagesBpassed = bpass3d(imagesRaw, lnoise, lobject);
-    imagesBpassedIdlBridge = idlCall("bpass3d(%1, %2, %3)", "idl", "../functions/idl/idlCall.pro", imagesRaw, lnoise, lobject);
+    imagesBpassedIdlBridge = idlCall("bpass3d($1, $2, $3)", "idl", "../functions/idl/idlCall.pro", imagesRaw, lnoise, lobject);
     desc = sprintf('lnoise=%s, lobject=%s, tol=%.1f%%, eps=%.1e', ...
         mat2str(lnoise), mat2str(lobject), relTolerance, epsilon);
     

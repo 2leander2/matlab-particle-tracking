@@ -21,10 +21,10 @@ function testBpass3dIdl()
 end
 
 function testParameters(imagesRaw, tiffStackBpassedIdl, lnoise, lobject, relTolerance, epsilon)
-    imagesBpassedIdlBridge = idlCall("bpass3d(%1, %2, %3)", "idl", "../functions/idl/idlCall.pro", imagesRaw, lnoise, lobject);
+    imagesBpassedIdlBridge = idlCall("bpass3d($1, $2, $3)", "idl", "../functions/idl/idlCall.pro", imagesRaw, lnoise, lobject);
     imagesBpassedIdl = readVteyeTiff(tiffStackBpassedIdl);
     desc = sprintf('lnoise=%s, lobject=%s, tol=%.1f%%, eps=%.1e', ...
-        lnoiseStr, lobjectStr, relTolerance, epsilon);
+        mat2str(lnoise), mat2str(lobject), relTolerance, epsilon);
 
     assert3dImagesEqual(imagesBpassedIdl, imagesBpassedIdlBridge, desc, relTolerance, epsilon, true);
 end

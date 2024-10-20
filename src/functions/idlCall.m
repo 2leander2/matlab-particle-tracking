@@ -16,7 +16,7 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     %   outputData: The output data returned by the IDL function.
     % ----------------------------------------------------------------------------
     
-    if length(strfind(idlFunction, '%')) ~= length(varargin)
+    if length(strfind(idlFunction, '$')) ~= length(varargin)
         error('Number of array args does not match the number of format specifiers in the IDL function call');
     end
 
@@ -59,7 +59,7 @@ function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, vara
     [idlCallFileDir, idlCallFileName, ~] = fileparts(idlCallFile);
 
     for i = 1:length(varargin)
-        idlFunction = strrep(idlFunction, sprintf('%%%d', i), sprintf('inputs[%d]', i - 1));
+        idlFunction = strrep(idlFunction, sprintf('$%d', i), sprintf('inputs[%d]', i - 1));
     end
     
     idlCallFileContent = fileread(idlCallFile);
