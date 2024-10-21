@@ -20,9 +20,10 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
         error('Number of array args does not match the number of format specifiers in the IDL function call');
     end
 
-    [inputTempFile, outputTempFile] = createTempFiles(varargin{:});
+    hasOutput = idlFunctionHasOutput(idlFunction);
+    [inputTempFile, outputTempFile] = createTempFiles(hasOutput, varargin{:});
 
-    tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, varargin{:});
+    tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasOutput, varargin{:});
     idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, inputTempFile, outputTempFile);
 
     [status, output] = callLaunchCommand(idlPath, idlLauncherScriptFile);
@@ -33,16 +34,22 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
         error('IDL call failed');
     end
 
-    outputData = readOutputFile(outputTempFile);
-    if isempty(outputData)
-        cleanUp(inputTempFile, outputTempFile, tempIdlCallFile, idlLauncherScriptFile);
-        error('IDL call did not return any output');
+    if hasOutput
+        outputData = readOutputFile(outputTempFile);
+        if isempty(outputData)
+            cleanUp(inputTempFile, outputTempFile, tempIdlCallFile, idlLauncherScriptFile);
+            error('IDL call did not return any output');
+        end
     end
 
     cleanUp(inputTempFile, outputTempFile, tempIdlCallFile, idlLauncherScriptFile);
 end
 
-function [inputTempFile, outputTempFile] = createTempFiles(varargin)
+function hasOutput = idlFunctionHasOutput(idlFunction)
+    hasOutput = contains(idlFunction, '(');
+end
+
+function [inputTempFile, outputTempFile] = createTempFiles(hasOutput, varargin)
     inputTempFile = tempname;
     for i = 1:numel(varargin)
         datasetName = ['/input' num2str(i)];
@@ -52,10 +59,14 @@ function [inputTempFile, outputTempFile] = createTempFiles(varargin)
         h5write(inputTempFile, datasetName, inputData);
     end
 
-    outputTempFile = tempname;
+    if hasOutput
+        outputTempFile = tempname;
+    else
+        outputTempFile = '';
+    end
 end
 
-function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, varargin)
+function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasOutput, varargin)
     [idlCallFileDir, idlCallFileName, ~] = fileparts(idlCallFile);
 
     for i = 1:length(varargin)
@@ -63,7 +74,11 @@ function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, vara
     end
     
     idlCallFileContent = fileread(idlCallFile);
-    idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME(INPUTS)', idlFunction);
+    if hasOutput
+        idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME(INPUTS)', idlFunction);
+    else
+        idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME, INPUTS', idlFunction);
+    end
     idlCallFileContent = strrep(idlCallFileContent, idlCallFileName, strcat(idlCallFileName, '_temp'));
 
     tempIdlCallFileName = strcat(idlCallFileName, '_temp');
