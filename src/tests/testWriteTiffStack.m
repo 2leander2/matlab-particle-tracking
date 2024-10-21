@@ -3,7 +3,7 @@ function testWriteTiffStack()
     % Writes a 3D image to a TIFF file for comparison with the MATLAB implementation.
     % ----------------------------------------------------------------------------
     
-    tiffStackRead = '../../data/test_tiff_stacks/read_test.tif';
+    tiffStackRead = '../../data/test_tiff_stacks/cropped_test.tif';
     tiffStackWrite = '../../data/test_tiff_stacks/write_test.tif';
     
     images = readVteyeTiff(tiffStackRead);
