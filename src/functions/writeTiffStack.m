@@ -1,21 +1,41 @@
 function writeTiffStack(imageStack, filename)
-    % Writes a 3D image stack to a multi-page TIFF file.
+    % Writes a 3D image stack to a multi-page TIFF file using Tiff class.
     % Inputs:
-    %   imageStack - A 3D matrix (H x W x D) where each slice is a 2D image.
-    %   filename   - A string specifying the output filename (e.g., 'output.tiff').
+    %   imageStack - A 3D matrix (H x W x D) where each slice is a 2D image
+    %   filename - String specifying the output filename (e.g., 'output.tiff')
     
-    % Validate input dimensions
+    % Input validation
     if ndims(imageStack) ~= 3
         error('Input imageStack must be a 3D matrix.');
     end
     
-    % Write the first slice to create the TIFF file
-    imwrite(imageStack(:,:,1), filename, 'tiff');
+    % Get image dimensions
+    [width, height, depth] = size(imageStack);
     
-    % Append the remaining slices
-    for k = 2:size(imageStack, 3)
-        imwrite(imageStack(:,:,k), filename, 'tiff', 'WriteMode', 'append');
+    % Create a new TIFF object
+    t = Tiff(filename, 'w');
+    
+    % Write each slice
+    for k = 1:depth
+        % Set tags for the current directory
+        t.setTag('ImageLength', height);
+        t.setTag('ImageWidth', width);
+        t.setTag('Photometric', Tiff.Photometric.MinIsBlack);
+        t.setTag('BitsPerSample', 16);
+        t.setTag('SamplesPerPixel', 1);
+        t.setTag('PlanarConfiguration', Tiff.PlanarConfiguration.Chunky);
+        
+        % Write the current slice
+        t.write(uint16(imageStack(:,:,k)'));
+        
+        % Create a new directory for the next slice if not the last one
+        if k < depth
+            t.writeDirectory();
+        end
     end
     
-    fprintf('Successfully written %d slices to %s.\n', size(imageStack, 3), filename);
+    % Close the TIFF file
+    t.close();
+    
+    fprintf('Successfully written %d slices to %s.\n', depth, filename);
 end
