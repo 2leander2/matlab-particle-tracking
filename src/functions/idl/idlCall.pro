@@ -13,25 +13,7 @@ pro idlCall, inputFile, outputFile
     inputs = readInputFile(inputFile)
     result = FUNCTION_NAME(INPUTS)
 
-    if size(result, /n_dimensions) eq 0 then begin
-        dataToWrite = [result]
-        dims = [1]
-    endif else begin
-        dataToWrite = result
-        dims = size(result, /dimensions)
-    endelse
-    
-    fileId = h5f_create(outputFile)
-    datatypeId = h5t_idl_create(dataToWrite)
-    dataspaceId = h5s_create_simple(dims)
-    datasetId = h5d_create(fileId, '/output', datatypeId, dataspaceId)
-    
-    h5d_write, datasetId, dataToWrite
-    
-    h5d_close, datasetId
-    h5s_close, dataspaceId
-    h5t_close, datatypeId
-    h5f_close, fileId
+    writeOutputFile, outputFile, result
 end
 
 function readInputFile, inputFile
@@ -63,4 +45,27 @@ function readInputFile, inputFile
     h5f_close, fileId
   
     return, inputs
+end
+
+pro writeOutputFile, outputFile, outputData
+    compile_opt idl2
+    if size(outputData, /n_dimensions) eq 0 then begin
+        dataToWrite = [outputData]
+        dims = [1]
+    endif else begin
+        dataToWrite = outputData
+        dims = size(outputData, /dimensions)
+    endelse
+    
+    fileId = h5f_create(outputFile)
+    datatypeId = h5t_idl_create(dataToWrite)
+    dataspaceId = h5s_create_simple(dims)
+    datasetId = h5d_create(fileId, '/output', datatypeId, dataspaceId)
+    
+    h5d_write, datasetId, dataToWrite
+    
+    h5d_close, datasetId
+    h5s_close, dataspaceId
+    h5t_close, datatypeId
+    h5f_close, fileId
 end
