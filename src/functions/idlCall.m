@@ -13,9 +13,9 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     %   where INPUTS is a list of input arguments to the IDL function.
     %
     %   Example:
-    %       images = idlCall(sprintf('readVteyeTiff(''%s'')', "path/to/file.tif", "idl", "idlCall.pro");
+    %       image = idlCall(sprintf('readVteyeTiff(''%s'')', "path/to/file.tif", "idl", "idlCall.pro");
     %   or
-    %       idlCall(sprintf("write_tiff_stack, '%s', $1", "path/to/file.tif", "idl", "idlCall.pro", images);
+    %       idlCall(sprintf("write_tiff_stack, '%s', $1", "path/to/file.tif", "idl", "idlCall.pro", image);
     %
 
     if length(strfind(idlFunction, '$')) ~= length(varargin)

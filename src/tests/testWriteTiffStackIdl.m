@@ -10,14 +10,14 @@ function testWriteTiffStackIdl()
     
     addpath(genpath('../functions'));
 
-    images = readVteyeTiff(tiffStackRead);
+    image = readVteyeTiff(tiffStackRead);
     
-    writeTiffStack(images, tiffStackWrite);
-    idlCall(sprintf("writeTiffStack, '%s', $1", relToAbsPath(tiffStackWriteIdl)), "idl", "../functions/idl/idlCall.pro", images);
+    writeTiffStack(image, tiffStackWrite);
+    idlCall(sprintf("writeTiffStack, '%s', $1", relToAbsPath(tiffStackWriteIdl)), "idl", "../functions/idl/idlCall.pro", image);
 
-    writtenImages = readVteyeTiff(tiffStackWrite);
-    writtenImagesIdl = readVteyeTiff(tiffStackWriteIdl);
+    writtenImage = readVteyeTiff(tiffStackWrite);
+    writtenImageIdl = readVteyeTiff(tiffStackWriteIdl);
     
-    assert(isequal(writtenImages, writtenImagesIdl), 'testWriteTiffStackIdl.m: The written image is not the same as the idl written image.');
+    assert(isequal(writtenImage, writtenImageIdl), 'testWriteTiffStackIdl.m: The written image is not the same as the idl written image.');
     fprintf('testWriteTiffStackIdl.m: Test passed.\n');
 end

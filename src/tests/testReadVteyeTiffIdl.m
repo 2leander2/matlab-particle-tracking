@@ -8,9 +8,9 @@ function testReadVteyeTiffIdl()
     
     addpath(genpath('../functions'));
 
-    images = readVteyeTiff(tiffStack);
-    imagesIdl = idlCall(sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), "idl", "../functions/idl/idlCall.pro");
+    image = readVteyeTiff(tiffStack);
+    imageIdl = idlCall(sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), "idl", "../functions/idl/idlCall.pro");
 
-    assert(isequal(images, imagesIdl), 'testReadVteyeTiffIdl.m: The read image is not the same as the idl written image.');
+    assert(isequal(image, imageIdl), 'testReadVteyeTiffIdl.m: The read image is not the same as the idl written image.');
     fprintf('testReadVteyeTiffIdl.m: Test passed.\n');
 end

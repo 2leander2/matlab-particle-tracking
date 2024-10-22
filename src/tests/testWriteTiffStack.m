@@ -7,11 +7,11 @@ function testWriteTiffStack()
     tiffStackRead = '../../data/test_tiff_stacks/cropped_test.tif';
     tiffStackWrite = '../../data/test_tiff_stacks/write_test.tif';
     
-    images = readVteyeTiff(tiffStackRead);
-    writeTiffStack(images, tiffStackWrite);
+    image = readVteyeTiff(tiffStackRead);
+    writeTiffStack(image, tiffStackWrite);
     
-    writtenImages = readVteyeTiff(tiffStackWrite);
+    writtenImage = readVteyeTiff(tiffStackWrite);
     
-    assert(isequal(writtenImages, images), 'testWriteTiffStack.m: The written image is not the same as the original image.');
+    assert(isequal(writtenImage, image), 'testWriteTiffStack.m: The written image is not the same as the original image.');
     fprintf('testWriteTiffStack.m: Test passed.\n');
 end

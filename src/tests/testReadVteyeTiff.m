@@ -9,8 +9,8 @@ function testReadVteyeTiff()
     % Add the functions folder to the MATLAB path where the readVteyeTiff function is located
     addpath(genpath('../functions'));
 
-    images = readVteyeTiff(tiffStack);
-    dimensions = size(images);
+    image = readVteyeTiff(tiffStack);
+    dimensions = size(image);
     
     % Check if the dimensions match the expected
     expectedDimensions = [512, 268, 144];
