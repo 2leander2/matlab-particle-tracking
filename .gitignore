@@ -29,3 +29,6 @@ codegen/
 
 # Octave session info
 octave-workspace
+
+*idlCall_temp.pro
+*idlScript.pro

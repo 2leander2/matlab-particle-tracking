@@ -1,28 +1,43 @@
+;+
+; :Description:
+;   This procedure is called by the MATLAB code to execute an IDL function
+;   with serialized input arrays and to return the serialized output (HDF5).
+;
+; :Arguments:
+;   inputFile: bidirectional, required, any
+;     The path to the file with serialized input arrays.
+;   outputFile: bidirectional, required, any
+;     The path to the file to write the serialized output array.
+;
+;-
 pro idlCall, inputFile, outputFile
     compile_opt idl2
-    ; ----------------------------------------------------------------------------
-    ; This procedure is called by the MATLAB code to execute an IDL function
-    ; with serialized input arrays and to return the serialized output (HDF5).
-    ;
-    ; Inputs:
-    ;   functionName: The name of the IDL function to call (string).
-    ;   inputFiles: A list of temporary files with serialized input arrays (string array).
-    ; Outputs:
-    ;   Serialized output array is printed to stdout for MATLAB to capture.
-    ; ----------------------------------------------------------------------------
     if inputFile ne '' then begin
         inputs = readInputFile(inputFile)
     endif
 
     if outputFile ne '' then begin
-        result = FUNCTION_NAME(INPUTS) ; This is a "macro" that will be replaced by the actual IDL function name by MATLAB.
+        result = FUNCTION_NAME(inputs) ; This is a "macro" that will be replaced by the actual IDL function name by MATLAB.
         writeOutputFile, outputFile, result
     endif else begin
-        FUNCTION_NAME, INPUTS
+        FUNCTION_NAME, inputs
     endelse
-    
 end
 
+;+
+; :Description:
+;   This function reads in a HDF5 file and returns the input data as a list.
+;
+; :Returns: List<any>
+;
+; :Arguments:
+;   inputFile: bidirectional, required, any
+;     The path to the file to be read.
+;
+; :Return value:
+;   The input data as a list.
+;
+;-
 function readInputFile, inputFile
     compile_opt idl2
     info = file_info(inputFile)
@@ -39,7 +54,7 @@ function readInputFile, inputFile
     for i = 0, numDatasets - 1 do begin
         ; +1 because the expected dataset names are 1-indexed (MATLAB)
         datasetName = '/input' + strtrim(i + 1, 2)
-        
+
         datasetId = h5d_open(fileId, datasetName)
 
         data = h5d_read(datasetId)
@@ -50,10 +65,21 @@ function readInputFile, inputFile
 
     h5g_close, rootId
     h5f_close, fileId
-  
+
     return, inputs
 end
 
+;+
+; :Description:
+;   This function writes the output data to a HDF5 file.
+;
+; :Arguments:
+;   outputFile: bidirectional, required, any
+;     The path to the file to be written.
+;   outputData: bidirectional, required, any
+;     The data to be written.
+;
+;-
 pro writeOutputFile, outputFile, outputData
     compile_opt idl2
     if size(outputData, /n_dimensions) eq 0 then begin
@@ -63,14 +89,14 @@ pro writeOutputFile, outputFile, outputData
         dataToWrite = outputData
         dims = size(outputData, /dimensions)
     endelse
-    
+
     fileId = h5f_create(outputFile)
     datatypeId = h5t_idl_create(dataToWrite)
     dataspaceId = h5s_create_simple(dims)
     datasetId = h5d_create(fileId, '/output', datatypeId, dataspaceId)
-    
+
     h5d_write, datasetId, dataToWrite
-    
+
     h5d_close, datasetId
     h5s_close, dataspaceId
     h5t_close, datatypeId

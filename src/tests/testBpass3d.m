@@ -10,7 +10,7 @@ function testBpass3d()
     addpath(genpath('../functions'));
     imagesRaw = readVteyeTiff(tiffStackRaw);
 
-    fprintf("Testing with parameters [2, 2, 1], [15, 15, 9]\n");
+    fprintf("Testing with parameters [2, 1, 1], [15, 15, 9]\n");
     testParameters(imagesRaw, [2, 1, 1], [15, 15, 9], 0.1, 2);
 
     fprintf("Testing with parameters [1, 1, 1], [17, 17, 17]\n");

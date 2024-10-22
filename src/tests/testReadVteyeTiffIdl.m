@@ -8,13 +8,8 @@ function testReadVteyeTiffIdl()
     addpath(genpath('../functions'));
 
     images = readVteyeTiff(tiffStack);
-    imagesIdl = idlCall(sprintf('read_vteye_tiff(''%s'')', relToAbsPath(tiffStack)), "idl", "../functions/idl/idlCall.pro");
+    imagesIdl = idlCall(sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), "idl", "../functions/idl/idlCall.pro");
 
-    relTolerance = 0;
-    epsilon = 0;
-
-    desc = sprintf('tol=%.1f%%, eps=%.1e', ...
-        relTolerance, epsilon);
-    
-    assert3dImagesEqual(images, imagesIdl, desc, relTolerance, epsilon, true);
+    assert(isequal(images, imagesIdl), 'The read image is not the same as the idl written image.');
+    fprintf('Test passed.\n');
 end

@@ -1,19 +1,22 @@
 function res = bpass3d(image, lnoise, lobject, varargin)
-    % ----------------------------------------------------------------------------
-    % Implements a real-space bandpass filter to suppress pixel noise and
-    % slow-scale image variations while retaining information of a 
-    % characteristic size. Works with anisotropic 3D cube data.
-    % Inputs:
-    %   image   - 3D array representing the input image or data cube
-    %   lnoise  - Characteristic length scale of noise to suppress (in pixels)
-    %   lobject - Approximate size of objects to retain (in pixels)
-    %   varargin - Optional parameters for advanced filtering options (e.g. 
-    %              boundary conditions, additional filter settings, etc.)
-    % Outputs:
-    %   res     - 3D array representing the bandpass filtered image or data cube
-    % ----------------------------------------------------------------------------
+    % BPASS3D  Implements a real-space bandpass filter to suppress pixel noise and slow-scale image variations while retaining information of a characteristic size.
+    %   Works with anisotropic 3D cube data.
+    %
+    %   RES = BPASS3D(IMAGE, LNOISE, LOBJECT) filters the input image or data cube IMAGE using the characteristic length scales LNOISE and LOBJECT.
+    %   LNOISE is the characteristic length scale of noise to suppress (in pixels), and LOBJECT is the approximate size of objects to retain (in pixels).
+    %
+    %   RES = BPASS3D(IMAGE, LNOISE, LOBJECT, 'PARAM1', VAL1, 'PARAM2', VAL2, ...) specifies optional parameter name/value pairs for advanced filtering options.
+    %   Parameters include:
+    %       'noclip' - Flag to disable clipping of negative values (default: false)
+    %       'nopad' - Flag to disable padding of the input image (default: false)
+    %
+    %   Examples:
+    %       res = bpass3d(image, 1, 5);
+    %       res = bpass3d(image, 1, 5, 'noclip', true);
+    %       res = bpass3d(image, 1, 5, 'nopad', true);
+    %       res = bpass3d(image, [1, 2, 3], [5, 10, 15]);
+    %       res = bpass3d(image, [1, 2, 3], [5, 10, 15], 'noclip', true, 'nopad', true);
     
-    % Parse optional keywords
     p = inputParser;
     addParameter(p, 'noclip', false);
     addParameter(p, 'nopad', false);
@@ -21,7 +24,6 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     noclip = p.Results.noclip;
     nopad = p.Results.nopad;
 
-    % Check if lnoise and lobject are scalars or vectors
     if (~isscalar(lnoise) && isscalar(lobject)) || (isscalar(lnoise) && ~isscalar(lobject))
         error('Both length parameters must be scalars or 3-vectors!');
     end
@@ -52,7 +54,7 @@ function res = bpass3d(image, lnoise, lobject, varargin)
         r = (single(0:N - 1)' - w) / (2 * bb);
 
         gy = exp(-r.^2);
-        gy = gy / sum(gy);  % Normalize Gaussian kernel for Y
+        gy = gy / sum(gy);
         gy = gy';
         by = ones(N, 1, 'single') * (-1 / N);
         by = by';
@@ -64,13 +66,12 @@ function res = bpass3d(image, lnoise, lobject, varargin)
         r = (single(0:N - 1)' - w) / (2 * bb);
 
         gz = exp(-r.^2);
-        gz = gz / sum(gz);  % Normalize Gaussian kernel for Z
+        gz = gz / sum(gz);
         gz = gz';
         bz = ones(N, 1, 'single') * (-1 / N);
         bz = bz';
     end
 
-    % Get image size
     [nx, ny, nf] = size(image);
 
     % Pad out the array with average values if not using 'nopad'
@@ -115,11 +116,9 @@ function res = bpass3d(image, lnoise, lobject, varargin)
         padzw = 0;
     end
 
-    b = g;  % Store original padded data for subtraction pass
+    b = g;
 
-    % NOTE: To match IDL convolution, the gx, gy, etc. need to be transposed. 
-    % I don't know why, but it's the best match I could produce.
-    % X and Y convolutions
+    % X and Y convolution
     for i = padzw + 1:nf - padzw
         g(:, :, i) = idlLikeConv(g(:, :, i), gx);
         g(:, :, i) = idlLikeConv(g(:, :, i), gy);
@@ -140,14 +139,13 @@ function res = bpass3d(image, lnoise, lobject, varargin)
         b = b(padxw + 1:nx - padxw, padyw + 1:ny - padyw, padzw + 1:nf - padzw);
     end
 
-    % Combine original and subtracted (bandpass) components
     g = g + b;
 
     % Apply clipping or not based on 'noclip' flag
     if noclip
         res = g / factor;
     else
-        res = max(g / factor, 0);  % Thresholding to avoid negative values
+        res = max(g / factor, 0);
     end
 end
 

@@ -1,21 +1,23 @@
 function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
-    % ----------------------------------------------------------------------------
-    % This function calls an IDL function with the specified arguments.
-    % The function is called by executing a system command that compiles the idlCall.pro file
-    % and then calls the specified IDL function with the arguments.
-    % The input arrays are serialized into temporary HDF5 files and passed to IDL.
-    % The output is deserialized and returned as a MATLAB array.
-    % Known issues/limitations:
-    % - Sometimes, when IDL executes quickly, the idlLauncherScript cannot be deleted.
-    % Inputs:
-    %   idlFunction: The function to be executed in IDL (with format specifiers).
-    %   idlPath: Absolute path to the IDL executable.
-    %   idlCallFile: Relative path of the idlCall.pro file.
-    %   varargin: The input arrays to be passed to the IDL function.
-    % Outputs:
-    %   outputData: The output data returned by the IDL function.
-    % ----------------------------------------------------------------------------
-    
+    % IDLCALL  Calls an IDL function with the specified arguments.
+    %
+    %   IDLCALL(IDLFUNCTION, IDLPATH, IDLCALLFILE, VARARGIN) calls the IDL function specified by IDLFUNCTION
+    %   with the arguments specified by VARARGIN. The IDL executable is specified by IDLPATH and the IDLCALLFILE
+    %   is the path to the IDL function call file which calls the IDL function and returns the output data by writing
+    %   to an HDF5 file. Note that all required functions should be next to the IDLCALLFILE.
+    %
+    %   IDLFUNCTION is a string that specifies the IDL function to call. The function should be in the form of:
+    %       FUNCTION_NAME(INPUTS)
+    %   or
+    %       FUNCTION_NAME, INPUTS
+    %   where INPUTS is a list of input arguments to the IDL function.
+    %
+    %   Example:
+    %       images = idlCall(sprintf('readVteyeTiff(''%s'')', "path/to/file.tif", "idl", "idlCall.pro");
+    %   or
+    %       idlCall(sprintf("write_tiff_stack, '%s', $1", "path/to/file.tif", "idl", "idlCall.pro", images);
+    %
+
     if length(strfind(idlFunction, '$')) ~= length(varargin)
         error('Number of array args does not match the number of format specifiers in the IDL function call');
     end
@@ -83,9 +85,9 @@ function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasO
     
     idlCallFileContent = fileread(idlCallFile);
     if hasOutput
-        idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME(INPUTS)', idlFunction);
+        idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME(inputs)', idlFunction);
     else
-        idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME, INPUTS', idlFunction);
+        idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME, inputs', idlFunction);
     end
     idlCallFileContent = strrep(idlCallFileContent, idlCallFileName, strcat(idlCallFileName, '_temp'));
 
