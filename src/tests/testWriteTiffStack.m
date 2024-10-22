@@ -12,6 +12,6 @@ function testWriteTiffStack()
     
     writtenImages = readVteyeTiff(tiffStackWrite);
     
-    assert(isequal(writtenImages, images), 'The written image is not the same as the original image.');
-    fprintf('Test passed.\n');
+    assert(isequal(writtenImages, images), 'testWriteTiffStack.m: The written image is not the same as the original image.');
+    fprintf('testWriteTiffStack.m: Test passed.\n');
 end

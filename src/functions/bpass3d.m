@@ -25,7 +25,7 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     nopad = p.Results.nopad;
 
     if (~isscalar(lnoise) && isscalar(lobject)) || (isscalar(lnoise) && ~isscalar(lobject))
-        error('Both length parameters must be scalars or 3-vectors!');
+        error('bpass3d: Both length parameters must be scalars or 3-vectors!');
     end
 
     % X-direction masks
@@ -76,8 +76,8 @@ function res = bpass3d(image, lnoise, lobject, varargin)
 
     % Pad out the array with average values if not using 'nopad'
     if (N >= nf) && nopad
-        warning('Data cube thinner than convolution kernel!');
-        warning("Disabling 'nopad' keyword to compensate.");
+        warning('bpass3d: Data cube thinner than convolution kernel!');
+        warning("bpass3d: Disabling 'nopad' keyword to compensate.");
         nopad = false;
     end
 

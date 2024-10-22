@@ -18,6 +18,6 @@ function testWriteTiffStackIdl()
     writtenImages = readVteyeTiff(tiffStackWrite);
     writtenImagesIdl = readVteyeTiff(tiffStackWriteIdl);
     
-    assert(isequal(writtenImages, writtenImagesIdl), 'The written image is not the same as the idl written image.');
-    fprintf('Test passed.\n');
+    assert(isequal(writtenImages, writtenImagesIdl), 'testWriteTiffStackIdl.m: The written image is not the same as the idl written image.');
+    fprintf('testWriteTiffStackIdl.m: Test passed.\n');
 end

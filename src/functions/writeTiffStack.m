@@ -7,7 +7,7 @@ function writeTiffStack(imageStack, filename)
     %   IMAGESTACK is a 3D matrix (x, y, z) where each slice is a 2D image.
     
     if ndims(imageStack) ~= 3
-        error('Input imageStack must be a 3D matrix.');
+        error('writeTiffStack.m: Input imageStack must be a 3D matrix.');
     end
     
     [width, height, depth] = size(imageStack);
@@ -19,7 +19,7 @@ function writeTiffStack(imageStack, filename)
     elseif isa(imageStack, 'uint16')
         bitsPerSample = 16;
     else
-        error('Unsupported data type. Only uint8 and uint16 are supported.');
+        error('writeTiffStack.m: Unsupported data type. Only uint8 and uint16 are supported.');
     end
     
     for k = 1:depth
@@ -39,5 +39,5 @@ function writeTiffStack(imageStack, filename)
     
     t.close();
     
-    fprintf('Successfully written %d slices to %s.\n', depth, filename);
+    fprintf('writeTiffStack.m: Successfully written %d slices to %s.\n', depth, filename);
 end

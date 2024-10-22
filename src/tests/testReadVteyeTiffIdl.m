@@ -11,6 +11,6 @@ function testReadVteyeTiffIdl()
     images = readVteyeTiff(tiffStack);
     imagesIdl = idlCall(sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), "idl", "../functions/idl/idlCall.pro");
 
-    assert(isequal(images, imagesIdl), 'The read image is not the same as the idl written image.');
-    fprintf('Test passed.\n');
+    assert(isequal(images, imagesIdl), 'testReadVteyeTiffIdl.m: The read image is not the same as the idl written image.');
+    fprintf('testReadVteyeTiffIdl.m: Test passed.\n');
 end

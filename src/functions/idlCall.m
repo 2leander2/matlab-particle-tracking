@@ -19,7 +19,7 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     %
 
     if length(strfind(idlFunction, '$')) ~= length(varargin)
-        error('Number of array args does not match the number of format specifiers in the IDL function call');
+        error('idlCall.m: Number of array args does not match the number of format specifiers in the IDL function call');
     end
 
     hasOutput = idlFunctionHasOutput(idlFunction);
@@ -34,14 +34,14 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
 
     if status ~= 0 || isempty(output) || contains(output, 'Error')
         cleanUp(inputTempFile, outputTempFile, tempIdlCallFile, idlLauncherScriptFile);
-        error('IDL call failed');
+        error('idlCall.m: IDL call failed');
     end
 
     if hasOutput
         outputData = readOutputFile(outputTempFile);
         if isempty(outputData)
             cleanUp(inputTempFile, outputTempFile, tempIdlCallFile, idlLauncherScriptFile);
-            error('IDL call did not return any output');
+            error('idlCall.m: IDL call did not return any output');
         end
     end
 

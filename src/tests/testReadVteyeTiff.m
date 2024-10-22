@@ -15,7 +15,7 @@ function testReadVteyeTiff()
     % Check if the dimensions match the expected
     expectedDimensions = [512, 268, 144];
     assert(isequal(dimensions, expectedDimensions), ...
-        'Test failed. Expected dimensions: [512, 268, 144], Actual: [%d, %d, %d]', dimensions(1), dimensions(2), dimensions(3));
-    fprintf('Test passed\n');
+        'testReadVteyeTiff.m: Test failed. Expected dimensions: [512, 268, 144], Actual: [%d, %d, %d]', dimensions(1), dimensions(2), dimensions(3));
+    fprintf('testReadVteyeTiff.m: Test passed\n');
 
 end

@@ -10,19 +10,19 @@ function testBpass3d()
     addpath(genpath('../functions'));
     imagesRaw = readVteyeTiff(tiffStackRaw);
 
-    fprintf("Testing with parameters [2, 1, 1], [15, 15, 9]\n");
+    fprintf("testBpass3d.m: Testing with parameters [2, 1, 1], [15, 15, 9]\n");
     testParameters(imagesRaw, [2, 1, 1], [15, 15, 9], 0.1, 2);
 
-    fprintf("Testing with parameters [1, 1, 1], [17, 17, 17]\n");
+    fprintf("testBpass3d.m: Testing with parameters [1, 1, 1], [17, 17, 17]\n");
     testParameters(imagesRaw, [1, 1, 1], [17, 17, 17], 0.1, 2);
 
-    fprintf("Testing with parameters [2, 2, 2], [70, 7, 1]\n");
+    fprintf("testBpass3d.m: Testing with parameters [2, 2, 2], [70, 7, 1]\n");
     testParameters(imagesRaw, [2, 2, 2], [70, 7, 1], 0.1, 2);
 
-    fprintf("Testing with parameters 50, 15\n");
+    fprintf("testBpass3d.m: Testing with parameters 50, 15\n");
     testParameters(imagesRaw, 50, 15, 0.1, 5);
 
-    fprintf("All tests passed\n");
+    fprintf("testBpass3d.m: All tests passed\n");
 end
 
 function testParameters(imagesRaw, lnoise, lobject, relTolerance, epsilon)

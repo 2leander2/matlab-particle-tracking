@@ -10,6 +10,6 @@ function testReformIdl()
     reformedIdl = idlCall("reform($1)", "idl", "../functions/idl/idlCall.pro", image(1,:,:));
     diff = abs(reformed - reformedIdl);
     assert(all(diff(:) == 0), ...
-           'Test failed. The two arrays are not equal.');
-    fprintf('Test passed\n');
+           'testReformIdl.m: Test failed. The two arrays are not equal.');
+    fprintf('testReformIdl.m: Test passed\n');
 end

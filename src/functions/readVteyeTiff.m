@@ -21,7 +21,7 @@ function images = readVteyeTiff(filePath)
     elseif (bitsPerPixel == 16)
         images = zeros(sizeX, sizeY, numImages, 'uint16');
     else
-        error('Unsupported bit depth: %d', bitsPerPixel);
+        error('readVteyeTiff.m: Unsupported bit depth: %d', bitsPerPixel);
     end
 
     % Read all the images
@@ -31,5 +31,5 @@ function images = readVteyeTiff(filePath)
     end
 
     reader.close();
-    fprintf('Successfully read the file: %s\n', filePath);
+    fprintf('readVteyeTiff.m: Successfully read the file: %s\n', filePath);
 end

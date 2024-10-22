@@ -27,6 +27,6 @@ function assert3dImagesEqual(image1, image2, desc, relTolerance, epsilon, showFi
         colorbar;
     end
 
-    assert(maxMeanPercentageError <= relTolerance, 'Test failed. Mean percentage error: %f%%\n', maxMeanPercentageError);
-    fprintf('Test passed\n');
+    assert(maxMeanPercentageError <= relTolerance, 'assert3dImagesEqual.m: Test failed. Mean percentage error: %f%%\n', maxMeanPercentageError);
+    fprintf('assert3dImagesEqual.m: Test passed\n');
 end
