@@ -1,9 +1,9 @@
 function testReformIdl()
-    % ---------------------------------------------------------------------
-    % Test MATLAB's squeeze function against IDL's reform function
-    % Current observations:
-    % - The results are identical.
-    % ---------------------------------------------------------------------
+    % TESTREFORMIDL  Test the IDL reform function against MATLAB's squeeze function
+    %
+    %   TESTREFORMIDL() Tests the IDL reform function against MATLAB's squeeze function
+    %   and compares the results.
+    
     dbstop if error;
     image = rand(3, 3, 3, 'single');
     reformed = squeeze(image(1,:,:));

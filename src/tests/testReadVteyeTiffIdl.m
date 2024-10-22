@@ -1,7 +1,8 @@
 function testReadVteyeTiffIdl()
-    % ----------------------------------------------------------------------------
-    % Checks if the IDL and MATLAB code produce the same results when reading a TIFF stack.
-    % ----------------------------------------------------------------------------
+    % TESTREADVTEYETIFFIDL  Tests the readVteyeTiff function against the IDL version.
+    %
+    %   TESTREADVTEYETIFFIDL() Tests the readVteyeTiff function with a test TIFF stack
+    %   and checks if the IDL and MATLAB code produce the same results when reading a TIFF stack.
     
     tiffStack = '../../data/test_tiff_stacks/cropped_test.tif';
     

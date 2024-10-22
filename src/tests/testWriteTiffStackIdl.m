@@ -1,7 +1,8 @@
 function testWriteTiffStackIdl()
-    % ----------------------------------------------------------------------------
-    % Checks if the IDL and MATLAB code produce the same results when writing a TIFF stack.
-    % ----------------------------------------------------------------------------
+    % TESTWRITETIFFSTACKIDL  Tests if the IDL and MATLAB code produce the same results when writing a TIFF stack.
+    %
+    %   TESTWRITETIFFSTACKIDL() Tests the writeTiffStack function with a test TIFF stack
+    %   and checks if the IDL and MATLAB code produce the same results when writing a TIFF stack.
     
     tiffStackRead = '../../data/test_tiff_stacks/cropped_test.tif';
     tiffStackWrite = '../../data/test_tiff_stacks/cropped_write_test.tif';

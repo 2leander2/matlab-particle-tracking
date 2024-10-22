@@ -1,10 +1,9 @@
 function testConvIdl()
-    % ---------------------------------------------------------------------
-    % Test the IDL-like convolution function
-    % Current observations:
-    % - Both convolutions are off at most by 1e-6.
-    % - This difference is negligible and likely due to floating point errors.
-    % ---------------------------------------------------------------------
+    % TESTCONVIDL  Test the IDL-like convolution function
+    %
+    %   TESTCONVIDL() Tests the IDL-like convolution function with different parameters
+    %   and compares the results with the IDL implementation.
+
     dbstop if error;
     addpath(genpath('../functions'));
     for i = 1:100

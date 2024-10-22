@@ -1,7 +1,8 @@
 function testWriteTiffStack()
-    % ----------------------------------------------------------------------------
-    % Writes a 3D image to a TIFF file for comparison with the MATLAB implementation.
-    % ----------------------------------------------------------------------------
+    % TESTWRITETIFFSTACK  Test the writeTiffStack function.
+    %
+    %   TESTWRITETIFFSTACK() Tests the writeTiffStack function with a test TIFF stack
+    %   and checks if the written image is the same as the original image.
     
     tiffStackRead = '../../data/test_tiff_stacks/cropped_test.tif';
     tiffStackWrite = '../../data/test_tiff_stacks/write_test.tif';

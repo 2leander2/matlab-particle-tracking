@@ -1,8 +1,8 @@
 function testBpass3d()
-    % ----------------------------------------------------------------------------
-    % Checks if the bpass3d function returns the expected output.
-    % The expected output is from the idlCall call.
-    % ----------------------------------------------------------------------------
+    %  TESTBPASS3D  Test the bpass3d function
+    %
+    %   TESTBPASS3D() Tests the bpass3d function with different parameters 
+    %   and compares the results with the IDL implementation.
 
     dbstop if error;
     tiffStackRaw = '../../data/test_tiff_stacks/cropped_test.tif';

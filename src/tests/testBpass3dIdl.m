@@ -1,4 +1,9 @@
 function testBpass3dIdl()
+    % TESTBPASS3DIDL  Test bpass3d function against IDL implementation
+    %
+    %   TESTBPASS3DIDL() Tests the bpass3d function with different parameters
+    %   and compares the results with the IDL implementation.
+
     dbstop if error;
     tiffStackRaw = '../../data/test_tiff_stacks/cropped_test.tif';
 
