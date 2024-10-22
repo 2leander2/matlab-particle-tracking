@@ -5,9 +5,10 @@ function testBpass3dIdl()
     %   and compares the results with the IDL implementation.
 
     dbstop if error;
+    addpath(genpath('../functions'));
+
     tiffStackRaw = '../../data/test_tiff_stacks/cropped_test.tif';
 
-    addpath(genpath('../functions'));
     imageRaw = readVteyeTiff(tiffStackRaw);
 
     fprintf("testBpass3dIdl.m: Testing with parameters [2, 1, 1], [15, 15, 9]\n");

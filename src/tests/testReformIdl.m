@@ -5,6 +5,8 @@ function testReformIdl()
     %   and compares the results.
     
     dbstop if error;
+    addpath(genpath('../functions'));
+
     image = rand(3, 3, 3, 'single');
     reformed = squeeze(image(1,:,:));
     reformedIdl = idlCall("reform($1)", "idl", "../functions/idl/idlCall.pro", image(1,:,:));

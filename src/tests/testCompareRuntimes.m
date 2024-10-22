@@ -1,4 +1,12 @@
 function testCompareRuntimes()
+    % TESTCOMPARERUNTIMES  Test the runtime of the tracking algorithm in MATLAB and IDL
+    %
+    %   TESTCOMPARERUNTIMES() Tests the runtime of the tracking algorithm in MATLAB
+    %   and IDL and compares the results.
+
+    dbstop if error;
+    addpath(genpath('../functions'));
+
     tiffStackRaw = '../../data/test_tiff_stacks/read_test.tif';
 
     imageRaw = readVteyeTiff(tiffStackRaw);

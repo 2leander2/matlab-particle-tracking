@@ -4,10 +4,11 @@ function testReadVteyeTiffIdl()
     %   TESTREADVTEYETIFFIDL() Tests the readVteyeTiff function with a test TIFF stack
     %   and checks if the IDL and MATLAB code produce the same results when reading a TIFF stack.
     
-    tiffStack = '../../data/test_tiff_stacks/cropped_test.tif';
-    
+    dbstop if error;
     addpath(genpath('../functions'));
 
+    tiffStack = '../../data/test_tiff_stacks/cropped_test.tif';
+    
     image = readVteyeTiff(tiffStack);
     imageIdl = idlCall(sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), "idl", "../functions/idl/idlCall.pro");
 

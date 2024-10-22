@@ -4,11 +4,11 @@ function testReadVteyeTiff()
     %   TESTREADVTEYETIFF() Tests the readVteyeTiff function with a test TIFF stack
     %   and checks if the dimensions are correct.
 
-    tiffStack = '../../data/test_tiff_stacks/cropped_test.tif';
-    
-    % Add the functions folder to the MATLAB path where the readVteyeTiff function is located
+    dbstop if error;
     addpath(genpath('../functions'));
 
+    tiffStack = '../../data/test_tiff_stacks/cropped_test.tif';
+    
     image = readVteyeTiff(tiffStack);
     dimensions = size(image);
     

@@ -4,6 +4,9 @@ function testWriteTiffStack()
     %   TESTWRITETIFFSTACK() Tests the writeTiffStack function with a test TIFF stack
     %   and checks if the written image is the same as the original image.
     
+    dbstop if error;
+    addpath(genpath('../functions'));
+
     tiffStackRead = '../../data/test_tiff_stacks/cropped_test.tif';
     tiffStackWrite = '../../data/test_tiff_stacks/write_test.tif';
     

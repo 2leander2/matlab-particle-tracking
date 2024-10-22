@@ -1,13 +1,14 @@
 function testBpass3d()
-    %  TESTBPASS3D  Test the bpass3d function
+    % TESTBPASS3D  Test the bpass3d function
     %
     %   TESTBPASS3D() Tests the bpass3d function with different parameters 
     %   and compares the results with the IDL implementation.
 
     dbstop if error;
+    addpath(genpath('../functions'));
+
     tiffStackRaw = '../../data/test_tiff_stacks/cropped_test.tif';
 
-    addpath(genpath('../functions'));
     imageRaw = readVteyeTiff(tiffStackRaw);
 
     fprintf("testBpass3d.m: Testing with parameters [2, 1, 1], [15, 15, 9]\n");

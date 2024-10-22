@@ -1,13 +1,19 @@
 ;+
+; :Description:
+;   This function measures the runtime of the tracking function.
+;
 ; :Returns: any
 ;
 ; :Arguments:
 ;   image: bidirectional, required, any
-;     Placeholder docs for argument, keyword, or property
+;     The image to be processed
 ;   lnoise: bidirectional, required, any
-;     Placeholder docs for argument, keyword, or property
+;     Bpass3d parameter
 ;   lobject: bidirectional, required, any
-;     Placeholder docs for argument, keyword, or property
+;     Bpass3d parameter
+;
+; :Return-value:
+;   The runtime in seconds of the tracking function.
 ;
 ;-
 function measureTrackingRuntime, image, lnoise, lobject

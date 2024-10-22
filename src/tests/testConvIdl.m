@@ -6,6 +6,7 @@ function testConvIdl()
 
     dbstop if error;
     addpath(genpath('../functions'));
+    
     for i = 1:100
         fprintf('testConvIdl.m: Iteration: %d\n', i);
         fprintf('testConvIdl.m: Testing XY convolution...\n');
