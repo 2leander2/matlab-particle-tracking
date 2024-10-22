@@ -21,7 +21,8 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     end
 
     hasOutput = idlFunctionHasOutput(idlFunction);
-    [inputTempFile, outputTempFile] = createTempFiles(hasOutput, varargin{:});
+    hasInput = ~isempty(varargin);
+    [inputTempFile, outputTempFile] = createTempFiles(hasInput, hasOutput, varargin{:});
 
     tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasOutput, varargin{:});
     idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, inputTempFile, outputTempFile);
@@ -42,6 +43,9 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
         end
     end
 
+    % TODO: Find a way to kill the IDL process created bt the system command (cross-platform)
+    % This prevents the warning message from being displayed due to the handle not being closed
+    % [status, result] = system('taskkill /F /IM idl.exe');
     cleanUp(inputTempFile, outputTempFile, tempIdlCallFile, idlLauncherScriptFile);
 end
 
@@ -49,14 +53,18 @@ function hasOutput = idlFunctionHasOutput(idlFunction)
     hasOutput = contains(idlFunction, '(');
 end
 
-function [inputTempFile, outputTempFile] = createTempFiles(hasOutput, varargin)
-    inputTempFile = tempname;
-    for i = 1:numel(varargin)
-        datasetName = ['/input' num2str(i)];
-        inputData = varargin{i};
-        dataSize = size(inputData);
-        h5create(inputTempFile, datasetName, dataSize, 'Datatype', class(inputData));
-        h5write(inputTempFile, datasetName, inputData);
+function [inputTempFile, outputTempFile] = createTempFiles(hasInput, hasOutput, varargin)
+    if hasInput
+        inputTempFile = tempname;
+        for i = 1:numel(varargin)
+            datasetName = ['/input' num2str(i)];
+            inputData = varargin{i};
+            dataSize = size(inputData);
+            h5create(inputTempFile, datasetName, dataSize, 'Datatype', class(inputData));
+            h5write(inputTempFile, datasetName, inputData);
+        end
+    else
+        inputTempFile = '';
     end
 
     if hasOutput
@@ -117,8 +125,16 @@ function outputData = readOutputFile(outputFile)
 end
 
 function cleanUp(inputTempFile, outputTempFile, tempIdlCallFile, idlLauncherScriptFile)
-    delete(inputTempFile);
-    delete(outputTempFile);
-    delete(tempIdlCallFile);
-    delete(idlLauncherScriptFile);
+    if exist(inputTempFile, 'file')
+        delete(inputTempFile);
+    end
+    if exist(outputTempFile, 'file')
+        delete(outputTempFile);
+    end
+    if exist(tempIdlCallFile, 'file')
+        delete(tempIdlCallFile);
+    end
+    if exist(idlLauncherScriptFile, 'file')
+        delete(idlLauncherScriptFile);
+    end
 end

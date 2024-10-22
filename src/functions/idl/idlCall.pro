@@ -10,7 +10,9 @@ pro idlCall, inputFile, outputFile
     ; Outputs:
     ;   Serialized output array is printed to stdout for MATLAB to capture.
     ; ----------------------------------------------------------------------------
-    inputs = readInputFile(inputFile)
+    if inputFile ne '' then begin
+        inputs = readInputFile(inputFile)
+    endif
 
     if outputFile ne '' then begin
         result = FUNCTION_NAME(INPUTS) ; This is a "macro" that will be replaced by the actual IDL function name by MATLAB.
