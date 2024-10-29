@@ -1,10 +1,97 @@
-function r2 = lrsqd3d(extent, varargin)
-    p = inputParser;
-    addParameter(p, 'yRatio', 1);
-    addParameter(p, 'zRatio', 1);
-    parse(p, varargin{:});
-    yRatio = p.Results.yRatio;
-    zRatio = p.Results.zRatio;
+function features = feature3d(image, diameter, separation, masscut, threshold)
+    if nargin < 5
+        threshold = 0; % "Null" value
+        if nargin < 4
+            masscut = 0;
+            if nargin < 3
+                separation = diameter - 1;
+            end
+        end
+    elseif threshold <= 0 || threshold >= 0.9
+        error('feature3d.m: Threshold must be between 0 and 0.9!');
+    end
+
+    if isscalar(diameter)
+        diameter = single([diameter, diameter, diameter]);
+    end
+    extent = uint16(diameter) + 1;
+    extent = extent + mod((extent + 1), 2);
+
+    sz = size(image);
+    nx = sz(1);
+    ny = sz(2);
+    nz = sz(3);
+
+    separation = single(separation);
+    if isscalar(separation)
+        separation = single([separation, separation, separation]);
+    end
+
+    a = zeros(nx + extent(1), ny + extent(2), nz + extent(3), 'single');
+    % fix this loop
+    for i = 1:nz
+        a(extent(1) / 2 + 1 : extent(1) / 2 + nx, extent(2) / 2 + 1 : extent(2) / 2 + ny, ...
+        extent(3) / 2 + i) = single(image(:, :, i));
+    end
+    features = a;
+    return;
+    nx = nx + extent;
+    ny = ny + extent;
+        
+    loc = llmx3d(a, separation, extent / 2);
+end
+
+function localMax = llmx3d(image, sep, pad)
+    allmin = min(image(:));
+
+    image(1, 1) = allmin;
+    image = int16(bytscl(image));
+    allmin = image(1, 1);
+
+    nx = int32(numel(image(:, 1, 1)));
+    ny = int32(numel(image(1, :, 1)));
+    nz = int32(numel(image(1, 1, :)));
+    bignum = nx * ny * nz;
+
+    extent = int16(sep .* 2) + 1;
+    extent = extent + mod((extent + 1), 2);
+    rsq = lrsqd3d(extent, "yRatio", 1, "zRatio", 1);
+    mask = rsq < (sep(1)) .^ 2;
+
+    bmask = zeros(nx, ny, extent(3), "uint8");
+    bmask(1: extent(1), 1: extent(2), :) = mask;
+    localMax = find(bmask > 0);
+    return;
+    imask = find(bmask > 0) + bignum - (nx * ny * extent(3) / 2) ...
+        - (nx * extent(2) / 2) - extent(1) / 2;
+
+    localMax = imask;
+end
+
+function scaledImage = bytscl(image, top)
+    if nargin < 2
+        top = 255;
+    end
+
+    minimum = min(image(:));
+    maximum = max(image(:));
+
+    if (issingle(image))
+        scaledImage = (top + 0.9999) .* (image - minimum) ./ (maximum - minimum);
+    else
+        scaledImage = (top + 1) .* (image - minimum - 1) ./ (maximum - minimum);
+    end
+
+    scaledImage = uint8(scaledImage);
+end
+
+function r2 = lrsqd3d(extent, yRatio, zRatio)
+    if nargin < 3
+        zRatio = 1;
+        if nargin < 2
+            yRatio = 1;
+        end
+    end
 
     if (isscalar(extent))
         extent = zeros(3, 1, "int16") + extent;
