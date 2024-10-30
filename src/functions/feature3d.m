@@ -28,11 +28,17 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
     end
 
     a = zeros(nx + extent(1), ny + extent(2), nz + extent(3), 'single');
-    % fix this loop
+
+    xStart = (extent(1) / 2);
+    yStart = (extent(2) / 2);
+    zStart = (extent(3) / 2);
+
+    image = single(image);
+    
     for i = 1:nz
-        a(extent(1) / 2 + 1 : extent(1) / 2 + nx, extent(2) / 2 + 1 : extent(2) / 2 + ny, ...
-        extent(3) / 2 + i) = single(image(:, :, i));
+        a(xStart : xStart + nx - 1, yStart : yStart + ny - 1, zStart + i - 1) = image(:, :, i);
     end
+
     features = a;
     return;
     nx = nx + extent;
