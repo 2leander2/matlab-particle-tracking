@@ -52,12 +52,14 @@ function readInputFile, inputFile
     inputs = list()
 
     for i = 0, numDatasets - 1 do begin
-        ; +1 because the expected dataset names are 1-indexed (MATLAB)
         datasetName = '/input' + strtrim(i + 1, 2)
 
         datasetId = h5d_open(fileId, datasetName)
 
         data = h5d_read(datasetId)
+        if n_elements(data) eq 1 then begin
+            data = data[0]
+        endif
         inputs.add, data
 
         h5d_close, datasetId
