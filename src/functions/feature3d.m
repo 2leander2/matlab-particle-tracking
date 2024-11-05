@@ -39,12 +39,12 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
         a(xStart : xStart + nx - 1, yStart : yStart + ny - 1, zStart + i - 1) = image(:, :, i);
     end
 
-    features = a;
-    return;
     nx = nx + extent;
     ny = ny + extent;
         
-    loc = llmx3d(a, separation, extent / 2);
+    loc = llmx3d(a, separation, (extent / 2));
+    features = loc;
+    return;
 end
 
 function localMax = llmx3d(image, sep, pad)
@@ -54,24 +54,27 @@ function localMax = llmx3d(image, sep, pad)
     image = int16(bytscl(image));
     allmin = image(1, 1);
 
-    nx = int32(numel(image(:, 1, 1)));
-    ny = int32(numel(image(1, :, 1)));
-    nz = int32(numel(image(1, 1, :)));
+    nx = numel(image(:, 1, 1));
+    ny = numel(image(1, :, 1));
+    nz = numel(image(1, 1, :));
     bignum = nx * ny * nz;
 
     extent = int16(sep .* 2) + 1;
     extent = extent + mod((extent + 1), 2);
-    rsq = lrsqd3d(extent, "yRatio", 1, "zRatio", 1);
+    rsq = lrsqd3d(extent, sep(2) / sep(1), sep(3) / sep(1));
     mask = rsq < (sep(1)) .^ 2;
 
     bmask = zeros(nx, ny, extent(3), "uint8");
     bmask(1: extent(1), 1: extent(2), :) = mask;
-    localMax = find(bmask > 0);
-    return;
-    imask = find(bmask > 0) + bignum - (nx * ny * extent(3) / 2) ...
-        - (nx * extent(2) / 2) - extent(1) / 2;
+    extentHalf = double(idivide(extent, 2));
+    imask = bignum - nx * ny * extentHalf(3) ...
+            - nx * extentHalf(2) - extentHalf(1);
+    imask = find(bmask > 0) + imask;
 
-    localMax = imask;
+    percentile = 0.7;
+
+    
+    localMax = ;
 end
 
 function scaledImage = bytscl(image, top)
@@ -82,7 +85,7 @@ function scaledImage = bytscl(image, top)
     minimum = min(image(:));
     maximum = max(image(:));
 
-    if (issingle(image))
+    if (isfloat(image))
         scaledImage = (top + 0.9999) .* (image - minimum) ./ (maximum - minimum);
     else
         scaledImage = (top + 1) .* (image - minimum - 1) ./ (maximum - minimum);
