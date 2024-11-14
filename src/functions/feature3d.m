@@ -28,35 +28,35 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
     end
 
     a = zeros(nx + extent(1), ny + extent(2), nz + extent(3), 'single');
-
-    xStart = (extent(1) / 2);
-    yStart = (extent(2) / 2);
-    zStart = (extent(3) / 2);
-
-    image = single(image);
-    
+    extentHalf = idivide(extent, 2);
     for i = 1:nz
-        a(xStart : xStart + nx - 1, yStart : yStart + ny - 1, zStart + i - 1) = image(:, :, i);
+        a( ...
+            extentHalf(1) + 1 : extentHalf(1) + nx, ...
+            extentHalf(2) + 1 : extentHalf(2) + ny, ...
+            extentHalf(3) + i) ...
+        = image(:, :, i);
     end
 
     nx = nx + extent;
     ny = ny + extent;
-        
-    loc = llmx3d(a, separation, (extent / 2));
+
+    loc = llmx3d(a, separation, extentHalf);
     features = loc;
     return;
 end
 
 function localMax = llmx3d(image, sep, pad)
-    allmin = min(image(:));
+    pad = double(pad);
+    a = image;
+    allmin = min(a(:));
 
-    image(1, 1) = allmin;
-    image = int16(bytscl(image));
-    allmin = image(1, 1);
+    a(1, 1) = allmin;
+    a = int16(bytscl(a, single(255)));
+    allmin = a(1, 1);
 
-    nx = numel(image(:, 1, 1));
-    ny = numel(image(1, :, 1));
-    nz = numel(image(1, 1, :));
+    nx = numel(a(:, 1, 1));
+    ny = numel(a(1, :, 1));
+    nz = numel(a(1, 1, :));
     bignum = nx * ny * nz;
 
     extent = int16(sep .* 2) + 1;
@@ -73,8 +73,63 @@ function localMax = llmx3d(image, sep, pad)
 
     percentile = 0.7;
 
+    hash = ones(nx, ny, nz, "uint8");
+    % NOTE: due to bytscl being slightly different (NO IDEA WHY) ww differs
+    % slightly.
+    ww = find(a(:, :, pad(3) + 1 : nz - pad(3)) > allmin) + (nx * ny * pad(3));
+    nww = numel(ww);
+    ss = sort(a(ww));
+    s = ww(ss(percentile * nww : end));
+    ww = 0;
+    s = [flip(s); 0];
+    ns = numel(s);
+
+    idx = 1;
+    rr = s(idx);
+    m = a(rr);
+    r = -1;
+    i = -1;
+    erwidx = numel(s) - 1;
     
-    localMax = ;
+    while true
+        % Get the actual local max in a small mask
+        actmax = max(a(mod(rr + imask, bignum) + 1));  % +1 for MATLAB 1-based indexing
+        
+        % If our friend is a local max, then reset the big mask, update `r`
+        if m >= actmax
+            r = [r; rr];  % Append rr to r as a new row
+            hash(mod(rr + imask, bignum) + 1) = 0;  % Set elements in the big mask to 0
+        else
+            % Find indices in the mask where elements are less than `m`
+            mask_idx = mod(rr + imask, bignum) + 1;
+            w = find(a(mask_idx) < m);  % MATLAB's `find` function
+            if ~isempty(w)
+                hash(mask_idx(w)) = 0;
+            end
+        end
+        
+        % Get the next non-nuked id
+        while true
+            idx = idx + 1;
+            if idx > erwidx || hash(s(idx)) == 1
+                break;
+            end
+        end
+        
+        % If idx is within limits, update `rr` and `m`; otherwise, set `m` to `allmin`
+        if idx <= erwidx
+            rr = s(idx);
+            m = a(s(idx));
+        else
+            m = allmin;
+        end
+        
+        % Exit condition for the outer loop
+        if m <= allmin
+            break;
+        end
+    end
+    localMax = s;
 end
 
 function scaledImage = bytscl(image, top)
