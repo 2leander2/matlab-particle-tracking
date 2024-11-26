@@ -42,7 +42,6 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
 
     loc = llmx3d(a, separation, extentHalf);
     features = loc;
-    return;
 end
 
 function localMax = llmx3d(image, sep, pad)
@@ -77,8 +76,8 @@ function localMax = llmx3d(image, sep, pad)
     % NOTE: due to bytscl being slightly different (NO IDEA WHY) ww differs
     % slightly.
     ww = find(a(:, :, pad(3) + 1 : nz - pad(3)) > allmin) + (nx * ny * pad(3));
-    nww = numel(ww);
-    ss = sort(a(ww));
+    nww = numel(ww); 
+    [~, ss] = sort(a(ww));
     s = ww(ss(percentile * nww : end));
     ww = 0;
     s = [flip(s); 0];
@@ -88,48 +87,41 @@ function localMax = llmx3d(image, sep, pad)
     rr = s(idx);
     m = a(rr);
     r = -1;
-    i = -1;
-    erwidx = numel(s) - 1;
-    
+    erwidx = numel(s);
+
     while true
-        % Get the actual local max in a small mask
-        actmax = max(a(mod(rr + imask, bignum) + 1));  % +1 for MATLAB 1-based indexing
-        
-        % If our friend is a local max, then reset the big mask, update `r`
+        actmax = max(a(mod(rr + imask, bignum)));
         if m >= actmax
-            r = [r; rr];  % Append rr to r as a new row
-            hash(mod(rr + imask, bignum) + 1) = 0;  % Set elements in the big mask to 0
+            r = [r; rr];
+            hash(mod(rr + imask, bignum)) = 0;
         else
-            % Find indices in the mask where elements are less than `m`
-            mask_idx = mod(rr + imask, bignum) + 1;
-            w = find(a(mask_idx) < m);  % MATLAB's `find` function
+            w = find(a(mod(rr + imask, bignum)) < m);
             if ~isempty(w)
-                hash(mask_idx(w)) = 0;
+                hash(mod(rr + imask(w), bignum)) = 0;
             end
         end
         
-        % Get the next non-nuked id
         while true
             idx = idx + 1;
-            if idx > erwidx || hash(s(idx)) == 1
+            if idx >= erwidx || hash(s(idx)) == 1
                 break;
             end
         end
         
-        % If idx is within limits, update `rr` and `m`; otherwise, set `m` to `allmin`
-        if idx <= erwidx
+        if idx < erwidx
             rr = s(idx);
             m = a(s(idx));
         else
             m = allmin;
         end
         
-        % Exit condition for the outer loop
         if m <= allmin
             break;
         end
     end
-    localMax = s;
+
+    localMax = r;
+
 end
 
 function scaledImage = bytscl(image, top)
