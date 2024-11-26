@@ -120,7 +120,26 @@ function localMax = llmx3d(image, sep, pad)
         end
     end
 
-    localMax = r;
+    if numel(r) > 1
+        r = r(2 : end);
+    else
+        localMax = -1;
+        return;
+    end
+
+    x = mod(mod(r, nx * ny), nx);
+    y = floor(mod(r, nx * ny) / nx);
+    z = floor(r / (nx * ny));
+    
+    w = find((x > pad(1)) & (x < nx - pad(1) - 1) & ...
+             (y > pad(2)) & (y < ny - pad(2) - 1) & ...
+             (z > pad(3)) & (z < nz - pad(3) - 1));
+    
+    if ~isempty(w)
+        localMax = [x(w), y(w), z(w)];
+    else
+        localMax = -1;
+    end
 
 end
 
