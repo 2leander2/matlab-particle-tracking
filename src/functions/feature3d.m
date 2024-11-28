@@ -41,7 +41,49 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
     ny = ny + extent;
 
     loc = llmx3d(a, separation, extentHalf);
-    features = loc;
+    if loc == -1
+        disp('No features found!');
+        features = -1;
+        return;
+    end
+
+    nmax = numel(loc(:, 1));
+    x = loc(:, 1);
+    y = loc(:, 2);
+    z = loc(:, 3);
+    
+    % TODO maybe make this conversion more obvious or even earlier in the
+    % program for readabilty/maintainability
+    % Here we specifically convert to double because MATLAB uses double for
+    % indexing for stupid reasons. Which is extra funny because MATLAB does
+    % this shit but can't implicitly convert types for arithmetic
+    % operations.
+    extent = double(extent);
+    extentHalf = double(extentHalf);
+
+    xl = x - extentHalf(1);
+    xh = xl + extent(1) - 1;
+    yl = y - extentHalf(2);
+    yh = yl + extent(2) - 1;
+    zl = z - extentHalf(3);
+    zh = zl + extent(3) - 1;
+    
+    m = zeros(nmax, 1);
+    pd = zeros(nmax, 1);
+    thresh = zeros(nmax, 1);
+    nthresh = zeros(nmax, 1);
+    
+    rsq = lrsqd3d( ...
+        extent, ...
+        diameter(2) / diameter(1), ...
+        diameter(3) / diameter(1) ...
+    );
+    mask = rsq < (diameter(1) / 2).^2 + 1;
+    shell = mask & (rsq > (diameter(1) / 2 - 1).^2);
+    nask = sum(mask(:));
+    rmask = (rsq .* mask) + (1 / 6);
+    
+    assert(false, "Not implemented");
 end
 
 function localMax = llmx3d(image, sep, pad)
