@@ -82,8 +82,21 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
     shell = mask & (rsq > (diameter(1) / 2 - 1).^2);
     nask = sum(mask(:));
     rmask = (rsq .* mask) + (1 / 6);
+
+    [xIndices, ~, ~] = ndgrid(1:extent(1), 1:extent(2), 1:extent(3));
+    imask = mod(xIndices - 1, extent(1)) + 1;
+    xmask = mask .* imask;
     
-    assert(false, "Not implemented");
+    [~, yIndices, ~] = ndgrid(1:extent(2), 1:extent(1), 1:extent(3));
+    imask = mod(yIndices - 1, extent(2)) + 1;
+    ymask = mask .* imask;
+
+    for i = 1:extent(3)
+        imask(:, :, i) = mod(i - 1, extent(3)) + 1;
+    end
+    zmask = mask .* imask;
+
+    assert(false, "Not implemented yet");
 end
 
 function localMax = llmx3d(image, sep, pad)
