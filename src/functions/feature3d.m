@@ -83,18 +83,15 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
     nask = sum(mask(:));
     rmask = (rsq .* mask) + (1 / 6);
 
-    [xIndices, ~, ~] = ndgrid(1:extent(1), 1:extent(2), 1:extent(3));
-    imask = mod(xIndices - 1, extent(1)) + 1;
-    xmask = mask .* imask;
-    
-    [~, yIndices, ~] = ndgrid(1:extent(2), 1:extent(1), 1:extent(3));
-    imask = mod(yIndices - 1, extent(2)) + 1;
-    ymask = mask .* imask;
+    [xIndices, yIndices, zIndices] = ndgrid(1:extent(1), 1:extent(2), 1:extent(3));
 
-    for i = 1:extent(3)
-        imask(:, :, i) = mod(i - 1, extent(3)) + 1;
-    end
-    zmask = mask .* imask;
+    xmask = mask .* mod(xIndices - 1, extent(1)) + 1;
+    ymask = mask .* mod(yIndices - 1, extent(2)) + 1;
+    zmask = mask .* mod(zIndices - 1, extent(3)) + 1;
+    
+    xmask(~mask) = 0;
+    ymask(~mask) = 0;
+    zmask(~mask) = 0;
 
     assert(false, "Not implemented yet");
 end
