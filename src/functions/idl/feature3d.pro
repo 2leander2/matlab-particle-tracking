@@ -312,7 +312,6 @@ function feature3d, image, diameter, separation = separation, $
 
     ; Find the local maxima in the filtered image
     loc = llmx3d(a, sep, (extent / 2))
-    return, loc
     if loc[0] eq -1 then begin
         message, 'No features found!', /inf
         return, -1
