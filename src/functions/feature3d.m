@@ -41,9 +41,9 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
     ny = ny + extent;
 
     loc = llmx3d(a, separation, extentHalf);
-    if loc == -1
+    if loc == 0
         disp('No features found!');
-        features = -1;
+        features = 0;
         return;
     end
 
@@ -102,7 +102,7 @@ function localMax = llmx3d(image, sep, pad)
     allmin = min(a(:));
 
     a(1, 1) = allmin;
-    a = int16(bytscl(a, single(255)));
+    a = int16(bytscl(a));
     allmin = a(1, 1);
 
     nx = numel(a(:, 1, 1));
@@ -122,7 +122,7 @@ function localMax = llmx3d(image, sep, pad)
             - nx * extentHalf(2) - extentHalf(1);
     imask = find(bmask > 0) + imask;
 
-    percentile = 0.7;
+    percentile = single(0.7);
 
     hash = ones(nx, ny, nz, "uint8");
     % NOTE: due to bytscl being slightly different (NO IDEA WHY) ww differs
@@ -130,15 +130,16 @@ function localMax = llmx3d(image, sep, pad)
     ww = find(a(:, :, pad(3) + 1 : nz - pad(3)) > allmin) + (nx * ny * pad(3));
     nww = numel(ww); 
     [~, ss] = sort(a(ww));
+    u = ss(percentile * nww : end);
     s = ww(ss(percentile * nww : end));
-    ww = 0;
-    s = [flip(s); 0];
+    ww = 1;
+    s = [flip(s); 1];
     ns = numel(s);
 
     idx = 1;
     rr = s(idx);
     m = a(rr);
-    r = -1;
+    r = 0;
     erwidx = numel(s);
 
     while true
@@ -175,13 +176,17 @@ function localMax = llmx3d(image, sep, pad)
     if numel(r) > 1
         r = r(2 : end);
     else
-        localMax = -1;
+        localMax = 0;
         return;
     end
 
-    x = mod(mod(r, nx * ny), nx);
-    y = floor(mod(r, nx * ny) / nx);
-    z = floor(r / (nx * ny));
+    r = int32(r);
+    nx = int32(nx);
+    ny = int32(ny);
+
+    x = mod(mod(r - 1, nx * ny), nx) + 1;
+    y = idivide(mod(r - 1, nx * ny), nx) + 1;
+    z = idivide(r - 1, (nx * ny)) + 1;
     
     w = find((x > pad(1)) & (x < nx - pad(1) - 1) & ...
              (y > pad(2)) & (y < ny - pad(2) - 1) & ...
@@ -190,7 +195,7 @@ function localMax = llmx3d(image, sep, pad)
     if ~isempty(w)
         localMax = [x(w), y(w), z(w)];
     else
-        localMax = -1;
+        localMax = 0;
     end
 
 end
