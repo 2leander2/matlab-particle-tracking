@@ -1,14 +1,14 @@
-function runtime = measureTrackingRuntime(image, lnoise, lobject)
+function runtime = measureTrackingRuntime(image, lnoise, lobject, diameter, separation, threshold)
     % MEASURETRACKINGRUNTIME  Measure the runtime of the tracking functions
     %
-    %   RUNTIME = MEASURETRACKINGRUNTIME(IMAGE, LNOISE, LOBJECT) measures the
+    %   RUNTIME = MEASURETRACKINGRUNTIME(IMAGE, LNOISE, LOBJECT, DIAMETER, SEPARATION, THRESHOLD) measures the
     %   runtime of the tracking functions on the given IMAGE with the given
-    %   parameters LNOISE and LOBJECT.
+    %   parameters.
 
     tic;
 
     imageBpassed = bpass3d(image, lnoise, lobject);
-    % TODO: add other tracking functions here
+    features = feature3d(imageBpassed, diameter, separation, 0, threshold);
 
     runtime = toc;
 end
