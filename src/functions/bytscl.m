@@ -7,9 +7,9 @@ function scaledImage = bytscl(image, top)
     maximum = max(image(:));
 
     if (isfloat(image))
-        scaledImage = (top + 0.9999) .* (image - minimum) ./ (maximum - minimum);
+        scaledImage = floor((top + 0.9999) .* (image - minimum) ./ (maximum - minimum));
     else
-        scaledImage = (top + 1) .* (image - minimum - 1) ./ (maximum - minimum);
+        assert(false, "bytscl.m: Integer rescaling not implemented.")
     end
 
     scaledImage = uint8(scaledImage);
