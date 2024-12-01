@@ -93,7 +93,88 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
     ymask(~mask) = 0;
     zmask(~mask) = 0;
 
-    assert(false, "Not implemented yet");
+    tops = a(sub2ind(size(a), x, y, z));
+    if threshold > 0
+        thresh = double(tops) * threshold;
+    end
+    
+    if threshold > 0
+        nthresh = zeros(nmax, 1, 'single');
+        for i = 1:nmax
+            region = a(xl(i):xh(i), yl(i):yh(i), zl(i):zh(i)) .* mask;
+            nthresh(i) = sum(region(:) > thresh(i)) / sum(region(:) > 0);
+        end
+    else
+        nthresh = [];
+    end
+    
+    m = zeros(nmax, 1, 'single');
+    for i = 1:nmax
+        region = a(xl(i):xh(i), yl(i):yh(i), zl(i):zh(i));
+        localMask = mask(1:(xh(i)-xl(i)+1), 1:(yh(i)-yl(i)+1), 1:(zh(i)-zl(i)+1));
+        maskedRegion = (double(region) - thresh(i)) .* localMask;
+        m(i) = sum(maskedRegion(maskedRegion > 0), 'all');
+    end
+    
+    w = find(m > masscut);
+    nmax = numel(w);
+    if nmax == 0
+        disp("feature3d.m: No features found!");
+        features = 0;
+        return;
+    end
+
+    xl = xl(w);
+    xh = xh(w);
+    yl = yl(w);
+    yh = yh(w);
+    zl = zl(w);
+    zh = zh(w);
+    x = x(w);
+    y = y(w);
+    z = z(w);
+    m = m(w);
+    tops = tops(w);
+    thresh = thresh(w);
+    nthresh = nthresh(w);
+
+    disp("feature3d.m: " + num2str(nmax) + " features found!")
+    xc = zeros(nmax, 1, 'single');
+    yc = zeros(nmax, 1, 'single');
+    zc = zeros(nmax, 1, 'single');
+    rg = zeros(nmax, 1, 'single');
+
+    for i = 1:nmax
+        region = double(a(xl(i):xh(i), yl(i):yh(i), zl(i):zh(i))) - double(thresh(i));
+        localMask = rmask(1:(xh(i)-xl(i)+1), 1:(yh(i)-yl(i)+1), 1:(zh(i)-zl(i)+1));
+        region(region <= 0) = 0;
+        rg(i) = sum(region .* double(localMask), 'all', 'double') / m(i);
+    end
+
+    for i = 1:nmax
+        region = double(a(xl(i):xh(i), yl(i):yh(i), zl(i):zh(i))) - double(thresh(i));
+        localXMask = xmask(1:(xh(i)-xl(i)+1), 1:(yh(i)-yl(i)+1), 1:(zh(i)-zl(i)+1));
+        localYMask = ymask(1:(xh(i)-xl(i)+1), 1:(yh(i)-yl(i)+1), 1:(zh(i)-zl(i)+1));
+        localZMask = zmask(1:(xh(i)-xl(i)+1), 1:(yh(i)-yl(i)+1), 1:(zh(i)-zl(i)+1));
+        region(region <= 0) = 0;
+        xc(i) = sum(region .* double(localXMask), 'all', 'double');
+        yc(i) = sum(region .* double(localYMask), 'all', 'double');
+        zc(i) = sum(region .* double(localZMask), 'all', 'double');
+    end
+
+    xc = xc ./ m - ((extent(1) + 1) / 2);
+    yc = yc ./ m - ((extent(2) + 1) / 2);
+    zc = zc ./ m - ((extent(3) + 1) / 2);
+
+    x = single(x) + xc - extentHalf(1);
+    y = single(y) + yc - extentHalf(2);
+    z = single(z) + zc - extentHalf(3);
+
+    if threshold > 0
+        features = [x, y, z, m, rg, tops, nthresh]';
+    else
+        features = [x, y, z, m, rg, tops]';
+    end
 end
 
 function localMax = llmx3d(image, sep, pad)
