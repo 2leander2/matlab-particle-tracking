@@ -281,23 +281,6 @@ function localMax = llmx3d(image, sep, pad)
 
 end
 
-function scaledImage = bytscl(image, top)
-    if nargin < 2
-        top = 255;
-    end
-
-    minimum = min(image(:));
-    maximum = max(image(:));
-
-    if (isfloat(image))
-        scaledImage = (top + 0.9999) .* (image - minimum) ./ (maximum - minimum);
-    else
-        scaledImage = (top + 1) .* (image - minimum - 1) ./ (maximum - minimum);
-    end
-
-    scaledImage = uint8(scaledImage);
-end
-
 function r2 = lrsqd3d(extent, yRatio, zRatio)
     if nargin < 3
         zRatio = 1;
