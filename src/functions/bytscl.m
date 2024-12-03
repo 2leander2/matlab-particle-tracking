@@ -11,6 +11,6 @@ function scaledImage = bytscl(image, top)
     else
         assert(false, "bytscl.m: Integer rescaling not implemented.")
     end
-
+    
     scaledImage = uint8(scaledImage);
 end
