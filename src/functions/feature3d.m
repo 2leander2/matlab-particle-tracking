@@ -41,6 +41,8 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
     ny = ny + extent;
 
     loc = llmx3d(a, separation, extentHalf);
+    features = loc;
+    return;
     if loc == 0
         disp('No features found!');
         features = 0;
@@ -183,7 +185,7 @@ function localMax = llmx3d(image, sep, pad)
     allmin = min(a(:));
 
     a(1, 1) = allmin;
-    a = int16(bytscl(a));
+    a = int16(bytscl(double(a)));
     allmin = a(1, 1);
 
     nx = numel(a(:, 1, 1));
@@ -209,9 +211,8 @@ function localMax = llmx3d(image, sep, pad)
     % NOTE: due to bytscl being slightly different (NO IDEA WHY) ww differs
     % slightly.
     ww = find(a(:, :, pad(3) + 1 : nz - pad(3)) > allmin) + (nx * ny * pad(3));
-    nww = numel(ww); 
+    nww = numel(ww);
     [~, ss] = sort(a(ww));
-    u = ss(percentile * nww : end);
     s = ww(ss(percentile * nww : end));
     ww = 1;
     s = [flip(s); 1];
@@ -225,6 +226,10 @@ function localMax = llmx3d(image, sep, pad)
 
     while true
         actmax = max(a(mod(rr + imask, bignum)));
+        if rr == 935415234
+            localMax = actmax;
+            return;
+        end
         if m >= actmax
             r = [r; rr];
             hash(mod(rr + imask, bignum)) = 0;
@@ -253,6 +258,9 @@ function localMax = llmx3d(image, sep, pad)
             break;
         end
     end
+
+    localMax = r' - 1;
+    return;
 
     if numel(r) > 1
         r = r(2 : end);

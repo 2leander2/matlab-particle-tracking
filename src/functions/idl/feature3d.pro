@@ -177,7 +177,7 @@ function llmx3d, image, sep, pad
     allmin = min(a)
 
     a[0, 0] = allmin ; tuck the min value into a before bytscl
-    a = fix(bytscl(a)) ; convert image into bytscl'd integer array.
+    a = fix(bytscl(double(a))) ; convert image into bytscl'd integer array.
     allmin = a[0, 0] ; get it back-- cheese!
 
     nx = long(n_elements(a[*, 0, 0]))
@@ -219,8 +219,11 @@ function llmx3d, image, sep, pad
     erwidx = n_elements(s) - 1l
     repeat begin
         ; get the actual local max in a small mask
+        if rr eq 935414 then begin
+            print, "hallo"
+            ; return, 2
+        endif
         actmax = max(a[(rr + imask) mod bignum])
-
         ; if our friend is a local max, then nuke out the big mask, update r
         if m ge actmax then begin
             r = [[r], [rr]]
@@ -242,6 +245,7 @@ function llmx3d, image, sep, pad
         endelse
     endrep until m le allmin
 
+    return, r
     if n_elements(r) gt 1 then r = r[1 : *] else return, [-1l]
 
     x = (r mod (nx * ny) mod nx)
@@ -312,6 +316,7 @@ function feature3d, image, diameter, separation = separation, $
 
     ; Find the local maxima in the filtered image
     loc = llmx3d(a, sep, (extent / 2))
+    return, loc
     if loc[0] eq -1 then begin
         message, 'No features found!', /inf
         return, -1
