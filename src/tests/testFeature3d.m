@@ -35,12 +35,8 @@ function testFeature3d()
         "feature3d($1, $2, separation = $3, threshold = $4)", ...
         "idl", "../functions/idl/idlCall.pro", imageBpassed, ...
         diameter, separation, threshold ...
-    );
+    )';
     
-    features = sort(features);
-    featuresIdl = sort(featuresIdl);
-
-    c = setdiff(features, featuresIdl);
     assert(isequal(features, featuresIdl));
     % compareFeatures(features, featuresIdl, 1e-4);
     disp("testFeature3d.m: All tests passed");

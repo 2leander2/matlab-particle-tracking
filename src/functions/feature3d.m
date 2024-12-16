@@ -215,6 +215,7 @@ function localMax = llmx3d(image, sep, pad)
     [~, ss] = sort(a(ww));
     s = ww(ss(percentile * nww : end));
     ww = 1;
+    s = sort(s);
     s = [flip(s); 1];
     ns = numel(s);
 
@@ -224,12 +225,12 @@ function localMax = llmx3d(image, sep, pad)
     r = 0;
     erwidx = numel(s);
 
+    test = [0, 0, 0];
+    iter = 0;
+
     while true
         actmax = max(a(mod(rr + imask, bignum)));
-        if rr == 935415234
-            localMax = actmax;
-            return;
-        end
+        test = [test; [rr - 1, m, actmax]];
         if m >= actmax
             r = [r; rr];
             hash(mod(rr + imask, bignum)) = 0;
@@ -253,13 +254,15 @@ function localMax = llmx3d(image, sep, pad)
         else
             m = allmin;
         end
-        
+
+        iter = iter + 1;
         if m <= allmin
             break;
         end
     end
 
-    localMax = r' - 1;
+    disp(iter);
+    localMax = test;
     return;
 
     if numel(r) > 1

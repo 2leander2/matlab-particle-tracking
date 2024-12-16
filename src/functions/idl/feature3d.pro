@@ -208,6 +208,7 @@ function llmx3d, image, sep, pad
     ss = sort(a[ww])
     s = ww[ss[percentile * nww : *]]
     ww = 0
+    s = s[sort(s)]
     s = [reverse(s), 0] ; so it knows how to stop!
     ns = n_elements(s)
 
@@ -217,13 +218,14 @@ function llmx3d, image, sep, pad
     r = -1l
     i = -1
     erwidx = n_elements(s) - 1l
+
+    test = [[0, 0, 0]]
+    iter = 0;
+
     repeat begin
         ; get the actual local max in a small mask
-        if rr eq 935414 then begin
-            print, "hallo"
-            ; return, 2
-        endif
         actmax = max(a[(rr + imask) mod bignum])
+        test = [[test], [rr, m, actmax]]
         ; if our friend is a local max, then nuke out the big mask, update r
         if m ge actmax then begin
             r = [[r], [rr]]
@@ -243,9 +245,11 @@ function llmx3d, image, sep, pad
         endif else begin
             m = allmin
         endelse
+        iter = iter + 1;
     endrep until m le allmin
 
-    return, r
+    print, iter
+    return, test
     if n_elements(r) gt 1 then r = r[1 : *] else return, [-1l]
 
     x = (r mod (nx * ny) mod nx)
