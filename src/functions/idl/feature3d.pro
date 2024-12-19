@@ -218,22 +218,14 @@ function llmx3d, image, sep, pad
     
     idx = 0l
     rr = s[idx]
-    print, rr
     m = a[rr]
     r = -1l
     i = -1
     erwidx = n_elements(s) - 1l
 
-    iterations = [[0, 0, 0, 0]]
-    index = 0;
-
     repeat begin
-        if index eq 20 then begin
-            break
-        endif
         ; get the actual local max in a small mask
         actmax = max(a[(rr + imask) mod bignum])
-        iterations = [[iterations], [idx, rr, m, actmax]]
         ; if our friend is a local max, then nuke out the big mask, update r
         if m ge actmax then begin
             r = [[r], [rr]]
@@ -247,9 +239,6 @@ function llmx3d, image, sep, pad
         ; 2nd half of this added 8-31-01 / ERW:
         repeat begin 
             idx = idx + 1
-            if idx eq 100000 then begin
-                return, hash[s[idx]]
-            endif
         endrep until (hash[s[idx]] eq 1 or idx ge erwidx)
         ; if statement, and else action added 8-31-01 / ERW
         if (idx lt erwidx) then begin
@@ -258,10 +247,9 @@ function llmx3d, image, sep, pad
         endif else begin
             m = allmin
         endelse
-        index = index + 1;
     endrep until m le allmin
 
-    return, iterations
+    return, r
     if n_elements(r) gt 1 then r = r[1 : *] else return, [-1l]
 
     x = (r mod (nx * ny) mod nx)
