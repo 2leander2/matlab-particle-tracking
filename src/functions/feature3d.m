@@ -241,17 +241,20 @@ function localMax = llmx3d(image, sep, pad)
         iterations = [iterations; [idx - 1, rr - 1, int32(m), int32(actmax)]];
         if m >= actmax
             r = [r; rr];
-            hash(mod(rr + imask, bignum)) = 0;
+            hash(mod(rr + imask - 2, bignum) + 1) = 0;
         else
-            w = find(a(mod(rr + imask, bignum)) < m);
+            w = find(a(mod(rr + imask - 2, bignum) + 1) < m);
             if ~isempty(w)
-                hash(mod(rr + imask(w), bignum)) = 0;
+                indices = rr + mod(imask(w) - 2, bignum) + 1;
+                % Mimic IDL behaviour: don't grow array out of bounds
+                indices(indices > numel(hash)) = [];
+                hash(indices) = 0;
             end
         end
         
         while true
             idx = idx + 1;
-            if idx == 4
+            if idx == 100000
                 localMax = hash(s(idx));
                 return;
             end

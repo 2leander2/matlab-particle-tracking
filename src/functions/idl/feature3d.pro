@@ -247,7 +247,7 @@ function llmx3d, image, sep, pad
         ; 2nd half of this added 8-31-01 / ERW:
         repeat begin 
             idx = idx + 1
-            if idx eq 3 then begin
+            if idx eq 100000 then begin
                 return, hash[s[idx]]
             endif
         endrep until (hash[s[idx]] eq 1 or idx ge erwidx)
