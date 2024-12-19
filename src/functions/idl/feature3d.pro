@@ -233,9 +233,6 @@ function llmx3d, image, sep, pad
         endif
         ; get the actual local max in a small mask
         actmax = max(a[(rr + imask) mod bignum])
-        if index eq 100 then begin
-            return, a[(rr + imask) mod bignum]
-        endif
         iterations = [[iterations], [idx, rr, m, actmax]]
         ; if our friend is a local max, then nuke out the big mask, update r
         if m ge actmax then begin
@@ -248,7 +245,12 @@ function llmx3d, image, sep, pad
 
         ; get the next non-nuked id
         ; 2nd half of this added 8-31-01 / ERW:
-        repeat idx = idx + 1 until (hash[s[idx]] eq 1 or idx ge erwidx)
+        repeat begin 
+            idx = idx + 1
+            if idx eq 3 then begin
+                return, hash[s[idx]]
+            endif
+        endrep until (hash[s[idx]] eq 1 or idx ge erwidx)
         ; if statement, and else action added 8-31-01 / ERW
         if (idx lt erwidx) then begin
             rr = s[idx]
