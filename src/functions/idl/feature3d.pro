@@ -205,15 +205,20 @@ function llmx3d, image, sep, pad
 
     hash = bytarr(nx, ny, nz) + 1b
     ww = where(a[*, *, pad[2] : nz - pad[2] - 1] gt allmin, nww) + (nx * ny * pad[2])
+    ;;
     ss = sort(a[ww])
+    ss = ss[sort(ss)] ;;;
+    ;;
     s = ww[ss[percentile * nww : *]]
     ww = 0
-    s = s[sort(s)]
+    s = s[sort(s)] ;;;
     s = [reverse(s), 0] ; so it knows how to stop!
     ns = n_elements(s)
-
+    ;;
+    
     idx = 0l
     rr = s[idx]
+    print, rr
     m = a[rr]
     r = -1l
     i = -1
@@ -225,7 +230,11 @@ function llmx3d, image, sep, pad
     repeat begin
         ; get the actual local max in a small mask
         actmax = max(a[(rr + imask) mod bignum])
+        print, rr
         test = [[test], [rr, m, actmax]]
+        if iter eq 20 then begin
+            break
+        endif
         ; if our friend is a local max, then nuke out the big mask, update r
         if m ge actmax then begin
             r = [[r], [rr]]
@@ -248,7 +257,6 @@ function llmx3d, image, sep, pad
         iter = iter + 1;
     endrep until m le allmin
 
-    print, iter
     return, test
     if n_elements(r) gt 1 then r = r[1 : *] else return, [-1l]
 

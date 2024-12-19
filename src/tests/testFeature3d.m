@@ -37,6 +37,7 @@ function testFeature3d()
         diameter, separation, threshold ...
     )';
     
+    c = setdiff(features, featuresIdl);
     assert(isequal(features, featuresIdl));
     % compareFeatures(features, featuresIdl, 1e-4);
     disp("testFeature3d.m: All tests passed");
