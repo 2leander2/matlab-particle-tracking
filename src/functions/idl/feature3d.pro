@@ -224,7 +224,7 @@ function llmx3d, image, sep, pad
     i = -1
     erwidx = n_elements(s) - 1l
 
-    iterations = [[0, 0, 0]]
+    iterations = [[0, 0, 0, 0]]
     index = 0;
 
     repeat begin
@@ -236,7 +236,7 @@ function llmx3d, image, sep, pad
         if index eq 100 then begin
             return, a[(rr + imask) mod bignum]
         endif
-        iterations = [[iterations], [rr, m, actmax]]
+        iterations = [[iterations], [idx, rr, m, actmax]]
         ; if our friend is a local max, then nuke out the big mask, update r
         if m ge actmax then begin
             r = [[r], [rr]]
