@@ -233,8 +233,8 @@ function llmx3d, image, sep, pad
         endif
         ; get the actual local max in a small mask
         actmax = max(a[(rr + imask) mod bignum])
-        if index eq 1 then begin
-            return, max(a[(rr + imask) mod bignum])
+        if index eq 100 then begin
+            return, a[(rr + imask) mod bignum]
         endif
         iterations = [[iterations], [rr, m, actmax]]
         ; if our friend is a local max, then nuke out the big mask, update r

@@ -237,9 +237,9 @@ function localMax = llmx3d(image, sep, pad)
         if index == 20
             break;
         end
-        actmax = max(a(mod(rr + imask, bignum)));
-        if index == 1
-            localMax = max(a(mod(rr + imask, bignum)));
+        actmax = max(a(mod(rr + imask - 2, bignum) + 1));
+        if index == 100
+            localMax = a(mod(rr - 1 + imask - 1, bignum) + 1);
             return;
         end
         iterations = [iterations; [rr - 1, int32(m), int32(actmax)]];
