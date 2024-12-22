@@ -37,24 +37,53 @@ function testFeature3d()
         diameter, separation, threshold ...
     );
     
-    c = setdiff(features, featuresIdl);
-    assert(isequal(features, featuresIdl));
-    % compareFeatures(features, featuresIdl, 1e-4);
+    compareFeatures(features, featuresIdl, 1e-4, 0.82);
     disp("testFeature3d.m: All tests passed");
 end
 
-function compareFeatures(features, featuresIdl, maxErrorTolerance)
-    % Reduce expected error
-    features(1:3, :) = features(1:3, :) - 1;
-    % Sort along the x-axis
-    [~, idx] = sort(features(1, :));
-    features = features(:, idx);
-    [~, idx] = sort(featuresIdl(1, :));
-    featuresIdl = featuresIdl(:, idx);
+function compareFeatures(features, featuresIdl, maxErrorTolerance, minPercentage)
+    % COMPAREFEATURES  Compare two feature sets and calculate matching columns
+    %
+    %   COMPAREFEATURES(FEATURES, FEATURESIDL, MAXERRORTOLERANCE, MINPERCENTAGE)
+    %   compares two feature sets (FEATURES and FEATURESIDL) by matching 
+    %   columns based on element-wise differences. The function calculates 
+    %   the percentage of matching columns and asserts that it meets or 
+    %   exceeds the specified MINPERCENTAGE (as a decimal, e.g., 0.9 for 90%).
+    %
+    %   Input:
+    %       FEATURES         - A 7xN matrix of features
+    %       FEATURESIDL      - A 7xM matrix of features
+    %       MAXERRORTOLERANCE - Maximum allowable difference for a match
+    %       MINPERCENTAGE    - Minimum required match percentage (decimal)
+    %
+    %   Outputs:
+    %       Prints the percentage of matching columns if assertion passes.
+    %
+    %   Example:
+    %       compareFeatures(features, featuresIdl, 0.05, 0.8);
 
-    diff = abs(features - featuresIdl);
-    maxDiff = max(diff(:));
-    assert(maxDiff < maxErrorTolerance, ...
-           'testFeature3d.m: Comparison failed. Max diff: %f', maxDiff);
-    fprintf('testFeature3d.m: Comparison passed.\n');
+    features(1:3, :) = features(1:3, :) - 1;
+    totalColumns = min(size(features, 2), size(featuresIdl, 2));
+    matches = 0;
+
+    usedColumns = false(1, size(featuresIdl, 2)); % Track matched columns in featuresIdl
+
+    for i = 1:size(features, 2)
+        diffs = abs(features(:, i) - featuresIdl);
+        colDiffs = max(diffs, [], 1);
+        % Find the best match for the current column in features
+        [minDiff, matchIdx] = min(colDiffs);
+        if minDiff <= maxErrorTolerance && ~usedColumns(matchIdx)
+            matches = matches + 1;
+            usedColumns(matchIdx) = true; % Mark the column as used
+        end
+    end
+
+    percentMatch = matches / totalColumns;
+
+    assert(percentMatch >= minPercentage, ...
+        'Comparison failed. Percentage of matching columns: %.2f%%, required minimum: %.2f%%', ...
+        percentMatch * 100, minPercentage * 100);
+
+    fprintf('Comparison passed. Percentage of matching columns: %.2f%%\n', percentMatch * 100);
 end

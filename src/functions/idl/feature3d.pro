@@ -177,7 +177,7 @@ function llmx3d, image, sep, pad
     allmin = min(a)
 
     a[0, 0] = allmin ; tuck the min value into a before bytscl
-    a = fix(bytscl(double(a))) ; convert image into bytscl'd integer array.
+    a = fix(bytscl(a)) ; convert image into bytscl'd integer array.
     allmin = a[0, 0] ; get it back-- cheese!
 
     nx = long(n_elements(a[*, 0, 0]))
@@ -205,16 +205,11 @@ function llmx3d, image, sep, pad
 
     hash = bytarr(nx, ny, nz) + 1b
     ww = where(a[*, *, pad[2] : nz - pad[2] - 1] gt allmin, nww) + (nx * ny * pad[2])
-    ;;
     ss = sort(a[ww])
-    ; ss = ss[sort(ss)] ;;;
-    ;;
     s = ww[ss[percentile * nww : *]]
     ww = 0
-    ; s = s[sort(s)] ;;;
     s = [reverse(s), 0] ; so it knows how to stop!
     ns = n_elements(s)
-    ;;
     
     idx = 0l
     rr = s[idx]
@@ -249,7 +244,6 @@ function llmx3d, image, sep, pad
         endelse
     endrep until m le allmin
 
-    return, r
     if n_elements(r) gt 1 then r = r[1 : *] else return, [-1l]
 
     x = (r mod (nx * ny) mod nx)
@@ -320,7 +314,6 @@ function feature3d, image, diameter, separation = separation, $
 
     ; Find the local maxima in the filtered image
     loc = llmx3d(a, sep, (extent / 2))
-    return, loc
     if loc[0] eq -1 then begin
         message, 'No features found!', /inf
         return, -1

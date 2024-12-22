@@ -7,9 +7,9 @@ function testSortIdl()
     
     for i = 1:numTests
         unsorted = randi([1, 100], 1, 100);
-        sorted = qsort(unsorted, @(x,y) y-x);
+        [~, sorted] = qsort(unsorted, @(x, y) x - y);
         sortedIdl = idlCall("sort($1)", "idl", "../functions/idl/idlCall.pro", unsorted)' + 1;
-        
+
         matchCount = sum(sorted == sortedIdl);
         totalMatchCount = totalMatchCount + matchCount;
     end
