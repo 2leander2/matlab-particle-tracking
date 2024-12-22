@@ -9,7 +9,7 @@ function testBytscl()
 
     tiffStackRaw = '../../data/test_tiff_stacks/cropped_test.tif';
 
-    imageRaw = single(readVteyeTiff(tiffStackRaw));
+    imageRaw = rand(200, 200, 100, 'double');
     imageBytscl = bytscl(imageRaw);
     imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", imageRaw);
 
