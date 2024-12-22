@@ -207,11 +207,11 @@ function llmx3d, image, sep, pad
     ww = where(a[*, *, pad[2] : nz - pad[2] - 1] gt allmin, nww) + (nx * ny * pad[2])
     ;;
     ss = sort(a[ww])
-    ss = ss[sort(ss)] ;;;
+    ; ss = ss[sort(ss)] ;;;
     ;;
     s = ww[ss[percentile * nww : *]]
     ww = 0
-    s = s[sort(s)] ;;;
+    ; s = s[sort(s)] ;;;
     s = [reverse(s), 0] ; so it knows how to stop!
     ns = n_elements(s)
     ;;
