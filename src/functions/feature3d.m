@@ -37,9 +37,6 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
         = image(:, :, i);
     end
 
-    nx = nx + extent;
-    ny = ny + extent;
-
     loc = llmx3d(a, separation, extentHalf);
     if loc == 0
         disp('No features found!');
@@ -68,10 +65,7 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
     zl = z - extentHalf(3);
     zh = zl + extent(3) - 1;
     
-    m = zeros(nmax, 1);
-    pd = zeros(nmax, 1);
     thresh = zeros(nmax, 1);
-    nthresh = zeros(nmax, 1);
     
     rsq = lrsqd3d( ...
         extent, ...
@@ -79,8 +73,6 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
         diameter(3) / diameter(1) ...
     );
     mask = rsq < (diameter(1) / 2).^2 + 1;
-    shell = mask & (rsq > (diameter(1) / 2 - 1).^2);
-    nask = sum(mask(:));
     rmask = (rsq .* mask) + (1 / 6);
 
     [xIndices, yIndices, zIndices] = ndgrid(1:extent(1), 1:extent(2), 1:extent(3));
@@ -212,9 +204,7 @@ function localMax = llmx3d(image, sep, pad)
     nww = numel(ww);
     [~, ss] = sort(a(ww));
     s = ww(ss(percentile * nww : end));
-    ww = 1;
     s = [flip(s); 1];
-    ns = numel(s);
     
     idx = 1;
     rr = s(idx);
@@ -223,17 +213,20 @@ function localMax = llmx3d(image, sep, pad)
     erwidx = numel(s);
 
     while true
-        actmax = max(a(mod(rr + imask - 2, bignum) + 1));
+        % Pre-calculate indices for the neighborhood check
+        neighborIndices = mod(rr + imask - 2, bignum) + 1;
+        actmax = max(a(neighborIndices));
+        
         if m >= actmax
             r = [r; rr];
-            hash(mod(rr + imask - 2, bignum) + 1) = 0;
+            hash(neighborIndices) = 0;
         else
-            w = find(a(mod(rr + imask - 2, bignum) + 1) < m);
-            if ~isempty(w)
-                indices = rr + mod(imask(w) - 2, bignum) + 1;
-                % Mimic IDL behaviour: don't grow array out of bounds
-                indices(indices > numel(hash)) = [];
-                hash(indices) = 0;
+            % Optimized neighborhood comparison
+            w = a(neighborIndices) < m;
+            if any(w)
+                % Vectorized index calculation and bounds checking
+                validMask = neighborIndices <= numel(hash);
+                hash(neighborIndices(validMask & w)) = 0;
             end
         end
         
@@ -250,7 +243,7 @@ function localMax = llmx3d(image, sep, pad)
         else
             m = allmin;
         end
-
+        
         if m <= allmin
             break;
         end
