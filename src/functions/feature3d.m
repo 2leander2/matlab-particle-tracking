@@ -1,13 +1,14 @@
-function features = feature3d(image, diameter, separation, masscut, threshold)
-    if nargin < 5
-        threshold = 0; % "Null" value
-        if nargin < 4
-            masscut = 0;
-            if nargin < 3
-                separation = diameter - 1;
-            end
-        end
-    elseif threshold <= 0 || threshold >= 0.9
+function features = feature3d(image, diameter, varargin)
+    p = inputParser;
+    addParameter(p, 'separation', diameter - 1);
+    addParameter(p, 'masscut', 0);
+    addParameter(p, 'threshold', 0);
+    parse(p, varargin{:});
+    separation = p.Results.separation;
+    masscut = p.Results.masscut;
+    threshold = p.Results.threshold;
+    
+    if threshold <= 0 || threshold >= 0.9
         error('feature3d.m: Threshold must be between 0 and 0.9!');
     end
 
@@ -69,8 +70,8 @@ function features = feature3d(image, diameter, separation, masscut, threshold)
     
     rsq = lrsqd3d( ...
         extent, ...
-        diameter(2) / diameter(1), ...
-        diameter(3) / diameter(1) ...
+        'yratio', diameter(2) / diameter(1), ...
+        'zratio', diameter(3) / diameter(1) ...
     );
     mask = rsq < (diameter(1) / 2).^2 + 1;
     rmask = (rsq .* mask) + (1 / 6);
@@ -185,7 +186,11 @@ function localMax = llmx3d(image, sep, pad)
 
     extent = int16(sep .* 2) + 1;
     extent = extent + mod((extent + 1), 2);
-    rsq = lrsqd3d(extent, sep(2) / sep(1), sep(3) / sep(1));
+    rsq = lrsqd3d( ...
+        extent, ... 
+        'yratio', sep(2) / sep(1), ...
+        'zratio', sep(3) / sep(1) ...
+    );
     mask = rsq < (sep(1)) .^ 2;
 
     bmask = zeros(nx, ny, extent(3), "uint8");
@@ -276,13 +281,13 @@ function localMax = llmx3d(image, sep, pad)
 
 end
 
-function r2 = lrsqd3d(extent, yRatio, zRatio)
-    if nargin < 3
-        zRatio = 1;
-        if nargin < 2
-            yRatio = 1;
-        end
-    end
+function r2 = lrsqd3d(extent, varargin)
+    p = inputParser;
+    addParameter(p, 'yratio', single(1));
+    addParameter(p, 'zratio', single(1));
+    parse(p, varargin{:});
+    yratio = p.Results.yratio;
+    zratio = p.Results.zratio;
 
     if (isscalar(extent))
         extent = zeros(3, 1, "int16") + extent;
@@ -302,9 +307,9 @@ function r2 = lrsqd3d(extent, yRatio, zRatio)
 
     xa = (single(0:x - 1)' - xc);
     xa = xa.^2;
-    ya = (single(0:y - 1)' - yc) ./ yRatio;
+    ya = (single(0:y - 1)' - yc) ./ yratio;
     ya = ya.^2;
-    za = (single(0:z - 1)' - zc) ./ zRatio;
+    za = (single(0:z - 1)' - zc) ./ zratio;
     za = za.^2;
 
     for i = 1:z
