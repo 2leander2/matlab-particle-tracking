@@ -74,7 +74,8 @@ function features = feature3d(image, diameter, varargin)
         'zratio', diameter(3) / diameter(1) ...
     );
     mask = rsq < (diameter(1) / 2).^2 + 1;
-    rmask = (rsq .* mask) + (1 / 6);
+    % rmask = (rsq .* mask) + (1 / 6);
+    rmask = (rsq .* mask);
 
     [xIndices, yIndices, zIndices] = ndgrid(1:extent(1), 1:extent(2), 1:extent(3));
 
