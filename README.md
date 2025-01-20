@@ -22,3 +22,12 @@ matlab-particle-tracking
      ├───/tests             % Custom functions
      └───main.m             % Entry point
 ```
+
+## Runtime results
+
+### Ryzen 9 5900X 12-Core @ 3.7 GHz, RTX 3060 12 GB, 128 GB RAM
+
+MATLAB average runtime: 4.3212 seconds
+IDL average runtime: 6.8137 seconds
+
+**~ 37% Performance increase**
