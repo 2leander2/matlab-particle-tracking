@@ -3,6 +3,7 @@ function testFover3d()
     addpath(genpath('../functions'));
 
     tiffStackRaw = '../../data/test_tiff_stacks/cropped_test.tif';
+    cachedFeatures = '../../data/cached_features/cropped_test.hdf5';
 
     lobject = [1, 1, 1];
     lnoise = [15, 15, 9];
@@ -13,7 +14,17 @@ function testFover3d()
     imageRaw = readVteyeTiff(tiffStackRaw);
     imageBpassed = bpass3d(imageRaw, lobject, lnoise);
 
-    features = feature3d(imageBpassed, diameter, 'separation', separation, 'threshold', threshold);
+    if isfile(cachedFeatures)
+        fprintf('testFover3d.m: Loading cached features\n');
+        features = h5read(cachedFeatures, '/features');
+    else
+        fprintf('testFover3d.m: Computing features\n');
+        features = feature3d(imageBpassed, diameter, 'separation', separation, 'threshold', threshold);
+        h5create(cachedFeatures, '/features', size(features));
+        h5write(cachedFeatures, '/features', features);
+    end
+
+    fprintf('testFover3d.m: Running fover3d\n');
     result = fover3d(imageRaw, features);
     resultIdl = idlCall( ...
         "fover3d($1, $2)", ...
