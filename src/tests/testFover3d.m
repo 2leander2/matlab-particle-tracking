@@ -19,4 +19,7 @@ function testFover3d()
         "fover3d($1, $2)", ...
         "idl", "../functions/idl/idlCall.pro", imageRaw, features ...
     );
+
+    assert(isequal(result, resultIdl), 'testFover3d: Test failed');
+    fprintf('testFover3d.m: Test passed\n');
 end

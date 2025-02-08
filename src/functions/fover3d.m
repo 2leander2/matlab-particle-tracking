@@ -17,11 +17,6 @@ function output = fover3d(image, points, varargin)
 end
 
 function result = focirc(array, varargin)
-    % 1:1 conversion from IDL to MATLAB for lines 43..76 of fover3d.pro
-    % returns an array, size equal to "array" variable, with value 1
-    % everywhere within a 'sphere' whose radius is set or defaults to half
-    % the min dimension. 'scale' can squash the sphere along any axis.
-    
     p = inputParser;
     addParameter(p, 'radius', 5);
     addParameter(p, 'scale', false);
@@ -35,7 +30,6 @@ function result = focirc(array, varargin)
     s = size(array);
     result = zeros(size(array), 'like', array);
     
-    % Checks if 3D
     if ndims(array) == 3
         sx = s(1);
         sy = s(2);
@@ -47,7 +41,6 @@ function result = focirc(array, varargin)
         cz = (sz - 1) * 0.5;
         
         if ~isequal(center, false)
-            % x=1,y=2,z=3 in MATLAB indexing
             cx = center(1); 
             cy = center(2);
             cz = center(3);
@@ -58,7 +51,7 @@ function result = focirc(array, varargin)
         else
             irad = minsize / 2;
         end
-        irad = irad * irad; % square of radius
+        irad = irad * irad;
         
         for i = 1:sz
             rad1 = (cz - (i - 1))^2;
