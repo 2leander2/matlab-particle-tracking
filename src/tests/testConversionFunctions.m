@@ -2,16 +2,20 @@ function testConversionFunctions()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    testFloatingToByte();
+    for i = 1:100
+        fprintf('testConversionFunctions.m: Iteration: %d\n', i);
+        fprintf('testConversionFunctions.m: Testing floating to byte conversion...\n');
+        testFloatingToByte();
+    end
     
     disp("testConversionFunctions.m: All tests passed");
 end
 
 function testFloatingToByte()
-    input = [257, -5, 128.7];
-    result = idlByte(singleToByteTest);
+    input = rand(200, 200, 200) * 300;
+    result = idlByte(input);
     resultIdl = idlCall( ...
-        "feature3d($1)", ...
+        "byte($1)", ...
         "idl", "../functions/idl/idlCall.pro", ...
         input ...
     );
