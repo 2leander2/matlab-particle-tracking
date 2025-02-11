@@ -14,6 +14,35 @@ function output = fover3d(image, points, varargin)
     rescale = p.Results.rescale;
     nodot = p.Results.nodot;
 
+    mask = zeros(size(image), 'like', image);
+    
+    for idx = 1:size(points,1)
+        pt = points(idx, :);
+        tempMask = focirc(mask, 'radius', radius, 'scale', scale, 'center', pt);
+        
+        if ~nodot
+            mask = mask | tempMask;
+        end
+    end
+
+    if rescale
+        output = image;
+        output(mask==1) = max(double(image(:)));
+    else
+        output = image;
+        output(mask==1) = 1;
+    end
+    
+    if bigflag
+        se = strel('sphere', 1);
+        maskBig = imdilate(mask, se);
+        if rescale
+            output(maskBig==1) = max(double(image(:)));
+        else
+            output(maskBig==1) = 1;
+        end
+    end
+
 end
 
 function result = focirc(array, varargin)
@@ -36,14 +65,14 @@ function result = focirc(array, varargin)
         sz = s(3);
         minsize = min([sx, sy, sz]);
         
-        cx = (sx - 1) * 0.5;
-        cy = (sy - 1) * 0.5;
-        cz = (sz - 1) * 0.5;
-        
         if ~isequal(center, false)
             cx = center(1); 
             cy = center(2);
             cz = center(3);
+        else
+            cx = (sx - 1) * 0.5;
+            cy = (sy - 1) * 0.5;
+            cz = (sz - 1) * 0.5;
         end
         
         if ~isempty(radius)
@@ -51,29 +80,21 @@ function result = focirc(array, varargin)
         else
             irad = minsize / 2;
         end
-        irad = irad * irad;
+        irad = irad^2;
         
-        for i = 1:sz
-            rad1 = (cz - (i - 1))^2;
-            if ~isequal(scale, false)
-                rad1 = rad1 * (scale(3)^2);
-            end
-            for j = 1:sy
-                rad2 = rad1 + (cy - (j - 1))^2;
-                if ~isequal(scale, false)
-                    rad2 = rad1 + ((cy - (j - 1))^2 * (scale(2)^2));
-                end
-                for k = 1:sx
-                    rad3 = rad2 + (cx - (k - 1))^2;
-                    if ~isequal(scale, false)
-                        rad3 = rad2 + ((cx - (k - 1))^2 * (scale(1)^2));
-                    end
-                    if rad3 <= irad
-                        result(k, j, i) = 1;
-                    end
-                end
-            end
+        if isequal(scale, false)
+            scale = [1, 1, 1];
         end
+        
+        [X, Y, Z] = ndgrid(0:sx-1, 0:sy-1, 0:sz-1);
+        
+        X = (X - cx) * scale(1);
+        Y = (Y - cy) * scale(2);
+        Z = (Z - cz) * scale(3);
+        
+        dist2 = X.^2 + Y.^2 + Z.^2;
+        
+        result(dist2 <= irad) = 1;
     else
         warning('dimension of array is not 3, sorry!');
     end
