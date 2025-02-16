@@ -5,18 +5,20 @@ function testConversionFunctions()
     for i = 1:100
         fprintf('testConversionFunctions.m: Iteration: %d\n', i);
         fprintf('testConversionFunctions.m: Testing floating to byte conversion...\n');
-        testFloatingToByte();
+        testDoubleToByte();
         fprintf('testConversionFunctions.m: Testing long to byte conversion...\n');
         testLongToByte();
         fprintf('testConversionFunctions.m: Testing byte to double conversion...\n');
         testByteToDouble();
+        fprintf('testConversionFunctions.m: Testing single to double conversion...\n');
+        testSingleToDouble();
     end
     
     disp("testConversionFunctions.m: All tests passed");
 end
 
-function testFloatingToByte()
-    input = rand(200, 200, 200) * 300;
+function testDoubleToByte()
+    input = rand(200, 200, 200, 'double') * 300;
     result = idlByte(input);
     resultIdl = idlCall( ...
         "byte($1)", ...
@@ -37,6 +39,18 @@ function testLongToByte()
     );
     assert(isequal(result, resultIdl), 'testLongToByte: Test failed');
     disp("testLongToByte: Test passed");
+end
+
+function testSingleToDouble()
+    input = rand(200, 200, 200, 'single');
+    result = double(input);
+    resultIdl = idlCall( ...
+        "double($1)", ...
+        "idl", "../functions/idl/idlCall.pro", ...
+        input ...
+    );
+    assert(isequal(result, resultIdl), 'testSingleToDouble: Test failed');
+    disp("testSingleToDouble: Test passed");
 end
 
 function testByteToDouble()
