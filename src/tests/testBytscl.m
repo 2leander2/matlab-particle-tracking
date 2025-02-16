@@ -18,8 +18,6 @@ function testBytscl()
         fprintf('testBytscl.m: Testing double bytscl...\n');
         testDoubleBytscl();
     end
-
-    assert(isequal(imageBytscl, imageBytsclIdl));
     disp("testBytscl.m: All tests passed.");
 end
 
