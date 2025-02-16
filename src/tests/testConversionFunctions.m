@@ -12,13 +12,15 @@ function testConversionFunctions()
         testByteToDouble();
         fprintf('testConversionFunctions.m: Testing single to double conversion...\n');
         testSingleToDouble();
+        fprintf('testConversionFunctions.m: Testing double to uint16 conversion...\n');
+        testDoubleToUint16();
     end
     
     disp("testConversionFunctions.m: All tests passed");
 end
 
 function testDoubleToByte()
-    input = rand(200, 200, 200, 'double') * 300;
+    input = (rand(200, 200, 200, 'double') - 0.5) * 300;
     result = idlByte(input);
     resultIdl = idlCall( ...
         "byte($1)", ...
@@ -30,7 +32,7 @@ function testDoubleToByte()
 end
 
 function testLongToByte()
-    input = int64(rand(200, 200, 200) * 300);
+    input = int64((rand(200, 200, 200, 'double') - 0.5) * 300);
     result = idlByte(input);
     resultIdl = idlCall( ...
         "byte($1)", ...
@@ -42,7 +44,7 @@ function testLongToByte()
 end
 
 function testSingleToDouble()
-    input = rand(200, 200, 200, 'single');
+    input = (rand(200, 200, 200, 'single') - 0.5) * 300;
     result = double(input);
     resultIdl = idlCall( ...
         "double($1)", ...
@@ -63,4 +65,16 @@ function testByteToDouble()
     );
     assert(isequal(result, resultIdl), 'testByteToDouble: Test failed');
     disp("testByteToDouble: Test passed");
+end
+
+function testDoubleToUint16()
+    input = (rand(200, 200, 200, 'double') - 0.5) * 300;
+    result = uint16(input);
+    resultIdl = idlCall( ...
+        "uint($1)", ...
+        "idl", "../functions/idl/idlCall.pro", ...
+        input ...
+    );
+    assert(isequal(result, resultIdl), 'testDoubleToUint16: Test failed');
+    disp("testDoubleToUint16: Test passed");
 end
