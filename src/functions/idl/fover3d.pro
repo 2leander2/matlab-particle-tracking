@@ -119,8 +119,12 @@ function fover3d,image,points,radius=radius,scale=scale,bigflag=bigflag, $
   blue(nc-1)=128b
   tvlct,red,green,blue
   
+  x = [257, -5, 128.7]
+  return, byte(x)
   
-  output = byte ( ((image*0.98) mod (nc-5)) + floor(image / (nc-5))*256 )
+  output = byte ( ((image*0.98) mod (nc-5)) + floor(image / (nc-5)) * 256 )
+  ; output = ((image*0.98) mod (nc-5)) + floor(image / (nc-5)) * 256
+  return, output
   x = reform( points(0,*) )
   y = reform( points(1,*) )
   z = reform( points(2,*) )

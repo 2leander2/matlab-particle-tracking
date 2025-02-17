@@ -26,6 +26,12 @@ function testFover3d()
 
     fprintf('testFover3d.m: Running fover3d\n');
     result = fover3d(imageRaw, features);
+
+    % IDL part commented out: since the result of this method is never used
+    % for data evaluation and simply for visual feedback, a 1:1 copy is
+    % no needed (to my knowledge) which is why I will stop working on this
+    % for now.
+
     resultIdl = idlCall( ...
         "fover3d($1, $2)", ...
         "idl", "../functions/idl/idlCall.pro", imageRaw, features ...
