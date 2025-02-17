@@ -29,16 +29,9 @@ function output = fover3d(image, points, varargin)
     blue(nc-1) = 128;
     blue(nc) = 128;
     colormap([red, green, blue]/255);
-
-    % Process image similar to IDL
-    % output = uint8(single(mod(single(image) * single(0.98), nc - 5)) + single(floor(single(image) ./ single(nc - 5)) * single(256)));
-    x = [257, -5, 128.7];
-    output = idlByte(x);
-    return;
     
     output = single(mod(single(image) * single(0.98), nc - 5)) + single(floor(single(image) ./ single(nc - 5)) * single(256));
-    output = uint8(double(output));
-    return;
+    output = idlByte(double(output));
 
     % Extract and process points
     x = points(1,:)'; % Note: MATLAB is 1-based indexing
