@@ -33,8 +33,7 @@ function output = fover3d(image, points, varargin)
     output = single(mod(single(image) * single(0.98), nc - 5)) + single(floor(single(image) ./ single(nc - 5)) * single(256));
     output = idlByte(double(output));
 
-    % Extract and process points
-    x = points(1,:)'; % Note: MATLAB is 1-based indexing
+    x = points(1,:)';
     y = points(2,:)';
     z = points(3,:)';
 
@@ -50,16 +49,13 @@ function output = fover3d(image, points, varargin)
         y = y * 2;
     end
 
-    % Get dimensions
     [x2, y2, z2] = size(output);
 
-    % Filter points within bounds (add 1 for MATLAB's 1-based indexing)
     valid = x >= 1 & x <= x2 & y >= 1 & y <= y2 & z >= 1 & z <= z2;
     x = x(valid);
     y = y(valid);
     z = z(valid);
 
-    % Process each point
     for i = 1:length(x)
         minx = max(floor(x(i)-radius), 1);
         miny = max(floor(y(i)-radius), 1);
@@ -71,10 +67,8 @@ function output = fover3d(image, points, varargin)
         center = [x(i)-minx, y(i)-miny, z(i)-minz];
         subvolume = output(minx:maxx, miny:maxy, minz:maxz);
         
-        % Call the focirc function (assumed to be implemented)
         blob = focirc(subvolume, 'scale', scale, 'center', center, 'radius', radius);
 
-        % Color mapping similar to IDL version
         temp = max(center(3)-1, 1);
         temp = min(temp, size(blob,3)-1);
         blob(:,:,1:temp) = blob(:,:,1:temp) * (nc - 2);
@@ -86,11 +80,9 @@ function output = fover3d(image, points, varargin)
         centerSlice = blob(:,:,round(center(3)));
         blob(:,:,round(center(3))) = (centerSlice < 1) * (nc);
 
-        % Update output using maximum values
         output(minx:maxx,miny:maxy,minz:maxz) = ...
             max(output(minx:maxx,miny:maxy,minz:maxz), blob);
 
-        % Add dot if not disabled
         if ~nodot
             if (x(i) >= 2 && x(i) <= x2-1)
                 output(floor(x(i))-1:floor(x(i))+1, floor(y(i)), floor(z(i))) = 0;
