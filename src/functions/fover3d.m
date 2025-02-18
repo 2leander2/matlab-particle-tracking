@@ -64,8 +64,8 @@ function output = fover3d(image, points, varargin)
         maxy = min(floor(y(i)+radius), y2);
         maxz = min(floor(z(i)+radius), z2);
 
-        center = [x(i)-minx, y(i)-miny, z(i)-minz];
-        subvolume = output(minx:maxx, miny:maxy, minz:maxz);
+        center = [x(i)-minx, y(i)-miny, z(i)-minz]';
+        subvolume = output(minx + 1:maxx + 1, miny + 1:maxy + 1, minz + 1:maxz + 1);
         
         blob = focirc(subvolume, 'scale', scale, 'center', center, 'radius', radius);
 
