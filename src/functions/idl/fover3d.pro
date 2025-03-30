@@ -170,6 +170,7 @@ function fover3d,image,points,radius=radius,scale=scale,bigflag=bigflag, $
       if ((y(i) ge 1) and (y(i) le (y2-2))) then    $
         output(x(i):x(i),y(i)-1:y(i)+1,z(i))=0b
     endif
+        
   endfor
   
   tvscl,output(*,*,0)

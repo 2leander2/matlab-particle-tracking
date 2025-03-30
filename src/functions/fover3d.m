@@ -57,41 +57,47 @@ function output = fover3d(image, points, varargin)
     z = z(valid);
 
     for i = 1:length(x)
-        minx = max(floor(x(i)-radius), 1);
-        miny = max(floor(y(i)-radius), 1);
-        minz = max(floor(z(i)-radius), 1);
-        maxx = min(floor(x(i)+radius), x2);
-        maxy = min(floor(y(i)+radius), y2);
-        maxz = min(floor(z(i)+radius), z2);
+        minx = double(max(idlLong(x(i)-radius), 1));
+        miny = double(max(idlLong(y(i)-radius), 1));
+        minz = double(max(idlLong(z(i)-radius), 1));
+        maxx = double(min(idlLong(x(i)+radius), x2));
+        maxy = double(min(idlLong(y(i)+radius), y2));
+        maxz = double(min(idlLong(z(i)+radius), z2));
 
         center = [x(i)-minx, y(i)-miny, z(i)-minz]';
-        subvolume = output(minx + 1:maxx + 1, miny + 1:maxy + 1, minz + 1:maxz + 1);
-        
+        subvolume = output(minx:maxx, miny:maxy, minz:maxz);
         blob = focirc(subvolume, 'scale', scale, 'center', center, 'radius', radius);
-
-        temp = max(center(3)-1, 1);
-        temp = min(temp, size(blob,3)-1);
-        blob(:,:,1:temp) = blob(:,:,1:temp) * (nc - 2);
         
-        temp = min(center(3)+1, size(blob,3));
-        temp = max(temp, 2);
-        blob(:,:,temp:end) = blob(:,:,temp:end) * (nc - 1);
-        
-        centerSlice = blob(:,:,round(center(3)));
-        blob(:,:,round(center(3))) = (centerSlice < 1) * (nc);
-
+        temp = max(center(3)-1, 0);
+        temp = min(temp, size(blob,3)-2);
+        temp = idlLong(temp);
+        blob(:,:,1:temp+1) = blob(:,:,1:temp+1) .* (nc - 3);
+        temp = min(center(3) + 1, size(blob,3) - 1);
+        temp = max(temp, 1);
+        temp = idlLong(temp);
+        blob(:,:,temp+1:end) = blob(:,:,temp+1:end) .* (nc - 2);
+        center = idlLong(center);
+        blob(:,:,center(3) + 1) = min(blob(:,:,center(3) + 1), 1) .* (nc - 1);
+        output = double(output);
         output(minx:maxx,miny:maxy,minz:maxz) = ...
             max(output(minx:maxx,miny:maxy,minz:maxz), blob);
-
+        
         if ~nodot
-            if (x(i) >= 2 && x(i) <= x2-1)
-                output(floor(x(i))-1:floor(x(i))+1, floor(y(i)), floor(z(i))) = 0;
+            if x(i) >= 2 && x(i) <= x2 - 1
+                output( ...
+                    idlLong(x(i)-1):idlLong(x(i)+1), ...
+                    idlLong(y(i)), ...
+                    idlLong(z(i))) = 0;
             end
-            if (y(i) >= 2 && y(i) <= y2-1)
-                output(floor(x(i)), floor(y(i))-1:floor(y(i))+1, floor(z(i))) = 0;
+            if y(i) >= 2 && y(i) <= y2 - 1
+                output( ...
+                    idlLong(x(i)), ...
+                    idlLong(y(i)-1):idlLong(y(i)+1), ...
+                    idlLong(z(i))) = 0;
             end
         end
     end
+    imshow(output(:, :, 1))
 end
 
 function result = focirc(array, varargin)
@@ -106,7 +112,7 @@ function result = focirc(array, varargin)
     center = p.Results.center;
     
     s = size(array);
-    result = zeros(size(array), 'like', array);
+    result = zeros(size(array));
     
     if ndims(array) == 3
         sx = s(1);
