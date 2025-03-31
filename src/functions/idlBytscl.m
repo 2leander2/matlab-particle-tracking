@@ -1,4 +1,4 @@
-function scaledImage = bytscl(image, top)
+function scaledImage = idlBytscl(image, top)
     if nargin < 2
         top = 255;
     end

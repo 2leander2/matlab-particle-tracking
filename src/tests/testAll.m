@@ -5,7 +5,7 @@ function testAll()
 
     testBpass3d();
     testBpass3dIdl();
-    testBytscl();
+    testIdlBytscl();
     testConversionFunctions();
     testConvIdl();
     testFeature3d();

@@ -177,7 +177,7 @@ function localMax = llmx3d(image, sep, pad)
     allmin = min(a(:));
 
     a(1, 1) = allmin;
-    a = idlFix(bytscl(a));
+    a = idlFix(idlBytscl(a));
     allmin = a(1, 1);
 
     nx = numel(a(:, 1, 1));

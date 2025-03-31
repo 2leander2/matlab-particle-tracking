@@ -97,7 +97,7 @@ function output = fover3d(image, points, varargin)
             end
         end
     end
-    imshow(output(:, :, 1), [])
+    idlTvscl(output(:, :, 1));
 end
 
 function result = focirc(array, varargin)

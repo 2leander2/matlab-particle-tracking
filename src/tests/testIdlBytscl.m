@@ -1,7 +1,7 @@
-function testBytscl()
-    % TESTBYTSCL  Test the BYTSCL function.
+function testIdlBytscl()
+    % TESTIDLBYTSCL  Test the IDLBYTSCL function.
     %
-    %   TESTBYTSCL() Tests the BYTSCL function against the native
+    %   TESTIDLBYTSCL() Tests the IDLBYTSCL function against the native
     %   implementation in IDL.
 
     dbstop if error;
@@ -10,10 +10,10 @@ function testBytscl()
     for i = 1:100
         % Note: Everything other than double still doesn't seem to be
         % working.
-        % fprintf('testBytscl.m: Iteration: %d\n', i);
-        % fprintf('testBytscl.m: Testing uint8 bytscl...\n');
+        % fprintf('testIdlBytscl.m: Iteration: %d\n', i);
+        % fprintf('testIdlBytscl.m: Testing uint8 bytscl...\n');
         % testUint8Bytscl();
-        % fprintf('testBytscl.m: Testing single bytscl...\n');
+        % fprintf('testIdlBytscl.m: Testing single bytscl...\n');
         % testSingleBytscl();
         fprintf('testBytscl.m: Testing double bytscl...\n');
         testDoubleBytscl();
@@ -23,7 +23,7 @@ end
 
 function testUint8Bytscl()
     imageRaw = uint8(rand(200, 200, 100) * 255);
-    imageBytscl = bytscl(imageRaw);
+    imageBytscl = idlBytscl(imageRaw);
     imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", false, imageRaw);
 
     assert(isequal(imageBytscl, imageBytsclIdl));
@@ -32,7 +32,7 @@ end
 
 function testSingleBytscl()
     imageRaw = rand(200, 200, 100, 'single');
-    imageBytscl = bytscl(imageRaw);
+    imageBytscl = idlBytscl(imageRaw);
     imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", false, imageRaw);
 
     assert(isequal(imageBytscl, imageBytsclIdl));
@@ -41,7 +41,7 @@ end
 
 function testDoubleBytscl()
     imageRaw = rand(200, 200, 100, 'double');
-    imageBytscl = bytscl(imageRaw);
+    imageBytscl = idlBytscl(imageRaw);
     imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", false, imageRaw);
 
     assert(isequal(imageBytscl, imageBytsclIdl));
