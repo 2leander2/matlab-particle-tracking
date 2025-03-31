@@ -28,7 +28,7 @@ function output = fover3d(image, points, varargin)
     blue(nc-2) = 255;
     blue(nc-1) = 128;
     blue(nc) = 128;
-    colormap([red, green, blue]/255);
+    colormap(uint8([red, green, blue]));
     
     output = single(mod(single(image) * single(0.98), nc - 5)) + single(floor(single(image) ./ single(nc - 5)) * single(256));
     output = idlByte(double(output));
@@ -97,7 +97,7 @@ function output = fover3d(image, points, varargin)
             end
         end
     end
-    imshow(output(:, :, 1))
+    imshow(output(:, :, 1), [])
 end
 
 function result = focirc(array, varargin)
