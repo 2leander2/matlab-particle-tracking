@@ -13,7 +13,7 @@ function testWriteTiffStackIdl()
     image = readVteyeTiff(tiffStackRead);
     
     writeTiffStack(image, tiffStackWrite);
-    idlCall(sprintf("writeTiffStack, '%s', $1", relToAbsPath(tiffStackWriteIdl)), "idl", "../functions/idl/idlCall.pro", image);
+    idlCall(sprintf("writeTiffStack, '%s', $1", relToAbsPath(tiffStackWriteIdl)), "idl", "../functions/idl/idlCall.pro", false, image);
 
     writtenImage = readVteyeTiff(tiffStackWrite);
     writtenImageIdl = readVteyeTiff(tiffStackWriteIdl);

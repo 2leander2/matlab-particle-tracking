@@ -23,7 +23,7 @@ function testCompareRuntimes()
 
     for i = 1:numIterations
         matlabRuntimes(i) = measureTrackingRuntime(imageRaw, lnoise, lobject, diameter, separation, threshold);
-        idlRuntimes(i) = idlCall("measureTrackingRuntime($1, $2, $3, $4, $5, $6)", "idl", "../functions/idl/idlCall.pro", imageRaw, lnoise, lobject, diameter, separation, threshold);
+        idlRuntimes(i) = idlCall("measureTrackingRuntime($1, $2, $3, $4, $5, $6)", "idl", "../functions/idl/idlCall.pro", false, imageRaw, lnoise, lobject, diameter, separation, threshold);
     end
 
     avgMatlabRuntime = mean(matlabRuntimes);

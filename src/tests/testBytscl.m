@@ -24,7 +24,7 @@ end
 function testUint8Bytscl()
     imageRaw = uint8(rand(200, 200, 100) * 255);
     imageBytscl = bytscl(imageRaw);
-    imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", imageRaw);
+    imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", false, imageRaw);
 
     assert(isequal(imageBytscl, imageBytsclIdl));
     disp("testUint8Bytscl: Test passed.");
@@ -33,7 +33,7 @@ end
 function testSingleBytscl()
     imageRaw = rand(200, 200, 100, 'single');
     imageBytscl = bytscl(imageRaw);
-    imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", imageRaw);
+    imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", false, imageRaw);
 
     assert(isequal(imageBytscl, imageBytsclIdl));
     disp("testSingleBytscl: Test passed.");
@@ -42,7 +42,7 @@ end
 function testDoubleBytscl()
     imageRaw = rand(200, 200, 100, 'double');
     imageBytscl = bytscl(imageRaw);
-    imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", imageRaw);
+    imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", false, imageRaw);
 
     assert(isequal(imageBytscl, imageBytsclIdl));
     disp("testDoubleBytscl: Test passed.");

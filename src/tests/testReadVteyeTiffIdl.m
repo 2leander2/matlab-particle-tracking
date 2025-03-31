@@ -10,7 +10,7 @@ function testReadVteyeTiffIdl()
     tiffStack = '../../data/test_tiff_stacks/cropped_test.tif';
     
     image = readVteyeTiff(tiffStack);
-    imageIdl = idlCall(sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), "idl", "../functions/idl/idlCall.pro");
+    imageIdl = idlCall(sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), "idl", "../functions/idl/idlCall.pro", false);
 
     assert(isequal(image, imageIdl), 'testReadVteyeTiffIdl.m: The read image is not the same as the idl written image.');
     fprintf('testReadVteyeTiffIdl.m: Test passed.\n');

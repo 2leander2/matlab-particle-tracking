@@ -27,7 +27,7 @@ function testBpass3dIdl()
 end
 
 function testParameters(imageRaw, tiffStackBpassedIdl, lnoise, lobject, relTolerance, epsilon)
-    imageBpassedIdlBridge = uint16(idlCall("bpass3d($1, $2, $3)", "idl", "../functions/idl/idlCall.pro", imageRaw, lnoise, lobject));
+    imageBpassedIdlBridge = uint16(idlCall("bpass3d($1, $2, $3)", "idl", "../functions/idl/idlCall.pro", false, imageRaw, lnoise, lobject));
     imageBpassedIdl = readVteyeTiff(tiffStackBpassedIdl);
     desc = sprintf('lnoise=%s, lobject=%s, tol=%.1f%%, eps=%.1e', ...
         mat2str(lnoise), mat2str(lobject), relTolerance, epsilon);

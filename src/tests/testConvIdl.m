@@ -25,7 +25,7 @@ function testXYConvIdlOnce()
     slice = image(:,:,1);
 
     convolved = idlLikeConv(slice, kernel);
-    convolvedIdl = idlCall("convol($1, $2)", "idl", "../functions/idl/idlCall.pro", slice, kernel);
+    convolvedIdl = idlCall("convol($1, $2)", "idl", "../functions/idl/idlCall.pro", false, slice, kernel);
 
     diff = abs(convolved - convolvedIdl);
     assert(all(diff(:) < tolerance), ...
@@ -41,7 +41,7 @@ function testZConvIdlOnce()
     slice = squeeze(image(1,:,:));
 
     convolved = idlLikeConv(slice, kernel);
-    convolvedIdl = idlCall("convol($1, $2)", "idl", "../functions/idl/idlCall.pro", slice, kernel);
+    convolvedIdl = idlCall("convol($1, $2)", "idl", "../functions/idl/idlCall.pro", false, slice, kernel);
 
     diff = abs(convolved - convolvedIdl);
     assert(all(diff(:) < tolerance), ...

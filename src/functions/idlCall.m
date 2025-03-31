@@ -1,7 +1,7 @@
-function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
+function outputData = idlCall(idlFunction, idlPath, idlCallFile, pauseDialog, varargin)
     % IDLCALL  Calls an IDL function with the specified arguments.
     %
-    %   IDLCALL(IDLFUNCTION, IDLPATH, IDLCALLFILE, VARARGIN) calls the IDL function specified by IDLFUNCTION
+    %   IDLCALL(IDLFUNCTION, IDLPATH, IDLCALLFILE, PAUSEDIALOG, VARARGIN) calls the IDL function specified by IDLFUNCTION
     %   with the arguments specified by VARARGIN. The IDL executable is specified by IDLPATH and the IDLCALLFILE
     %   is the path to the IDL function call file which calls the IDL function and returns the output data by writing
     %   to an HDF5 file. Note that all required functions should be next to the IDLCALLFILE.
@@ -13,9 +13,9 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     %   where INPUTS is a list of input arguments to the IDL function.
     %
     %   Example:
-    %       image = idlCall(sprintf('readVteyeTiff(''%s'')', "path/to/file.tif", "idl", "idlCall.pro");
+    %       image = idlCall(sprintf('readVteyeTiff(''%s'')', "path/to/file.tif", "idl", "idlCall.pro", false);
     %   or
-    %       idlCall(sprintf("write_tiff_stack, '%s', $1", "path/to/file.tif", "idl", "idlCall.pro", image);
+    %       idlCall(sprintf("write_tiff_stack, '%s', $1", "path/to/file.tif", "idl", "idlCall.pro", false, image);
     %
 
     if length(strfind(idlFunction, '$')) ~= length(varargin)
@@ -27,7 +27,7 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, varargin)
     [inputTempFile, outputTempFile] = createTempFiles(hasInput, hasOutput, varargin{:});
 
     tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasOutput, varargin{:});
-    idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, inputTempFile, outputTempFile);
+    idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, inputTempFile, outputTempFile, pauseDialog);
 
     [status, output] = callLaunchCommand(idlPath, idlLauncherScriptFile);
     disp(output);
@@ -98,7 +98,7 @@ function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasO
     fclose(fid);
 end
 
-function idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, inputTempFile, outputTempFile)
+function idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, inputTempFile, outputTempFile, pauseDialog)
     [tempIdlCallFileDir, tempIdlCallFileName, ~] = fileparts(tempIdlCallFile);
 
     executeCommand = sprintf('%s, ''%s'', ''%s''', tempIdlCallFileName, inputTempFile, outputTempFile);
@@ -106,8 +106,11 @@ function idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, in
     idlCommands = [
         ".compile " + tempIdlCallFileName ...
         executeCommand ...
-        "exit"
     ];
+    
+    if pauseDialog
+        idlCommands = [idlCommands, "t=DIALOG_MESSAGE('Done', /INFORMATION)"];
+    end
 
     idlLauncherScriptFile = fullfile(tempIdlCallFileDir, 'idlScript.pro');
     fid = fopen(idlLauncherScriptFile, 'w');
