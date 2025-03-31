@@ -2,8 +2,8 @@ function testFover3d()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/test_tiff_stacks/cropped_test.tif';
-    cachedFeatures = '../../data/cached_features/cropped_test.hdf5';
+    tiffStackRaw = '../../data/test_tiff_stacks/read_test.tif';
+    cachedFeatures = '../../data/cached_features/read_test.hdf5';
 
     lobject = [1, 1, 1];
     lnoise = [15, 15, 9];

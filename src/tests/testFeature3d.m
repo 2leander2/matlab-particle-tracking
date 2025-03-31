@@ -19,7 +19,7 @@ function testFeature3d()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/test_tiff_stacks/cropped_test.tif';
+    tiffStackRaw = '../../data/test_tiff_stacks/read_test.tif';
 
     lobject = [1, 1, 1];
     lnoise = [15, 15, 9];
