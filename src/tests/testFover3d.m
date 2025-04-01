@@ -2,14 +2,14 @@ function testFover3d()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/test_tiff_stacks/read_test.tif';
-    cachedFeatures = '../../data/cached_features/read_test.hdf5';
+    tiffStackRaw = '../../data/test_tiff_stacks/001_T0.tif';
+    cachedFeatures = '../../data/cached_features/001_T0.hdf5';
 
     lobject = [1, 1, 1];
-    lnoise = [15, 15, 9];
-    diameter = [15, 15, 9];
-    separation = [5, 5, 2];
-    threshold = 0.5;
+    lnoise = [7.5, 7.5, 7.5];
+    diameter = [8, 8, 12];
+    separation = [4, 4, 6];
+    threshold = 0.25;
 
     imageRaw = readVteyeTiff(tiffStackRaw);
     imageBpassed = bpass3d(imageRaw, lobject, lnoise);

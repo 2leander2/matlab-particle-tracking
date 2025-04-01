@@ -8,14 +8,15 @@ function testIdlBytscl()
     addpath(genpath('../functions'));
 
     for i = 1:100
-        % Note: Everything other than double still doesn't seem to be
-        % working.
-        % fprintf('testIdlBytscl.m: Iteration: %d\n', i);
-        % fprintf('testIdlBytscl.m: Testing uint8 bytscl...\n');
-        % testUint8Bytscl();
-        % fprintf('testIdlBytscl.m: Testing single bytscl...\n');
-        % testSingleBytscl();
-        fprintf('testBytscl.m: Testing double bytscl...\n');
+        % Note: Everything other than double needs to check with tolerance
+        fprintf('testIdlBytscl.m: Iteration: %d\n', i);
+        fprintf('testIdlBytscl.m: Testing uint8 bytscl...\n');
+        testUint8Bytscl();
+        fprintf('testIdlBytscl.m: Testing uint16 bytscl...\n');
+        testUint16Bytscl();
+        fprintf('testIdlBytscl.m: Testing single bytscl...\n');
+        testSingleBytscl();
+        fprintf('testIdlBytscl.m: Testing double bytscl...\n');
         testDoubleBytscl();
     end
     disp("testBytscl.m: All tests passed.");
@@ -26,7 +27,16 @@ function testUint8Bytscl()
     imageBytscl = idlBytscl(imageRaw);
     imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", false, imageRaw);
 
-    assert(isequal(imageBytscl, imageBytsclIdl));
+    assert3dImagesEqual(imageBytscl, imageBytsclIdl, "bytscl uint8", 0.1, 10, false);
+    disp("testUint8Bytscl: Test passed.");
+end
+
+function testUint16Bytscl()
+    imageRaw = uint16(rand(200, 200, 100) * 255);
+    imageBytscl = idlBytscl(imageRaw);
+    imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", false, imageRaw);
+
+    assert3dImagesEqual(imageBytscl, imageBytsclIdl, "bytscl uint16", 0.1, 10, false);
     disp("testUint8Bytscl: Test passed.");
 end
 
@@ -35,7 +45,7 @@ function testSingleBytscl()
     imageBytscl = idlBytscl(imageRaw);
     imageBytsclIdl = idlCall("bytscl($1)", "idl", "../functions/idl/idlCall.pro", false, imageRaw);
 
-    assert(isequal(imageBytscl, imageBytsclIdl));
+    assert3dImagesEqual(imageBytscl, imageBytsclIdl, "bytscl single", 0.1, 10, false);
     disp("testSingleBytscl: Test passed.");
 end
 
