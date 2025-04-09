@@ -1,6 +1,6 @@
-function out = plotHist(d, coff, varargin)
+function [data, coff] = plotHist(d, varargin)
     p = inputParser;
-    addParameter(p, 'nterms', []);
+    addParameter(p, 'nterms', 0);
     addParameter(p, 'fit', false);
     addParameter(p, 'xrange', []);
     addParameter(p, 'binsize', []);
@@ -11,139 +11,182 @@ function out = plotHist(d, coff, varargin)
     addParameter(p, 'log', false);
     parse(p, varargin{:});
     nterms = p.Results.nterms;
-    fitFlag = p.Results.fit;
+    doFit = p.Results.fit;
     xrange = p.Results.xrange;
     binsize = p.Results.binsize;
     noplot = p.Results.noplot;
     oplot = p.Results.oplot;
     jitter = p.Results.jitter;
-    centerFlag = p.Results.center;
-    logFlag = p.Results.log;
-    if fitFlag, centerFlag = true; end
-    if isempty(p.Results.jitter), jitter = 0; end
-    if ~isempty(nterms)
-        if nterms < 3 || nterms > 6
-            disp('Resetting nterms to 6.  nterms must be 3, 4, 5, or 6!  See gaussfit.')
-            nterms = 6;
-        end
-    else
+    center = p.Results.center;
+    doLog = p.Results.log;
+    if doFit
+        center = true;
+    end
+    if isempty(nterms) || nterms < 3 || nterms > 6
         nterms = 3;
     end
-    d = double(d);
-    n = numel(d);
+    d = double(d(:));
+    n = sum(~isnan(d));
     logn = log10(n);
-    mn = min(d(:));
-    mx = max(d(:));
-    mVal = mean(d(~isnan(d)));
-    stdev = std(d(~isnan(d)));
-    mn = min([mn, mVal - 6*stdev]);
-    mx = max([mx, mVal + 4*stdev]);
+    mmin = min(d);
+    mmax = max(d);
+    mmean = mean(d,'omitnan');
+    mstd = std(d,0,'omitnan');
+    mmin = min([mmin, mmean - 6*mstd]);
+    mmax = max([mmax, mmean + 4*mstd]);
     if ~isempty(xrange)
-        mn = xrange(1);
-        mx = xrange(2);
-        idx = d >= mn & d <= mx;
-        logn = log10(sum(idx));
-        stdev = std(d(idx));
+        mmin = xrange(1);
+        mmax = xrange(2);
+        w = (d >= mmin & d <= mmax);
+        nd = sum(w);
+        logn = log10(nd);
+        mstd = std(d(w),0,'omitnan');
     end
     if isempty(binsize)
-        binsize = stdev / logn;
-        logbin = log10(binsize);
-        ip = floor(logbin);
-        fp = logbin - ip;
-        if fp < 0, fp = fp + 1; ip = ip - 1; end
+        binsize = mstd/logn;
+        lb = log10(binsize);
+        fp = lb - fix(lb);
+        ip = fix(lb);
+        if fp < 0
+            fp = fp + 1;
+            ip = ip - 1;
+        end
         coeff = 10^fp;
         if coeff < 2
             fp = 0;
         elseif coeff >= 2 && coeff < 5
             fp = log10(2);
-        elseif coeff >= 5
+        else
             fp = log10(5);
         end
-        binsize = 10^(ip+fp);
+        binsize = 10^(ip + fp);
     end
-    minbin = floor(mn/binsize);
-    if minbin < 0, minbin = minbin - 1; end
-    mn = minbin * binsize;
-    if centerFlag && isempty(xrange)
-        xrange = [mn, mx];
+    mbin = floor(mmin/binsize);
+    if mbin < 0
+        mbin = mbin - 1;
     end
-    edges = (mn - binsize*jitter):binsize:(mx + binsize*jitter);
+    mmin = mbin*binsize;
+    if center && isempty(xrange)
+        xrange = [mmin,mmax];
+    end
+    edges = mmin - (binsize*jitter) : binsize : (mmax + binsize*jitter);
     h = histcounts(d, edges);
     h = [h, 0];
     np = numel(h);
-    x = ((0:np-1)' * binsize) + mn - (binsize*jitter);
-    if ~centerFlag
-        idx = find(h > 0);
-        if ~isempty(idx)
-            st = max(idx(1)-1,1);
-            en = min(idx(end)+1, np);
-            h = h(st:en);
-            x = x(st:en);
+    x = (0:np-1)*binsize + mmin - binsize*jitter;
+    if ~center
+        w2 = find(h>0);
+        if ~isempty(w2)
+            lowv = max(w2(1)-1,1);
+            hiv = min(w2(end)+1, np);
+            h = h(lowv:hiv);
+            x = x(lowv:hiv);
         end
     end
+    coff = [];
     if ~noplot
         if oplot
             hold on
-            plot(x, h, 'o')
-        else
-            idxn = find(h > 0);
-            if ~isempty(xrange)
-                if logFlag
-                    semilogy(x(idxn), h(idxn), 'd')
-                    xlim(xrange)
-                else
-                    plot(x, h, 'o')
-                    xlim(xrange)
-                end
+            if doLog
+                hw = h(h>0);
+                xw = x(h>0);
+                semilogy(xw,hw,'o');
             else
-                if logFlag
-                    semilogy(x(idxn), h(idxn), 'd')
-                else
-                    plot(x, h, 'o')
-                end
+                plot(x,h,'o');
+            end
+        else
+            if doLog
+                hw = h(h>0);
+                xw = x(h>0);
+                semilogy(xw,hw,'o');
+            else
+                plot(x,h,'o');
             end
         end
     end
-    out = [x, h];
-    if fitFlag
-        ft = gaussfit(x, h, coff, 'nterms', nterms);
-        out = [x, h, ft];
+    data = [x(:), h(:)];
+    if doFit
+        [ft, c] = gaussfit(x(:), h(:), nterms);
+        coff = c;
+        data = [x(:), h(:), ft(:)];
         if ~noplot
             hold on
-            plot(x, ft, '--')
-            ax = axis;
-            dx = ax(2)-ax(1);
-            dy = ax(4)-ax(3);
-            xx = ax(1);
-            yy = ax(3);
-            if logFlag
-                text(xx + dx*0.15, 10^(yy + dy*0.90), ['Height = ', num2str(coff(1),9)], 'HorizontalAlignment', 'center')
-                text(xx + dx*0.15, 10^(yy + dy*0.85), ['Offset = ', num2str(coff(2),9)], 'HorizontalAlignment', 'center')
-                text(xx + dx*0.15, 10^(yy + dy*0.80), ['Sigma = ', num2str(coff(3),9)], 'HorizontalAlignment', 'center')
-                if nterms > 3
-                    text(xx + dx*0.15, 10^(yy + dy*0.75), 'Polynomial:', 'HorizontalAlignment', 'center')
-                    text(xx + dx*0.15, 10^(yy + dy*0.70), num2str(coff(4),10), 'HorizontalAlignment', 'center')
-                    if nterms > 4
-                        text(xx + dx*0.15, 10^(yy + dy*0.65), ['+ ', num2str(coff(5),9), ' x'], 'HorizontalAlignment', 'center')
-                        if nterms > 5
-                            text(xx + dx*0.15, 10^(yy + dy*0.60), ['+ ', num2str(coff(6),10), ' x^2'], 'HorizontalAlignment', 'center')
+            plot(x, ft, '--');
+            yl = ylim; dy = yl(2)-yl(1);
+            xl = xlim; dx = xl(2)-xl(1);
+            yy = yl(1);
+            xx = xl(1);
+            if doLog
+                t1 = 10^(yy + dy*0.90);
+                t2 = 10^(yy + dy*0.85);
+                t3 = 10^(yy + dy*0.80);
+                text(xx+dx*0.15, t1, ["Height = " num2str(c(1),'%g')], 'HorizontalAlignment','center');
+                text(xx+dx*0.15, t2, ["Offset = " num2str(c(2),'%g')], 'HorizontalAlignment','center');
+                text(xx+dx*0.15, t3, ["Sigma = " num2str(c(3),'%g')], 'HorizontalAlignment','center');
+                if nterms>3
+                    t4 = 10^(yy + dy*0.75);
+                    text(xx+dx*0.15, t4, "Polynomial:", 'HorizontalAlignment','center');
+                    t5 = 10^(yy + dy*0.70);
+                    text(xx+dx*0.15, t5, num2str(c(4),'%g'), 'HorizontalAlignment','center');
+                    if nterms>4
+                        t6 = 10^(yy + dy*0.65);
+                        text(xx+dx*0.15, t6, "+ "+num2str(c(5),'%g')+" x", 'HorizontalAlignment','center');
+                        if nterms>5
+                            t7 = 10^(yy + dy*0.60);
+                            text(xx+dx*0.15, t7, "+ "+num2str(c(6),'%g')+" x^2", 'HorizontalAlignment','center');
                         end
                     end
                 end
             else
-                text(xx + dx*0.15, yy + dy*0.90, ['Height = ', num2str(coff(1),9)], 'HorizontalAlignment', 'center')
-                text(xx + dx*0.15, yy + dy*0.85, ['Offset = ', num2str(coff(2),9)], 'HorizontalAlignment', 'center')
-                text(xx + dx*0.15, yy + dy*0.80, ['Sigma = ', num2str(coff(3),9)], 'HorizontalAlignment', 'center')
-                if nterms > 3
-                    text(xx + dx*0.15, yy + dy*0.75, 'Polynomial:', 'HorizontalAlignment', 'center')
-                    text(xx + dx*0.15, yy + dy*0.70, num2str(coff(4),10), 'HorizontalAlignment', 'center')
-                    if nterms > 4
-                        text(xx + dx*0.15, yy + dy*0.65, ['+ ', num2str(coff(5),9), ' x'], 'HorizontalAlignment', 'center')
-                        if nterms > 5
-                            text(xx + dx*0.15, yy + dy*0.60, ['+ ', num2str(coff(6),10), ' x^2'], 'HorizontalAlignment', 'center')
+                t1 = yy + dy*0.90;
+                t2 = yy + dy*0.85;
+                t3 = yy + dy*0.80;
+                text(xx+dx*0.15, t1, ["Height = " num2str(c(1),'%g')], 'HorizontalAlignment','center');
+                text(xx+dx*0.15, t2, ["Offset = " num2str(c(2),'%g')], 'HorizontalAlignment','center');
+                text(xx+dx*0.15, t3, ["Sigma = " num2str(c(3),'%g')], 'HorizontalAlignment','center');
+                if nterms>3
+                    t4 = yy + dy*0.75;
+                    text(xx+dx*0.15, t4, "Polynomial:", 'HorizontalAlignment','center');
+                    t5 = yy + dy*0.70;
+                    text(xx+dx*0.15, t5, num2str(c(4),'%g'), 'HorizontalAlignment','center');
+                    if nterms>4
+                        t6 = yy + dy*0.65;
+                        text(xx+dx*0.15, t6, "+ "+num2str(c(5),'%g')+" x", 'HorizontalAlignment','center');
+                        if nterms>5
+                            t7 = yy + dy*0.60;
+                            text(xx+dx*0.15, t7, "+ "+num2str(c(6),'%g')+" x^2", 'HorizontalAlignment','center');
                         end
                     end
                 end
             end
         end
     end
+
+    function [ft, coff] = gaussfit(x, y, nterms)
+        coff = zeros(nterms,1);
+        mx = max(y);
+        idx = find(y == mx,1);
+        coff(1) = mx;
+        coff(2) = x(idx);
+        coff(3) = (max(x)-min(x))/10;
+        if nterms>3
+            for i=4:nterms
+                coff(i) = 0;
+            end
+        end
+        opt = optimoptions('lsqcurvefit','Display','off');
+        coff = lsqcurvefit(@model, coff, x, y, [], [], opt);
+        ft = model(coff, x);
+        
+        function yy = model(c, xx)
+            yy = c(1)*exp(-((xx-c(2)).^2)./(2*c(3)^2));
+            if numel(c)>3
+                pc = 0;
+                for k=4:numel(c)
+                    pc = pc + c(k)*(xx.^(k-4));
+                end
+                yy = yy + pc;
+            end
+        end
+    end
+end
