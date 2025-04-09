@@ -1,0 +1,16 @@
+{
+    "[idl]": {
+        "editor.defaultFormatter": "idl.idl-for-vscode",
+        "editor.formatOnSave": false
+    },
+    "idl.code.formatting": {
+        "autoDoc": true,
+        "tabWidth": 4
+    },
+    "idl.dontAsk": {
+        "forIDLDir": false,
+        "forIconChange": true,
+        "forFormatterChange": false,
+        "toOpenDocs": true
+    }
+}
