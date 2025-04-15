@@ -1,4 +1,4 @@
-function [data, coff] = plotHist(d, varargin)
+function data = plotHist(d, varargin)
     p = inputParser;
     addParameter(p, 'nterms', 0);
     addParameter(p, 'fit', false);
@@ -25,28 +25,29 @@ function [data, coff] = plotHist(d, varargin)
     if isempty(nterms) || nterms < 3 || nterms > 6
         nterms = 3;
     end
-    d = double(d(:));
-    n = sum(~isnan(d));
+    d = single(d);
+    n = numel(d);
     logn = log10(n);
-    mmin = min(d);
-    mmax = max(d);
-    mmean = mean(d,'omitnan');
-    mstd = std(d,0,'omitnan');
-    mmin = min([mmin, mmean - 6*mstd]);
-    mmax = max([mmax, mmean + 4*mstd]);
+    dmin = min(d);
+    dmax = max(d);
+    
+    dmean = mean(d,'omitnan');
+    dstd = std(d,0,'omitnan');
+    dmin = min([dmin, dmean - 6*dstd]);
+    dmax = max([dmax, dmean + 4*dstd]);
     if ~isempty(xrange)
-        mmin = xrange(1);
-        mmax = xrange(2);
-        w = (d >= mmin & d <= mmax);
+        dmin = xrange(1);
+        dmax = xrange(2);
+        w = find(d >= dmin & d <= dmax);
         nd = sum(w);
         logn = log10(nd);
-        mstd = std(d(w),0,'omitnan');
+        dstd = std(d(w),0,'omitnan');
     end
     if isempty(binsize)
-        binsize = mstd/logn;
+        binsize = dstd/logn;
         lb = log10(binsize);
-        fp = lb - fix(lb);
-        ip = fix(lb);
+        fp = lb - idlFix(lb);
+        ip = idlFix(lb);
         if fp < 0
             fp = fp + 1;
             ip = ip - 1;
@@ -61,24 +62,24 @@ function [data, coff] = plotHist(d, varargin)
         end
         binsize = 10^(ip + fp);
     end
-    mbin = floor(mmin/binsize);
+    mbin = idlLong(dmin/binsize);
     if mbin < 0
         mbin = mbin - 1;
     end
-    mmin = mbin*binsize;
+    dmin = mbin*binsize;
     if center && isempty(xrange)
-        xrange = [mmin,mmax];
+        xrange = [dmin,dmax];
     end
-    edges = mmin - (binsize*jitter) : binsize : (mmax + binsize*jitter);
+    edges = dmin - (binsize*jitter) : binsize : (dmax + binsize*jitter);
     h = histcounts(d, edges);
     h = [h, 0];
     np = numel(h);
-    x = (0:np-1)*binsize + mmin - binsize*jitter;
+    x = (0:np-1)*binsize + dmin - binsize*jitter;
     if ~center
-        w2 = find(h>0);
-        if ~isempty(w2)
-            lowv = max(w2(1)-1,1);
-            hiv = min(w2(end)+1, np);
+        w = find(h>0);
+        if ~isempty(w)
+            lowv = max(w(1)-1,1);
+            hiv = min(w(end)+1, np);
             h = h(lowv:hiv);
             x = x(lowv:hiv);
         end
