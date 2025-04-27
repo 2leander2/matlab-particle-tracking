@@ -167,5 +167,5 @@ function plot_hist,d,nterms=nterms,fit=fit,xrange=xrange,binsize=binsize,$
     endif
   endif
   
-  
+  return, data
 end

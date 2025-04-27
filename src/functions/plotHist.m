@@ -32,9 +32,13 @@ function data = plotHist(d, varargin)
     dmin = min(d);
     dmax = max(d);
     
+    % NUM ERR
     dmean = mean(d(:),'omitnan');
+    % NUM ERR
     dstd = std(d(:),0,'omitnan');
+    % NUM ERR
     dmin = min([dmin, dmean - 6*dstd]);
+    % NUM ERR
     dmax = max([dmax, dmean + 4*dstd]);
     if ~isempty(xrange)
         dmin = xrange(1);
@@ -47,7 +51,7 @@ function data = plotHist(d, varargin)
     if isempty(binsize)
         binsize = dstd/logn;
         lb = log10(binsize);
-        fp = lb - idlFix(lb);
+        fp = lb - single(idlFix(lb));
         ip = idlFix(lb);
         if fp < 0
             fp = fp + 1;
@@ -61,9 +65,9 @@ function data = plotHist(d, varargin)
         else
             fp = log10(5);
         end
-        binsize = 10^(ip + fp);
+        binsize = 10^(single(ip + fp));
     end
-    mbin = idlLong(dmin/binsize);
+    mbin = single(idlLong(dmin/binsize));
     if mbin < 0
         mbin = mbin - 1;
     end
@@ -71,11 +75,11 @@ function data = plotHist(d, varargin)
     if center && isempty(xrange)
         xrange = [dmin,dmax];
     end
-    edges = dmin - (binsize*jitter) : binsize : (dmax + binsize*jitter);
+    edges = dmin - (binsize*jitter) : binsize : (dmax + binsize*jitter + binsize);
     h = histcounts(d, edges);
     h = [h, 0];
     np = numel(h);
-    x = (0:np-1)*binsize + dmin - binsize*jitter;
+    x = (0:np)*binsize + dmin - binsize*jitter;
     if ~center
         w = find(h>0);
         if ~isempty(w)

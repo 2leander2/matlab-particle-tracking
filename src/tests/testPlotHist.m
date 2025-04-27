@@ -26,7 +26,7 @@ function testPlotHist()
 
     % Adjust features for IDL indexing (x, y, z-coordinates)
     featuresIdl = features;
-    % featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
+    featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
 
     fprintf('testPlotHist.m: Running plotHist\n');
     result = plotHist(features);
@@ -35,9 +35,9 @@ function testPlotHist()
     % This is just for testing.
     resultIdl = idlCall( ...
         "plot_hist($1)", ...
-        "idl", "../functions/idl/idlCall.pro", false, featuresIdl ...
+        "idl", "../functions/idl/idlCall.pro", true, featuresIdl ...
     );
 
-    assertEqualWithTolerance(result, resultIdl, 1e-3);
+    assertEqualWithTolerance(result', resultIdl, 0);
     fprintf('testFover3d.m: Test passed\n');
 end
