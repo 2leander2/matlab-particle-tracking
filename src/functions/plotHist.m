@@ -27,12 +27,13 @@ function data = plotHist(d, varargin)
     end
     d = single(d);
     n = numel(d);
-    logn = log10(n);
+    logn = single(log10(n));
+    data = logn;
     dmin = min(d);
     dmax = max(d);
     
-    dmean = mean(d,'omitnan');
-    dstd = std(d,0,'omitnan');
+    dmean = mean(d(:),'omitnan');
+    dstd = std(d(:),0,'omitnan');
     dmin = min([dmin, dmean - 6*dstd]);
     dmax = max([dmax, dmean + 4*dstd]);
     if ~isempty(xrange)
