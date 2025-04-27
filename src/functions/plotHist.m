@@ -96,17 +96,17 @@ function data = plotHist(d, varargin)
             if doLog
                 hw = h(h>0);
                 xw = x(h>0);
-                semilogy(xw,hw,'o');
+                semilogy(xw,hw,'.-');
             else
-                plot(x,h,'o');
+                plot(x,h,'.-');
             end
         else
             if doLog
                 hw = h(h>0);
                 xw = x(h>0);
-                semilogy(xw,hw,'o');
+                semilogy(xw,hw,'.-');
             else
-                plot(x,h,'o');
+                plot(x,h,'.-');
             end
         end
     end
