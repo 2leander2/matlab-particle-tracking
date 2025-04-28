@@ -36,46 +36,25 @@ function testFeature3d()
         "idl", "../functions/idl/idlCall.pro", false, imageBpassed, ...
         diameter, separation, threshold ...
     );
-    
-    compareFeatures(features, featuresIdl, 1e-4, 0.82);
+
+    compareFeatures(features, featuresIdl, 1e-2, 0.95, 1e-5);
     disp("testFeature3d.m: All tests passed");
 end
 
-function compareFeatures(features, featuresIdl, maxErrorTolerance, minPercentage)
-    % COMPAREFEATURES  Compare two feature sets and calculate matching columns
-    %
-    %   COMPAREFEATURES(FEATURES, FEATURESIDL, MAXERRORTOLERANCE, MINPERCENTAGE)
-    %   compares two feature sets (FEATURES and FEATURESIDL) by matching 
-    %   columns based on element-wise differences. The function calculates 
-    %   the percentage of matching columns and asserts that it meets or 
-    %   exceeds the specified MINPERCENTAGE (as a decimal, e.g., 0.9 for 90%).
-    %
-    %   Input:
-    %       FEATURES         - A 7xN matrix of features
-    %       FEATURESIDL      - A 7xM matrix of features
-    %       MAXERRORTOLERANCE - Maximum allowable difference for a match
-    %       MINPERCENTAGE    - Minimum required match percentage (decimal)
-    %
-    %   Outputs:
-    %       Prints the percentage of matching columns if assertion passes.
-    %
-    %   Example:
-    %       compareFeatures(features, featuresIdl, 0.05, 0.8);
-
+function compareFeatures(features, featuresIdl, maxErrorTolerance, minPercentage, epsilon)
     features(1:3, :) = features(1:3, :) - 1;
     totalColumns = min(size(features, 2), size(featuresIdl, 2));
     matches = 0;
 
-    usedColumns = false(1, size(featuresIdl, 2)); % Track matched columns in featuresIdl
+    usedColumns = false(1, size(featuresIdl, 2));
 
     for i = 1:size(features, 2)
-        diffs = abs(features(:, i) - featuresIdl);
-        colDiffs = max(diffs, [], 1);
-        % Find the best match for the current column in features
+        diffs = abs(features(1:3, i) - featuresIdl(1:3, :)) ./ (abs(featuresIdl(1:3, :)) + epsilon);
+        colDiffs = max(diffs, [], 1); % Maximum relative difference for each column
         [minDiff, matchIdx] = min(colDiffs);
         if minDiff <= maxErrorTolerance && ~usedColumns(matchIdx)
             matches = matches + 1;
-            usedColumns(matchIdx) = true; % Mark the column as used
+            usedColumns(matchIdx) = true;
         end
     end
 

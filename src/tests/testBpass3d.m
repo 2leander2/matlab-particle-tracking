@@ -12,7 +12,7 @@ function testBpass3d()
     imageRaw = readVteyeTiff(tiffStackRaw);
 
     fprintf("testBpass3d.m: Testing with parameters [2, 1, 1], [15, 15, 9]\n");
-    testParameters(imageRaw, [2, 1, 1], [15, 15, 9], 0.1, 2);
+    testParameters(imageRaw, [2, 1, 1], [15, 15, 9], 0.1, 1e-5);
 
     fprintf("testBpass3d.m: Testing with parameters [1, 1, 1], [17, 17, 17]\n");
     testParameters(imageRaw, [1, 1, 1], [17, 17, 17], 0.1, 2);
