@@ -19,7 +19,7 @@ function testFeature3d()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/test_tiff_stacks/read_test.tif';
+    tiffStackRaw = '../../data/test_tiff_stacks/001_T0.tif';
 
     lobject = [1, 1, 1];
     lnoise = [15, 15, 9];
@@ -37,7 +37,7 @@ function testFeature3d()
         diameter, separation, threshold ...
     );
 
-    compareFeatures(features, featuresIdl, 1e-2, 0.95, 1e-5);
+    compareFeatures(features, featuresIdl, 1e-6, 1, 1e-15);
     disp("testFeature3d.m: All tests passed");
 end
 
@@ -49,7 +49,7 @@ function compareFeatures(features, featuresIdl, maxErrorTolerance, minPercentage
     usedColumns = false(1, size(featuresIdl, 2));
 
     for i = 1:size(features, 2)
-        diffs = abs(features(1:3, i) - featuresIdl(1:3, :)) ./ (abs(featuresIdl(1:3, :)) + epsilon);
+        diffs = abs(features(:, i) - featuresIdl) ./ (abs(featuresIdl) + epsilon);
         colDiffs = max(diffs, [], 1); % Maximum relative difference for each column
         [minDiff, matchIdx] = min(colDiffs);
         if minDiff <= maxErrorTolerance && ~usedColumns(matchIdx)
