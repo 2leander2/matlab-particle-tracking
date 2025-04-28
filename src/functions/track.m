@@ -7,6 +7,7 @@ function res = track(xyzs, maxdisp, varargin)
     addParameter(p, 'verbose', false);
     addParameter(p, 'quiet', false);
     parse(p, varargin{:});
+    
     inipos = p.Results.inipos;
     memory = single(p.Results.memory);
     dim = p.Results.dim;
@@ -15,13 +16,10 @@ function res = track(xyzs, maxdisp, varargin)
     quiet = p.Results.quiet;
     dd = size(xyzs,1)-1;
     if isempty(dim)
-        if dd>=2
-            dim = 2;
-        else
-            dim = dd;
-        end
+        dim = min(dd, 2);
     end
-    t = xyzs(dd+1,:);
+    
+    t = xyzs(dd+1,:)';
     st = diff(t);
     if any(st < 0)
         error('Times are not monotonically increasing');
@@ -252,6 +250,8 @@ function res = track(xyzs, maxdisp, varargin)
     end
     ndat = size(xyzs,1)-1;
     u = unique(bigresx(end,:));
+    res = bigresx;
+    return;
     ntracks = numel(u);
     u = [-1, u];
     for i = 2:numel(u)

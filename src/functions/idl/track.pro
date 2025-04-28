@@ -219,9 +219,9 @@ function track, xyzs, maxdisp, $
   
   ; check the input time vector is ok, i.e. sorted and uniform
   t = reform(xyzs[dd,*])
+return, t
   st = shift(t,1)
   st = t[1:*] - st[1:*]
-  
   if total(st lt 0) ne 0 then $
     message, ' Error- Times are not monotonically increasing!'
     
@@ -891,12 +891,13 @@ function track, xyzs, maxdisp, $
   res[dd+1,*] = olist[1,*]
   
   ndat = n_elements(res[*,0]) - 1
+return, res
   u = uniq(res[ndat,*])
   ntracks = n_elements(u)
   u = [-1,u]
   for i = 1L, ntracks do $
     res[ndat,u[i-1]+1:u[i]] = i-1
-    
+return, u
   return, res
 end
 ; ***************** end of track.pro
