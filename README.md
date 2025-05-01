@@ -1,7 +1,10 @@
-# MATLAB particle tracking (2D/3D)
+# MATLAB particle tracking (2D/3D) ![status](https://img.shields.io/badge/status-in_development-yellow)
 
 ## About
-TODO
+
+This project is a full MATLAB implementation of the well-established [IDL 3D particle tracking routines](https://faculty.college.emory.edu/sites/weeks/idl/index.html) originally developed by John Crocker, David Grier, and Eric Weeks (Emory University). The goal is to provide a functionally equivalent, numerically identical, modern, and fully documented translation of the original IDL code, enabling particle detection and tracking in both 2D and 3D image data.
+
+This MATLAB reimplementation is being developed as part of research conducted with the **Soft Matter Work Group** at **Heinrich Heine University Düsseldorf (HHU)**. The project reflects a commitment to open, reproducible science and aims to make these foundational algorithms accessible to a wider scientific community through the MATLAB ecosystem.
 
 ## Running
 
