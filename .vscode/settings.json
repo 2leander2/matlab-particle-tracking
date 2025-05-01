@@ -7,10 +7,5 @@
         "autoDoc": true,
         "tabWidth": 4
     },
-    "idl.dontAsk": {
-        "forIDLDir": false,
-        "forIconChange": true,
-        "forFormatterChange": false,
-        "toOpenDocs": true
-    }
+    "idl.languageServer.fullParse": false
 }
