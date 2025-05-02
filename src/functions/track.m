@@ -9,7 +9,7 @@ function res = track(xyzs, maxdisp, varargin)
     parse(p, varargin{:});
 
     inipos = p.Results.inipos;
-    memory = single(p.Results.memory);
+    memory = p.Results.memory;
     dim = p.Results.dim;
     goodenough = p.Results.goodenough;
     verbose = p.Results.verbose;
@@ -24,19 +24,35 @@ function res = track(xyzs, maxdisp, varargin)
     if any(st < 0)
         error('Times are not monotonically increasing');
     end
-    if all(st == 0)
+
+    w = find(st > 0);
+    z = numel(w);
+    if all(z == 0)
         error('All data have the same time stamp');
     end
-    bnd = [1; find(diff(t) ~= 0) + 1; numel(t) + 1];
-    ngood = bnd(2) - bnd(1);
-    if isempty(inipos)
-        pos = single(xyzs(1:dim, bnd(1):bnd(2) - 1));
-        istart = 2;
-    else
-        pos = single(inipos);
-        istart = 1;
+
+    z = z + 1;
+
+    if sum(st(w) ~= st(w(1))) ~= 0
+        error('Time intervals are not constant');
     end
-    n = size(pos, 2);
+
+    [~, ia] = unique(flip(t), 'stable');
+    res = numel(t) - ia + 1;
+    res = sort(res);
+    res = res + 1;
+    res = [1; res; numel(t)];
+
+    ngood = res(2) - res(1);
+    % ^^^ CHECKED
+    if ~isempty(inipos)
+        pos = inipos(1:dim, :);
+        istart = 1;
+        n = numel(pos(1, :));
+    else
+        pos = xyzs(1:dim, bnd(1):bnd(2) - 1);
+        istart = 2;
+    end
     if isempty(goodenough)
         useGood = false;
     else

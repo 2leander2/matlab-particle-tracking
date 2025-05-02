@@ -219,7 +219,6 @@ function track, xyzs, maxdisp, $
   
   ; check the input time vector is ok, i.e. sorted and uniform
   t = reform(xyzs[dd,*])
-return, t
   st = shift(t,1)
   st = t[1:*] - st[1:*]
   if total(st lt 0) ne 0 then $
