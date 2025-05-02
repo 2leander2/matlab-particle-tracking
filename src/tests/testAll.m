@@ -10,6 +10,7 @@ function testAll()
     testConvIdl();
     testFeature3d();
     testFover3d();
+    testPlotHist();
     testReadVteyeTiff();
     testReadVteyeTiffIdl();
     testWriteTiffStack();
