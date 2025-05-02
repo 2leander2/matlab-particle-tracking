@@ -25,84 +25,56 @@ end
 
 function testDoubleToByte()
     input = (rand(200, 200, 200, 'double') - 0.5) * 300;
-    result = idlByte(input);
-    resultIdl = idlCall( ...
-                        "byte($1)", ...
-                        "idl", "../functions/idl/idlCall.pro", false, ...
-                        input ...
-                       );
-    assert(isequal(result, resultIdl), 'testFloatingToByte: Test failed');
-    disp("testFloatingToByte: Test passed");
+    result = byte(input);
+    resultIdl = idlCall("byte($1)", false, input);
+    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
+    disp("testConversionFunctions.m: Test passed");
 end
 
 function testLongToByte()
     input = int64((rand(200, 200, 200, 'double') - 0.5) * 300);
-    result = idlByte(input);
-    resultIdl = idlCall( ...
-                        "byte($1)", ...
-                        "idl", "../functions/idl/idlCall.pro", false, ...
-                        input ...
-                       );
-    assert(isequal(result, resultIdl), 'testLongToByte: Test failed');
-    disp("testLongToByte: Test passed");
+    result = byte(input);
+    resultIdl = idlCall("byte($1)", false, input);
+    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
+    disp("testConversionFunctions.m: Test passed");
 end
 
 function testSingleToDouble()
     input = (rand(200, 200, 200, 'single') - 0.5) * 300;
     result = double(input);
-    resultIdl = idlCall( ...
-                        "double($1)", ...
-                        "idl", "../functions/idl/idlCall.pro", false, ...
-                        input ...
-                       );
-    assert(isequal(result, resultIdl), 'testSingleToDouble: Test failed');
-    disp("testSingleToDouble: Test passed");
+    resultIdl = idlCall("double($1)", false, input);
+    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
+    disp("testConversionFunctions.m: Test passed");
 end
 
 function testByteToDouble()
     input = uint8(rand(200, 200, 200) * 255);
     result = double(input);
-    resultIdl = idlCall( ...
-                        "double($1)", ...
-                        "idl", "../functions/idl/idlCall.pro", false, ...
-                        input ...
-                       );
-    assert(isequal(result, resultIdl), 'testByteToDouble: Test failed');
-    disp("testByteToDouble: Test passed");
+    resultIdl = idlCall("double($1)", false, input);
+    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
+    disp("testConversionFunctions.m: Test passed");
 end
 
 function testDoubleToUint16()
     input = (rand(200, 200, 200, 'double') - 0.5) * 300;
-    result = idlUint(input);
-    resultIdl = idlCall( ...
-                        "uint($1)", ...
-                        "idl", "../functions/idl/idlCall.pro", false, ...
-                        input ...
-                       );
-    assert(isequal(result, resultIdl), 'testDoubleToUint16: Test failed');
-    disp("testDoubleToUint16: Test passed");
+    result = uint(input);
+    resultIdl = idlCall("uint($1)", false, input);
+    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
+    disp("testConversionFunctions.m: Test passed");
 end
 
 function testDoubleToInt16()
     input = (rand(200, 200, 200, 'double') - 0.5) * 300;
     result = idlFix(input);
-    resultIdl = idlCall( ...
-                        "fix($1)", ...
-                        "idl", "../functions/idl/idlCall.pro", false, ...
-                        input ...
-                       );
-    assert(isequal(result, resultIdl), 'testDoubleToInt16: Test failed');
-    disp("testDoubleToInt16: Test passed");
+    resultIdl = idlCall("fix($1)", false, input);
+    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
+    disp("testConversionFunctions.m: Test passed");
 end
 
 function testDoubleToInt32()
     input = (rand(200, 200, 200, 'double') - 0.5) * 300;
-    result = idlLong(input);
-    resultIdl = idlCall( ...
-                        "long($1)", ...
-                        "idl", "../functions/idl/idlCall.pro", false, ...
-                        input ...
-                       );
-    assert(isequal(result, resultIdl), 'testDoubleToInt32: Test failed');
-    disp("testDoubleToInt32: Test passed");
+    result = long(input);
+    resultIdl = idlCall("long($1)", false, input);
+    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
+    disp("testConversionFunctions.m: Test passed");
 end

@@ -1,4 +1,4 @@
-function output = idlLong(input)
+function output = long(input)
     input = double(input);
     input = fix(input);
     a = mod(input, 2^32);

@@ -4,14 +4,17 @@
 ;   with serialized input arrays and to return the serialized output (HDF5).
 ;
 ; :Arguments:
+;   idlRoutinesDir: bidirectional, required, any
+;     The path to the directory containing the IDL routines.
 ;   inputFile: bidirectional, required, any
 ;     The path to the file with serialized input arrays.
 ;   outputFile: bidirectional, required, any
 ;     The path to the file to write the serialized output array.
 ;
 ;-
-pro idlCall, inputFile, outputFile
+pro idlCall, idlRoutinesDir, inputFile, outputFile
     compile_opt idl2
+    cd, idlRoutinesDir
     if inputFile ne '' then begin
         inputs = readInputFile(inputFile)
     endif

@@ -1,4 +1,4 @@
-function output = idlUint(input)
+function output = uint(input)
     input = double(input);
     input = fix(input);
     input = input + (input < 0) * 65536;

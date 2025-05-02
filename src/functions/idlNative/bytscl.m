@@ -1,4 +1,4 @@
-function scaledImage = idlBytscl(image)
+function scaledImage = bytscl(image)
     % NOTE: this should be 1:1 per documentation, but it is not. I have
     % tried a lot, but I cannot get it to match IDL's bytscl function. It
     % has something to do with a very specific way of rounding the values
@@ -8,10 +8,7 @@ function scaledImage = idlBytscl(image)
 
     % TEMPORARY WORKAROUND:
 
-    scaledImage = idlCall( ...
-                          "bytscl($1)", ...
-                          "idl", "../functions/idl/idlCall.pro", false, image ...
-                         );
+    scaledImage = idlCall("bytscl($1)", false, image);
     return
 
     % ACTUAL IMPLEMENTATION:
@@ -32,5 +29,5 @@ function scaledImage = idlBytscl(image)
         end
     end
 
-    scaledImage = idlByte(scaledImage);
+    scaledImage = byte(scaledImage);
 end

@@ -2,7 +2,7 @@ function testFover3d()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/test_tiff_stacks/001_T0.tif';
+    tiffStackRaw = '../../data/tiff_stacks/001_T0.tif';
     cachedFeatures = '../../data/cached_features/001_T0.hdf5';
 
     lobject = [1, 1, 1];
@@ -31,11 +31,8 @@ function testFover3d()
     featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
 
     fprintf('testFover3d.m: Running fover3d\n');
-    result = fover3d(idlBytscl(imageRaw), features);
-    resultIdl = idlCall( ...
-                        "fover3d($1, $2)", ...
-                        "idl", "../functions/idl/idlCall.pro", ...
-                        true, idlBytscl(imageRaw), featuresIdl);
+    result = fover3d(bytscl(imageRaw), features);
+    resultIdl = idlCall("fover3d($1, $2)", true, bytscl(imageRaw), featuresIdl);
     assert(isequal(result, resultIdl), 'testFover3d: Test failed');
     fprintf('testFover3d.m: Test passed\n');
 end

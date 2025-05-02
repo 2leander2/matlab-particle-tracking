@@ -1,4 +1,4 @@
-function output = idlByte(input)
+function output = byte(input)
     input = double(input);
     input = fix(input);
     input = input + (input < 0) * 256;

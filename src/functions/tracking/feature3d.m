@@ -15,7 +15,7 @@ function features = feature3d(image, diameter, varargin)
     if isscalar(diameter)
         diameter = single([diameter, diameter, diameter]);
     end
-    extent = idlUint(diameter) + 1;
+    extent = uint(diameter) + 1;
     extent = extent + mod(extent + 1, 2);
 
     sz = size(image);
@@ -178,7 +178,7 @@ function localMax = llmx3d(image, sep, pad)
     allmin = min(a(:));
 
     a(1, 1) = allmin;
-    a = idlFix(idlBytscl(a));
+    a = idlFix(bytscl(a));
     allmin = a(1, 1);
 
     nx = numel(a(:, 1, 1));
@@ -209,7 +209,7 @@ function localMax = llmx3d(image, sep, pad)
     ww = find(a(:, :, pad(3) + 1:nz - pad(3)) > allmin) + (nx * ny * pad(3));
     nww = numel(ww);
     ss = idlSort(a(ww));
-    s = ww(ss(idlLong(percentile * single(nww)) + 1:end) + 1);
+    s = ww(ss(long(percentile * single(nww)) + 1:end) + 1);
     s = [flip(s); 1];
 
     idx = 1;
@@ -262,9 +262,9 @@ function localMax = llmx3d(image, sep, pad)
         return
     end
 
-    r = idlLong(r);
-    nx = idlLong(nx);
-    ny = idlLong(ny);
+    r = long(r);
+    nx = long(nx);
+    ny = long(ny);
 
     x = mod(mod(r - 1, nx * ny), nx) + 1;
     y = idivide(mod(r - 1, nx * ny), nx) + 1;

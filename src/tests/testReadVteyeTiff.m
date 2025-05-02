@@ -7,12 +7,10 @@ function testReadVteyeTiff()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStack = '../../data/test_tiff_stacks/cropped_test.tif';
+    tiffStack = '../../data/tiff_stacks/001_T0.tif';
 
     image = readVteyeTiff(tiffStack);
-    imageIdl = idlCall( ...
-                       sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), ...
-                       "idl", "../functions/idl/idlCall.pro", false);
+    imageIdl = idlCall(sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), false);
 
     assert(isequal(image, imageIdl), ...
            'testReadVteyeTiffIdl.m: The read image is not the same as the idl written image.');

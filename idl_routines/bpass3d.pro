@@ -69,7 +69,6 @@ function bpass3d, image, lnoise, lobject, noclip=noclip, nopad = nopad
   factor = ( total(gx^2) - 1./N )
   
   if nn eq 1 then begin
-  
     gy = transpose(gx)
     gz = transpose(gx)
     by = transpose(bx)
@@ -127,6 +126,7 @@ function bpass3d, image, lnoise, lobject, noclip=noclip, nopad = nopad
     
     ; pad out the array with average values of corresponding frames
     ave = fltarr(nf)
+    
     for i = 0,nf-1 do ave(i) = total(image(*,*,i))/(nx*ny)
     g = fltarr(nx+(2*padxw),ny+(2*padyw),nf+(2*padzw))
     g(*,*,0:padzw-1) = ave(0)

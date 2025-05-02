@@ -67,7 +67,7 @@ function data = plotHist(d, varargin)
         end
         binsize = 10^(single(ip + fp));
     end
-    mbin = single(idlLong(dmin / binsize));
+    mbin = single(long(dmin / binsize));
     if mbin < 0
         mbin = mbin - 1;
     end

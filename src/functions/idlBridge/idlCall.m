@@ -1,29 +1,20 @@
-function outputData = idlCall(idlFunction, idlPath, idlCallFile, pauseDialog, varargin)
-    % IDLCALL  Calls an IDL function with the specified arguments.
-    %
-    %   IDLCALL(IDLFUNCTION, IDLPATH, IDLCALLFILE, PAUSEDIALOG, VARARGIN)
-    %   calls the IDL function specified by IDLFUNCTION with the arguments
-    %   specified by VARARGIN. The IDL executable is specified by IDLPATH
-    %   and the IDLCALLFILE is the path to the IDL function call file which
-    %   calls the IDL function and returns the output data by writing to an
-    %   HDF5 file. Note that all required functions should be next to the
-    %   IDLCALLFILE.
-    %
-    %   IDLFUNCTION is a string that specifies the IDL function to call.
-    %       The function should be in the form of: FUNCTION_NAME(INPUTS) or
-    %   FUNCTION_NAME, INPUTS where INPUTS is a list of input arguments to
-    %       the IDL function.
-    %
-    %   Example: image = idlCall(sprintf('readVteyeTiff(''%s'')',
-    %       "path/to/file.tif", "idl", "idlCall.pro", false); or
-    %   idlCall(sprintf("write_tiff_stack, '%s', $1", "path/to/file.tif",
-    %       "idl", "idlCall.pro", false, image);
-    %
-
+function outputData = idlCall(idlFunction, pauseDialog, varargin)
     if length(strfind(idlFunction, '$')) ~= length(varargin)
         error(['idlCall.m: Number of array args does not match the ' ...
                'number of format specifiers in the IDL function call']);
     end
+
+    % These paths are relative to the current working directory which in
+    % matlab is the directory where the first script was run from. This
+    % will be hardcoded, because the only place where this is called from
+    % is the test scripts (ideally). I say ideally, because right now we
+    % rely on idl's bytscl and sort functions, which needs to be addressed
+    % anyway though because we want this whole project to be
+    % self-contained.
+    idlPath = "idl";
+    idlCallFile = "../functions/idlBridge/idlCall.pro";
+    % Path will be passed to IDL, so for robustness, it should be absolute
+    idlRoutinesDir = relToAbsPath("../../idl_routines/");
 
     hasOutput = idlFunctionHasOutput(idlFunction);
     hasInput = ~isempty(varargin);
@@ -31,6 +22,7 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, pauseDialog, va
 
     tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasOutput, varargin{:});
     idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, ...
+                                                        idlRoutinesDir, ...
                                                         inputTempFile, ...
                                                         outputTempFile, ...
                                                         pauseDialog);
@@ -105,13 +97,14 @@ function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasO
 end
 
 function idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, ...
+                                                             idlRoutinesDir, ...
                                                              inputTempFile, ...
                                                              outputTempFile, ...
                                                              pauseDialog)
     [tempIdlCallFileDir, tempIdlCallFileName, ~] = fileparts(tempIdlCallFile);
 
-    executeCommand = sprintf('%s, ''%s'', ''%s''', ...
-                             tempIdlCallFileName, inputTempFile, outputTempFile);
+    executeCommand = sprintf('%s, ''%s'', ''%s'', ''%s''', ...
+                             tempIdlCallFileName, idlRoutinesDir, inputTempFile, outputTempFile);
     idlCommands = [
                    ".compile " + tempIdlCallFileName ...
                    executeCommand ...

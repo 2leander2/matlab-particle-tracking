@@ -2,7 +2,7 @@ function testPlotHist()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/test_tiff_stacks/001_T0.tif';
+    tiffStackRaw = '../../data/tiff_stacks/001_T0.tif';
     cachedFeatures = '../../data/cached_features/001_T0.hdf5';
 
     lobject = [1, 1, 1];
@@ -31,15 +31,16 @@ function testPlotHist()
     featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
 
     fprintf('testPlotHist.m: Running plotHist\n');
-    result = plotHist(features);
     % After testing, revert plot_hist to its original state. Also set
     % plotHist return to [data, coeff] to match plot_hist's original state.
     % This is just for testing.
-    resultIdl = idlCall( ...
-                        "plot_hist($1)", ...
-                        "idl", "../functions/idl/idlCall.pro", true, featuresIdl ...
-                       );
+    % We should also not have to transpose here, but since plot_hist 1:1
+    % accuracy is not a high priority, we will just transpose the result.
+    result = plotHist(features)';
+    resultIdl = idlCall("plot_hist($1)", true, featuresIdl);
 
-    assertEqualWithTolerance(result', resultIdl, 0);
-    fprintf('testFover3d.m: Test passed\n');
+    [equalWithinTol, maxRelError] = compareWithTolerance(result, resultIdl, 0);
+    assert(equalWithinTol, ['testPlotHist.m: Test failed. The two arrays are not equal. ' ...
+                            'Max relative error: %.2f%%'], maxRelError * 100);
+    fprintf('testPlotHist.m: Test passed\n');
 end

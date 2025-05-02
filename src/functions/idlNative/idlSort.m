@@ -7,10 +7,7 @@ function sorted = idlSort(unsorted)
 
     % TEMPORARY WORKAROUND:
 
-    sorted = idlCall( ...
-                     "sort($1)", ...
-                     "idl", "../functions/idl/idlCall.pro", false, unsorted ...
-                    );
+    sorted = idlCall("sort($1)", false, unsorted);
     return
 
     % ACTUAL IMPLEMENTATION:

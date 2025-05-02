@@ -32,7 +32,7 @@ function output = fover3d(image, points, varargin)
 
     output = single(mod(single(image) * single(0.98), nc - 5)) + ...
          single(floor(single(image) ./ single(nc - 5)) * single(256));
-    output = idlByte(double(output));
+    output = byte(double(output));
 
     x = points(1, :)';
     y = points(2, :)';
@@ -58,12 +58,12 @@ function output = fover3d(image, points, varargin)
     z = z(valid);
 
     for i = 1:length(x)
-        minx = double(max(idlLong(x(i) - radius), 1));
-        miny = double(max(idlLong(y(i) - radius), 1));
-        minz = double(max(idlLong(z(i) - radius), 1));
-        maxx = double(min(idlLong(x(i) + radius), x2));
-        maxy = double(min(idlLong(y(i) + radius), y2));
-        maxz = double(min(idlLong(z(i) + radius), z2));
+        minx = double(max(long(x(i) - radius), 1));
+        miny = double(max(long(y(i) - radius), 1));
+        minz = double(max(long(z(i) - radius), 1));
+        maxx = double(min(long(x(i) + radius), x2));
+        maxy = double(min(long(y(i) + radius), y2));
+        maxz = double(min(long(z(i) + radius), z2));
 
         center = [x(i) - minx, y(i) - miny, z(i) - minz]';
         subvolume = output(minx:maxx, miny:maxy, minz:maxz);
@@ -71,13 +71,13 @@ function output = fover3d(image, points, varargin)
 
         temp = max(center(3) - 1, 0);
         temp = min(temp, size(blob, 3) - 2);
-        temp = idlLong(temp);
+        temp = long(temp);
         blob(:, :, 1:temp + 1) = blob(:, :, 1:temp + 1) .* (nc - 3);
         temp = min(center(3) + 1, size(blob, 3) - 1);
         temp = max(temp, 1);
-        temp = idlLong(temp);
+        temp = long(temp);
         blob(:, :, temp + 1:end) = blob(:, :, temp + 1:end) .* (nc - 2);
-        center = idlLong(center);
+        center = long(center);
         blob(:, :, center(3) + 1) = min(blob(:, :, center(3) + 1), 1) .* (nc - 1);
         output = double(output);
         output(minx:maxx, miny:maxy, minz:maxz) = ...
@@ -86,19 +86,19 @@ function output = fover3d(image, points, varargin)
         if ~nodot
             if x(i) >= 2 && x(i) <= x2 - 1
                 output( ...
-                       idlLong(x(i) - 1):idlLong(x(i) + 1), ...
-                       idlLong(y(i)), ...
-                       idlLong(z(i))) = 0;
+                       long(x(i) - 1):long(x(i) + 1), ...
+                       long(y(i)), ...
+                       long(z(i))) = 0;
             end
             if y(i) >= 2 && y(i) <= y2 - 1
                 output( ...
-                       idlLong(x(i)), ...
-                       idlLong(y(i) - 1):idlLong(y(i) + 1), ...
-                       idlLong(z(i))) = 0;
+                       long(x(i)), ...
+                       long(y(i) - 1):long(y(i) + 1), ...
+                       long(z(i))) = 0;
             end
         end
     end
-    idlTvscl(output(:, :, 1));
+    tvscl(output(:, :, 1));
 end
 
 function result = focirc(array, varargin)

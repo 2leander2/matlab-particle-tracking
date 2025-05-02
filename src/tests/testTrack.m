@@ -11,10 +11,7 @@ function testTrack()
 
     fprintf('testTrack.m: Running track\n');
     result = track(features, 1);
-    resultIdl = idlCall( ...
-                        "track($1, 1)", ...
-                        "idl", "../functions/idl/idlCall.pro", false, featuresIdl ...
-                       );
+    resultIdl = idlCall("track($1, 1)", false, featuresIdl);
 
     assert(isequal(result, resultIdl), 'testTrack: Test failed');
     fprintf('testTrack.m: Test passed\n');
