@@ -1,0 +1,9 @@
+{
+    "recommendations": [
+        "MathWorks.language-matlab",
+        "dnut.rewrap-revived",
+        "idl.idl-for-vscode",
+        // "2leander2.vscode-misshit-unofficial" add here when released
+    ],
+    "unwantedRecommendations": []
+}
