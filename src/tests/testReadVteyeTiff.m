@@ -1,21 +1,20 @@
 function testReadVteyeTiff()
-    % TESTREADVTEYETIFF  Tests the readVteyeTiff function
+    % TESTREADVTEYETIFFIDL  Tests the readVteyeTiff function against the IDL version.
     %
-    %   TESTREADVTEYETIFF() Tests the readVteyeTiff function with a test TIFF stack
-    %   and checks if the dimensions are correct.
+    %   TESTREADVTEYETIFFIDL() Tests the readVteyeTiff function with a test TIFF stack
+    %   and checks if the IDL and MATLAB code produce the same results when reading a TIFF stack.
 
     dbstop if error;
     addpath(genpath('../functions'));
 
     tiffStack = '../../data/test_tiff_stacks/cropped_test.tif';
-    
-    image = readVteyeTiff(tiffStack);
-    dimensions = size(image);
-    
-    % Check if the dimensions match the expected
-    expectedDimensions = [512, 268, 144];
-    assert(isequal(dimensions, expectedDimensions), ...
-        'testReadVteyeTiff.m: Test failed. Expected dimensions: [512, 268, 144], Actual: [%d, %d, %d]', dimensions(1), dimensions(2), dimensions(3));
-    fprintf('testReadVteyeTiff.m: Test passed\n');
 
+    image = readVteyeTiff(tiffStack);
+    imageIdl = idlCall( ...
+                       sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), ...
+                       "idl", "../functions/idl/idlCall.pro", false);
+
+    assert(isequal(image, imageIdl), ...
+           'testReadVteyeTiffIdl.m: The read image is not the same as the idl written image.');
+    fprintf('testReadVteyeTiffIdl.m: Test passed.\n');
 end

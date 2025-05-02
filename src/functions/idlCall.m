@@ -1,25 +1,28 @@
 function outputData = idlCall(idlFunction, idlPath, idlCallFile, pauseDialog, varargin)
     % IDLCALL  Calls an IDL function with the specified arguments.
     %
-    %   IDLCALL(IDLFUNCTION, IDLPATH, IDLCALLFILE, PAUSEDIALOG, VARARGIN) calls the IDL function specified by IDLFUNCTION
-    %   with the arguments specified by VARARGIN. The IDL executable is specified by IDLPATH and the IDLCALLFILE
-    %   is the path to the IDL function call file which calls the IDL function and returns the output data by writing
-    %   to an HDF5 file. Note that all required functions should be next to the IDLCALLFILE.
+    %   IDLCALL(IDLFUNCTION, IDLPATH, IDLCALLFILE, PAUSEDIALOG, VARARGIN)
+    %   calls the IDL function specified by IDLFUNCTION with the arguments
+    %   specified by VARARGIN. The IDL executable is specified by IDLPATH
+    %   and the IDLCALLFILE is the path to the IDL function call file which
+    %   calls the IDL function and returns the output data by writing to an
+    %   HDF5 file. Note that all required functions should be next to the
+    %   IDLCALLFILE.
     %
-    %   IDLFUNCTION is a string that specifies the IDL function to call. The function should be in the form of:
-    %       FUNCTION_NAME(INPUTS)
-    %   or
-    %       FUNCTION_NAME, INPUTS
-    %   where INPUTS is a list of input arguments to the IDL function.
+    %   IDLFUNCTION is a string that specifies the IDL function to call.
+    %       The function should be in the form of: FUNCTION_NAME(INPUTS) or
+    %   FUNCTION_NAME, INPUTS where INPUTS is a list of input arguments to
+    %       the IDL function.
     %
-    %   Example:
-    %       image = idlCall(sprintf('readVteyeTiff(''%s'')', "path/to/file.tif", "idl", "idlCall.pro", false);
-    %   or
-    %       idlCall(sprintf("write_tiff_stack, '%s', $1", "path/to/file.tif", "idl", "idlCall.pro", false, image);
+    %   Example: image = idlCall(sprintf('readVteyeTiff(''%s'')',
+    %       "path/to/file.tif", "idl", "idlCall.pro", false); or
+    %   idlCall(sprintf("write_tiff_stack, '%s', $1", "path/to/file.tif",
+    %       "idl", "idlCall.pro", false, image);
     %
 
     if length(strfind(idlFunction, '$')) ~= length(varargin)
-        error('idlCall.m: Number of array args does not match the number of format specifiers in the IDL function call');
+        error(['idlCall.m: Number of array args does not match the ' ...
+               'number of format specifiers in the IDL function call']);
     end
 
     hasOutput = idlFunctionHasOutput(idlFunction);
@@ -27,7 +30,10 @@ function outputData = idlCall(idlFunction, idlPath, idlCallFile, pauseDialog, va
     [inputTempFile, outputTempFile] = createTempFiles(hasInput, hasOutput, varargin{:});
 
     tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasOutput, varargin{:});
-    idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, inputTempFile, outputTempFile, pauseDialog);
+    idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, ...
+                                                        inputTempFile, ...
+                                                        outputTempFile, ...
+                                                        pauseDialog);
 
     [status, output] = callLaunchCommand(idlPath, idlLauncherScriptFile);
     disp(output);
@@ -82,15 +88,15 @@ function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasO
     for i = 1:length(varargin)
         idlFunction = strrep(idlFunction, sprintf('$%d', i), sprintf('inputs[%d]', i - 1));
     end
-    
+
     idlCallFileContent = fileread(idlCallFile);
     if hasOutput
         idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME(inputs)', idlFunction);
     else
         idlCallFileContent = strrep(idlCallFileContent, 'FUNCTION_NAME, inputs', idlFunction);
     end
-    idlCallFileContent = strrep(idlCallFileContent, idlCallFileName, strcat(idlCallFileName, '_temp'));
-
+    idlCallFileContent = strrep(idlCallFileContent, idlCallFileName, ...
+                                strcat(idlCallFileName, '_temp'));
     tempIdlCallFileName = strcat(idlCallFileName, '_temp');
     tempIdlCallFile = fullfile(idlCallFileDir, strcat(tempIdlCallFileName, ".pro"));
     fid = fopen(tempIdlCallFile, 'w');
@@ -98,16 +104,19 @@ function tempIdlCallFile = prepareTempIdlCallFile(idlFunction, idlCallFile, hasO
     fclose(fid);
 end
 
-function idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, inputTempFile, outputTempFile, pauseDialog)
+function idlLauncherScriptFile = createIdlLauncherScriptFile(tempIdlCallFile, ...
+                                                             inputTempFile, ...
+                                                             outputTempFile, ...
+                                                             pauseDialog)
     [tempIdlCallFileDir, tempIdlCallFileName, ~] = fileparts(tempIdlCallFile);
 
-    executeCommand = sprintf('%s, ''%s'', ''%s''', tempIdlCallFileName, inputTempFile, outputTempFile);
-
+    executeCommand = sprintf('%s, ''%s'', ''%s''', ...
+                             tempIdlCallFileName, inputTempFile, outputTempFile);
     idlCommands = [
-        ".compile " + tempIdlCallFileName ...
-        executeCommand ...
-    ];
-    
+                   ".compile " + tempIdlCallFileName ...
+                   executeCommand ...
+                  ];
+
     if pauseDialog
         idlCommands = [idlCommands, "t=DIALOG_MESSAGE('Done', /INFORMATION)"];
     end
@@ -122,7 +131,8 @@ function [status, output] = callLaunchCommand(idlPath, idlLauncherScriptFile)
     [idlLauncherScriptDir, ~, ~] = fileparts(idlLauncherScriptFile);
 
     setenv('IDL_PATH', ['<IDL_DEFAULT>;' relToAbsPath(idlLauncherScriptDir)]);
-    [status, output] = system(sprintf('"%s" -e "@%s"', idlPath, relToAbsPath(idlLauncherScriptFile)));
+    [status, output] = system(sprintf('"%s" -e "@%s"', ...
+                                      idlPath, relToAbsPath(idlLauncherScriptFile)));
 end
 
 function outputData = readOutputFile(outputFile)

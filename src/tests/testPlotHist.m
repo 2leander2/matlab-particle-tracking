@@ -19,7 +19,9 @@ function testPlotHist()
         features = h5read(cachedFeatures, '/features');
     else
         fprintf('testPlotHist.m: Computing features\n');
-        features = feature3d(imageBpassed, diameter, 'separation', separation, 'threshold', threshold);
+        features = feature3d(imageBpassed, diameter, ...
+                             'separation', separation, ...
+                             'threshold', threshold);
         h5create(cachedFeatures, '/features', size(features));
         h5write(cachedFeatures, '/features', features);
     end
@@ -34,9 +36,9 @@ function testPlotHist()
     % plotHist return to [data, coeff] to match plot_hist's original state.
     % This is just for testing.
     resultIdl = idlCall( ...
-        "plot_hist($1)", ...
-        "idl", "../functions/idl/idlCall.pro", true, featuresIdl ...
-    );
+                        "plot_hist($1)", ...
+                        "idl", "../functions/idl/idlCall.pro", true, featuresIdl ...
+                       );
 
     assertEqualWithTolerance(result', resultIdl, 0);
     fprintf('testFover3d.m: Test passed\n');

@@ -1,22 +1,25 @@
 function res = bpass3d(image, lnoise, lobject, varargin)
-    % BPASS3D  Implements a real-space bandpass filter to suppress pixel noise and slow-scale image variations while retaining information of a characteristic size.
-    %   Works with anisotropic 3D cube data.
+    % BPASS3D  Implements a real-space bandpass filter to suppress pixel
+    %   noise and slow-scale image variations while retaining information
+    %   of a characteristic size. Works with anisotropic 3D cube data.
     %
-    %   RES = BPASS3D(IMAGE, LNOISE, LOBJECT) filters the input image or data cube IMAGE using the characteristic length scales LNOISE and LOBJECT.
-    %   LNOISE is the characteristic length scale of noise to suppress (in pixels), and LOBJECT is the approximate size of objects to retain (in pixels).
+    %   RES = BPASS3D(IMAGE, LNOISE, LOBJECT) filters the input image or
+    %   data cube IMAGE using the characteristic length scales LNOISE and
+    %   LOBJECT. LNOISE is the characteristic length scale of noise to
+    %   suppress (in pixels), and LOBJECT is the approximate size of
+    %   objects to retain (in pixels).
     %
-    %   RES = BPASS3D(IMAGE, LNOISE, LOBJECT, 'PARAM1', VAL1, 'PARAM2', VAL2, ...) specifies optional parameter name/value pairs for advanced filtering options.
-    %   Parameters include:
-    %       'noclip' - Flag to disable clipping of negative values (default: false)
-    %       'nopad' - Flag to disable padding of the input image (default: false)
+    %   RES = BPASS3D(IMAGE, LNOISE, LOBJECT, 'PARAM1', VAL1, 'PARAM2',
+    %   VAL2, ...) specifies optional parameter name/value pairs for
+    %       advanced filtering options. Parameters include: 'noclip' - Flag
+    %       to disable clipping of negative values (default: false) 'nopad'
+    %       - Flag to disable padding of the input image (default: false)
     %
-    %   Examples:
-    %       res = bpass3d(image, 1, 5);
-    %       res = bpass3d(image, 1, 5, 'noclip', true);
-    %       res = bpass3d(image, 1, 5, 'nopad', true);
-    %       res = bpass3d(image, [1, 2, 3], [5, 10, 15]);
-    %       res = bpass3d(image, [1, 2, 3], [5, 10, 15], 'noclip', true, 'nopad', true);
-    
+    %   Examples: res = bpass3d(image, 1, 5); res = bpass3d(image, 1, 5,
+    %       'noclip', true); res = bpass3d(image, 1, 5, 'nopad', true); res
+    %       = bpass3d(image, [1, 2, 3], [5, 10, 15]); res = bpass3d(image,
+    %       [1, 2, 3], [5, 10, 15], 'noclip', true, 'nopad', true);
+
     p = inputParser;
     addParameter(p, 'noclip', false);
     addParameter(p, 'nopad', false);
@@ -37,7 +40,7 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     gx = exp(-r.^2);
     gx = gx / sum(gx);
     bx = ones(N, 1, 'single') * (-1 / N);
-    
+
     factor = sum(gx.^2) - 1 / N;
 
     % Handle Y- and Z-direction filters, similar to X
@@ -92,7 +95,7 @@ function res = bpass3d(image, lnoise, lobject, varargin)
             padyw = round(max(lobject(2), 2 * bb));
             padzw = round(max(lobject(3), 2 * bb));
         end
-        
+
         ave = zeros(nf, 1, 'single');
         for i = 1:nf
             ave(i) = sum(image(:, :, i), 'all') / (nx * ny);
@@ -152,6 +155,8 @@ end
 function convolved = idlLikeConv(image, kernel)
     [m, n] = size(image);
     convolved = convn(image, kernel, 'valid');
-    % Pad the image with zeros
-    convolved = padarray(convolved, [floor((m-size(convolved,1))/2), floor((n-size(convolved,2))/2)], 0, 'both');
+    padRows = floor((m - size(convolved, 1)) / 2);
+    padCols = floor((n - size(convolved, 2)) / 2);
+
+    convolved = padarray(convolved, [padRows, padCols], 0, 'both');
 end

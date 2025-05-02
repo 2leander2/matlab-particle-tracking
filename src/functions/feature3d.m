@@ -7,7 +7,7 @@ function features = feature3d(image, diameter, varargin)
     separation = p.Results.separation;
     masscut = p.Results.masscut;
     threshold = p.Results.threshold;
-    
+
     if threshold <= 0 || threshold >= 0.9
         error('feature3d.m: Threshold must be between 0 and 0.9!');
     end
@@ -16,7 +16,7 @@ function features = feature3d(image, diameter, varargin)
         diameter = single([diameter, diameter, diameter]);
     end
     extent = idlUint(diameter) + 1;
-    extent = extent + mod((extent + 1), 2);
+    extent = extent + mod(extent + 1, 2);
 
     sz = size(image);
     nx = sz(1);
@@ -32,24 +32,24 @@ function features = feature3d(image, diameter, varargin)
     extentHalf = idivide(extent, 2);
     for i = 1:nz
         a( ...
-            extentHalf(1) + 1 : extentHalf(1) + nx, ...
-            extentHalf(2) + 1 : extentHalf(2) + ny, ...
-            extentHalf(3) + i) ...
-        = image(:, :, i);
+          extentHalf(1) + 1:extentHalf(1) + nx, ...
+          extentHalf(2) + 1:extentHalf(2) + ny, ...
+          extentHalf(3) + i) ...
+          = image(:, :, i);
     end
 
     loc = llmx3d(a, separation, extentHalf);
     if loc == 0
         disp('No features found!');
         features = 0;
-        return;
+        return
     end
 
     nmax = numel(loc(:, 1));
     x = loc(:, 1);
     y = loc(:, 2);
     z = loc(:, 3);
-    
+
     % TODO maybe make this conversion more obvious or even earlier in the
     % program for readabilty/maintainability
     % Here we specifically convert to double because MATLAB uses double for
@@ -65,24 +65,25 @@ function features = feature3d(image, diameter, varargin)
     yh = yl + extent(2) - 1;
     zl = z - extentHalf(3);
     zh = zl + extent(3) - 1;
-    
+
     thresh = zeros(nmax, 1);
-    
+
     rsq = lrsqd3d( ...
-        extent, ...
-        'yratio', diameter(2) / diameter(1), ...
-        'zratio', diameter(3) / diameter(1) ...
-    );
+                  extent, ...
+                  'yratio', diameter(2) / diameter(1), ...
+                  'zratio', diameter(3) / diameter(1) ...
+                 );
     mask = rsq < (diameter(1) / 2).^2 + 1;
     % rmask = (rsq .* mask) + (1 / 6);
     rmask = (rsq .* mask);
 
-    [xIndices, yIndices, zIndices] = ndgrid(1:extent(1), 1:extent(2), 1:extent(3));
+    [xIndices, yIndices, zIndices] = ...
+        ndgrid(1:extent(1), 1:extent(2), 1:extent(3));
 
     xmask = mask .* mod(xIndices - 1, extent(1)) + 1;
     ymask = mask .* mod(yIndices - 1, extent(2)) + 1;
     zmask = mask .* mod(zIndices - 1, extent(3)) + 1;
-    
+
     xmask(~mask) = 0;
     ymask(~mask) = 0;
     zmask(~mask) = 0;
@@ -91,31 +92,31 @@ function features = feature3d(image, diameter, varargin)
     if threshold > 0
         thresh = double(tops) * threshold;
     end
-    
+
     if threshold > 0
         nthresh = zeros(nmax, 1, 'single');
         for i = 1:nmax
             region = a(xl(i):xh(i), yl(i):yh(i), zl(i):zh(i)) .* mask;
-            nthresh(i) = sum(region(:) > thresh(i)) / sum(region(:) > 0);
+            nthresh(i) = sum(region(:) > thresh(i)) / nnz(region(:) > 0);
         end
     else
         nthresh = [];
     end
-    
+
     m = zeros(nmax, 1, 'single');
     for i = 1:nmax
         region = a(xl(i):xh(i), yl(i):yh(i), zl(i):zh(i));
-        localMask = mask(1:(xh(i)-xl(i)+1), 1:(yh(i)-yl(i)+1), 1:(zh(i)-zl(i)+1));
+        localMask = mask(1:(xh(i) - xl(i) + 1), 1:(yh(i) - yl(i) + 1), 1:(zh(i) - zl(i) + 1));
         maskedRegion = (double(region) - thresh(i)) .* localMask;
         m(i) = sum(maskedRegion(maskedRegion > 0), 'all');
     end
-    
+
     w = find(m > masscut);
     nmax = numel(w);
     if nmax == 0
         disp("feature3d.m: No features found!");
         features = 0;
-        return;
+        return
     end
 
     xl = xl(w);
@@ -132,7 +133,7 @@ function features = feature3d(image, diameter, varargin)
     thresh = thresh(w);
     nthresh = nthresh(w);
 
-    disp("feature3d.m: " + num2str(nmax) + " features found!")
+    disp("feature3d.m: " + num2str(nmax) + " features found!");
     xc = zeros(nmax, 1, 'single');
     yc = zeros(nmax, 1, 'single');
     zc = zeros(nmax, 1, 'single');
@@ -140,16 +141,16 @@ function features = feature3d(image, diameter, varargin)
 
     for i = 1:nmax
         region = double(a(xl(i):xh(i), yl(i):yh(i), zl(i):zh(i))) - double(thresh(i));
-        localMask = rmask(1:(xh(i)-xl(i)+1), 1:(yh(i)-yl(i)+1), 1:(zh(i)-zl(i)+1));
+        localMask = rmask(1:(xh(i) - xl(i) + 1), 1:(yh(i) - yl(i) + 1), 1:(zh(i) - zl(i) + 1));
         region(region <= 0) = 0;
         rg(i) = sum(region .* double(localMask), 'all', 'double') / m(i);
     end
 
     for i = 1:nmax
         region = double(a(xl(i):xh(i), yl(i):yh(i), zl(i):zh(i))) - double(thresh(i));
-        localXMask = xmask(1:(xh(i)-xl(i)+1), 1:(yh(i)-yl(i)+1), 1:(zh(i)-zl(i)+1));
-        localYMask = ymask(1:(xh(i)-xl(i)+1), 1:(yh(i)-yl(i)+1), 1:(zh(i)-zl(i)+1));
-        localZMask = zmask(1:(xh(i)-xl(i)+1), 1:(yh(i)-yl(i)+1), 1:(zh(i)-zl(i)+1));
+        localXMask = xmask(1:(xh(i) - xl(i) + 1), 1:(yh(i) - yl(i) + 1), 1:(zh(i) - zl(i) + 1));
+        localYMask = ymask(1:(xh(i) - xl(i) + 1), 1:(yh(i) - yl(i) + 1), 1:(zh(i) - zl(i) + 1));
+        localZMask = zmask(1:(xh(i) - xl(i) + 1), 1:(yh(i) - yl(i) + 1), 1:(zh(i) - zl(i) + 1));
         region(region <= 0) = 0;
         xc(i) = sum(region .* double(localXMask), 'all', 'double');
         yc(i) = sum(region .* double(localYMask), 'all', 'double');
@@ -186,19 +187,18 @@ function localMax = llmx3d(image, sep, pad)
     bignum = nx * ny * nz;
 
     extent = idlFix(sep .* 2) + 1;
-    extent = extent + mod((extent + 1), 2);
+    extent = extent + mod(extent + 1, 2);
     rsq = lrsqd3d( ...
-        extent, ... 
-        'yratio', sep(2) / sep(1), ...
-        'zratio', sep(3) / sep(1) ...
-    );
-    mask = rsq < (sep(1)) .^ 2;
+                  extent, ...
+                  'yratio', sep(2) / sep(1), ...
+                  'zratio', sep(3) / sep(1) ...
+                 );
+    mask = rsq < (sep(1)).^2;
 
     bmask = zeros(nx, ny, extent(3), "uint8");
-    bmask(1: extent(1), 1: extent(2), :) = mask;
+    bmask(1:extent(1), 1:extent(2), :) = mask;
     extentHalf = double(idivide(extent, 2));
-    imask = bignum - nx * ny * extentHalf(3) ...
-            - nx * extentHalf(2) - extentHalf(1);
+    imask = bignum - nx * ny * extentHalf(3) - nx * extentHalf(2) - extentHalf(1);
     imask = find(bmask > 0) + imask;
 
     percentile = single(0.7);
@@ -206,12 +206,12 @@ function localMax = llmx3d(image, sep, pad)
     hash = ones(nx, ny, nz, "uint8");
     % NOTE: due to bytscl being slightly different (NO IDEA WHY) ww differs
     % slightly.
-    ww = find(a(:, :, pad(3) + 1 : nz - pad(3)) > allmin) + (nx * ny * pad(3));
+    ww = find(a(:, :, pad(3) + 1:nz - pad(3)) > allmin) + (nx * ny * pad(3));
     nww = numel(ww);
-    [~, ss] = sort(a(ww));
-    s = ww(ss(idlLong(percentile * single(nww)) + 1 : end) + 1);
+    ss = idlSort(a(ww));
+    s = ww(ss(idlLong(percentile * single(nww)) + 1:end) + 1);
     s = [flip(s); 1];
-    
+
     idx = 1;
     rr = s(idx);
     m = a(rr);
@@ -222,7 +222,7 @@ function localMax = llmx3d(image, sep, pad)
         % Pre-calculate indices for the neighborhood check
         neighborIndices = mod(rr + imask - 2, bignum) + 1;
         actmax = max(a(neighborIndices));
-        
+
         if m >= actmax
             r = [r; rr];
             hash(neighborIndices) = 0;
@@ -235,31 +235,31 @@ function localMax = llmx3d(image, sep, pad)
                 hash(neighborIndices(validMask & w)) = 0;
             end
         end
-        
+
         while true
             idx = idx + 1;
             if idx >= erwidx || hash(s(idx)) == 1
-                break;
+                break
             end
         end
-        
+
         if idx < erwidx
             rr = s(idx);
             m = a(s(idx));
         else
             m = allmin;
         end
-        
+
         if m <= allmin
-            break;
+            break
         end
     end
 
     if numel(r) > 1
-        r = r(2 : end);
+        r = r(2:end);
     else
         localMax = 0;
-        return;
+        return
     end
 
     r = idlLong(r);
@@ -268,8 +268,8 @@ function localMax = llmx3d(image, sep, pad)
 
     x = mod(mod(r - 1, nx * ny), nx) + 1;
     y = idivide(mod(r - 1, nx * ny), nx) + 1;
-    z = idivide(r - 1, (nx * ny)) + 1;
-    
+    z = idivide(r - 1, nx * ny) + 1;
+
     w = find(x > pad(1) + 1 & x < nx - pad(1) & ...
              y > pad(2) + 1 & y < ny - pad(2) & ...
              z > pad(3) + 1 & z < nz - pad(3));
@@ -289,7 +289,7 @@ function r2 = lrsqd3d(extent, varargin)
     yratio = p.Results.yratio;
     zratio = p.Results.zratio;
 
-    if (isscalar(extent))
+    if isscalar(extent)
         extent = zeros(3, 1, "int16") + extent;
     end
 

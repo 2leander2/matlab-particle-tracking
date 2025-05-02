@@ -19,7 +19,9 @@ function testFover3d()
         features = h5read(cachedFeatures, '/features');
     else
         fprintf('testFover3d.m: Computing features\n');
-        features = feature3d(imageBpassed, diameter, 'separation', separation, 'threshold', threshold);
+        features = feature3d(imageBpassed, diameter, ...
+                             'separation', separation, ...
+                             'threshold', threshold);
         h5create(cachedFeatures, '/features', size(features));
         h5write(cachedFeatures, '/features', features);
     end
@@ -31,10 +33,9 @@ function testFover3d()
     fprintf('testFover3d.m: Running fover3d\n');
     result = fover3d(idlBytscl(imageRaw), features);
     resultIdl = idlCall( ...
-        "fover3d($1, $2)", ...
-        "idl", "../functions/idl/idlCall.pro", true, idlBytscl(imageRaw), featuresIdl ...
-    );
-
+                        "fover3d($1, $2)", ...
+                        "idl", "../functions/idl/idlCall.pro", ...
+                        true, idlBytscl(imageRaw), featuresIdl);
     assert(isequal(result, resultIdl), 'testFover3d: Test failed');
     fprintf('testFover3d.m: Test passed\n');
 end

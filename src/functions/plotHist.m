@@ -31,25 +31,25 @@ function data = plotHist(d, varargin)
     data = logn;
     dmin = min(d);
     dmax = max(d);
-    
+
     % NUM ERR
-    dmean = mean(d(:),'omitnan');
+    dmean = mean(d(:), 'omitnan');
     % NUM ERR
-    dstd = std(d(:),0,'omitnan');
+    dstd = std(d(:), 0, 'omitnan');
     % NUM ERR
-    dmin = min([dmin, dmean - 6*dstd]);
+    dmin = min([dmin, dmean - 6 * dstd]);
     % NUM ERR
-    dmax = max([dmax, dmean + 4*dstd]);
+    dmax = max([dmax, dmean + 4 * dstd]);
     if ~isempty(xrange)
         dmin = xrange(1);
         dmax = xrange(2);
         w = find(d >= dmin & d <= dmax);
         nd = sum(w);
         logn = log10(nd);
-        dstd = std(d(w),0,'omitnan');
+        dstd = std(d(w), 0, 'omitnan');
     end
     if isempty(binsize)
-        binsize = dstd/logn;
+        binsize = dstd / logn;
         lb = log10(binsize);
         fp = lb - single(idlFix(lb));
         ip = idlFix(lb);
@@ -67,24 +67,24 @@ function data = plotHist(d, varargin)
         end
         binsize = 10^(single(ip + fp));
     end
-    mbin = single(idlLong(dmin/binsize));
+    mbin = single(idlLong(dmin / binsize));
     if mbin < 0
         mbin = mbin - 1;
     end
-    dmin = mbin*binsize;
+    dmin = mbin * binsize;
     if center && isempty(xrange)
-        xrange = [dmin,dmax];
+        xrange = [dmin, dmax];
     end
-    edges = dmin - (binsize*jitter) : binsize : (dmax + binsize*jitter + binsize);
+    edges = dmin - (binsize * jitter):binsize:(dmax + binsize * jitter + binsize);
     h = histcounts(d, edges);
     h = [h, 0];
     np = numel(h);
-    x = (0:np)*binsize + dmin - binsize*jitter;
+    x = (0:np) * binsize + dmin - binsize * jitter;
     if ~center
-        w = find(h>0);
+        w = find(h > 0);
         if ~isempty(w)
-            lowv = max(w(1)-1,1);
-            hiv = min(w(end)+1, np);
+            lowv = max(w(1) - 1, 1);
+            hiv = min(w(end) + 1, np);
             h = h(lowv:hiv);
             x = x(lowv:hiv);
         end
@@ -92,21 +92,21 @@ function data = plotHist(d, varargin)
     coff = [];
     if ~noplot
         if oplot
-            hold on
+            hold on;
             if doLog
-                hw = h(h>0);
-                xw = x(h>0);
-                semilogy(xw,hw,'.-');
+                hw = h(h > 0);
+                xw = x(h > 0);
+                semilogy(xw, hw, '.-');
             else
-                plot(x,h,'.-');
+                plot(x, h, '.-');
             end
         else
             if doLog
-                hw = h(h>0);
-                xw = x(h>0);
-                semilogy(xw,hw,'.-');
+                hw = h(h > 0);
+                xw = x(h > 0);
+                semilogy(xw, hw, '.-');
             else
-                plot(x,h,'.-');
+                plot(x, h, '.-');
             end
         end
     end
@@ -116,51 +116,63 @@ function data = plotHist(d, varargin)
         coff = c;
         data = [x(:), h(:), ft(:)];
         if ~noplot
-            hold on
+            hold on;
             plot(x, ft, '--');
-            yl = ylim; dy = yl(2)-yl(1);
-            xl = xlim; dx = xl(2)-xl(1);
+            yl = ylim;
+            dy = yl(2) - yl(1);
+            xl = xlim;
+            dx = xl(2) - xl(1);
             yy = yl(1);
             xx = xl(1);
             if doLog
-                t1 = 10^(yy + dy*0.90);
-                t2 = 10^(yy + dy*0.85);
-                t3 = 10^(yy + dy*0.80);
-                text(xx+dx*0.15, t1, ["Height = " num2str(c(1),'%g')], 'HorizontalAlignment','center');
-                text(xx+dx*0.15, t2, ["Offset = " num2str(c(2),'%g')], 'HorizontalAlignment','center');
-                text(xx+dx*0.15, t3, ["Sigma = " num2str(c(3),'%g')], 'HorizontalAlignment','center');
-                if nterms>3
-                    t4 = 10^(yy + dy*0.75);
-                    text(xx+dx*0.15, t4, "Polynomial:", 'HorizontalAlignment','center');
-                    t5 = 10^(yy + dy*0.70);
-                    text(xx+dx*0.15, t5, num2str(c(4),'%g'), 'HorizontalAlignment','center');
-                    if nterms>4
-                        t6 = 10^(yy + dy*0.65);
-                        text(xx+dx*0.15, t6, "+ "+num2str(c(5),'%g')+" x", 'HorizontalAlignment','center');
-                        if nterms>5
-                            t7 = 10^(yy + dy*0.60);
-                            text(xx+dx*0.15, t7, "+ "+num2str(c(6),'%g')+" x^2", 'HorizontalAlignment','center');
+                t1 = 10^(yy + dy * 0.90);
+                t2 = 10^(yy + dy * 0.85);
+                t3 = 10^(yy + dy * 0.80);
+                text(xx + dx * 0.15, t1, ["Height = " num2str(c(1), '%g')], ...
+                     'HorizontalAlignment', 'center');
+                text(xx + dx * 0.15, t2, ["Offset = " num2str(c(2), '%g')], ...
+                     'HorizontalAlignment', 'center');
+                text(xx + dx * 0.15, t3, ["Sigma = " num2str(c(3), '%g')], ...
+                     'HorizontalAlignment', 'center');
+                if nterms > 3
+                    t4 = 10^(yy + dy * 0.75);
+                    text(xx + dx * 0.15, t4, "Polynomial:", 'HorizontalAlignment', 'center');
+                    t5 = 10^(yy + dy * 0.70);
+                    text(xx + dx * 0.15, t5, num2str(c(4), '%g'), 'HorizontalAlignment', 'center');
+                    if nterms > 4
+                        t6 = 10^(yy + dy * 0.65);
+                        text(xx + dx * 0.15, t6, "+ " + num2str(c(5), '%g') + " x", ...
+                             'HorizontalAlignment', 'center');
+                        if nterms > 5
+                            t7 = 10^(yy + dy * 0.60);
+                            text(xx + dx * 0.15, t7, "+ " + num2str(c(6), '%g') + " x^2", ...
+                                 'HorizontalAlignment', 'center');
                         end
                     end
                 end
             else
-                t1 = yy + dy*0.90;
-                t2 = yy + dy*0.85;
-                t3 = yy + dy*0.80;
-                text(xx+dx*0.15, t1, ["Height = " num2str(c(1),'%g')], 'HorizontalAlignment','center');
-                text(xx+dx*0.15, t2, ["Offset = " num2str(c(2),'%g')], 'HorizontalAlignment','center');
-                text(xx+dx*0.15, t3, ["Sigma = " num2str(c(3),'%g')], 'HorizontalAlignment','center');
-                if nterms>3
-                    t4 = yy + dy*0.75;
-                    text(xx+dx*0.15, t4, "Polynomial:", 'HorizontalAlignment','center');
-                    t5 = yy + dy*0.70;
-                    text(xx+dx*0.15, t5, num2str(c(4),'%g'), 'HorizontalAlignment','center');
-                    if nterms>4
-                        t6 = yy + dy*0.65;
-                        text(xx+dx*0.15, t6, "+ "+num2str(c(5),'%g')+" x", 'HorizontalAlignment','center');
-                        if nterms>5
-                            t7 = yy + dy*0.60;
-                            text(xx+dx*0.15, t7, "+ "+num2str(c(6),'%g')+" x^2", 'HorizontalAlignment','center');
+                t1 = yy + dy * 0.90;
+                t2 = yy + dy * 0.85;
+                t3 = yy + dy * 0.80;
+                text(xx + dx * 0.15, t1, ["Height = " num2str(c(1), '%g')], ...
+                     'HorizontalAlignment', 'center');
+                text(xx + dx * 0.15, t2, ["Offset = " num2str(c(2), '%g')], ...
+                     'HorizontalAlignment', 'center');
+                text(xx + dx * 0.15, t3, ["Sigma = " num2str(c(3), '%g')], ...
+                     'HorizontalAlignment', 'center');
+                if nterms > 3
+                    t4 = yy + dy * 0.75;
+                    text(xx + dx * 0.15, t4, "Polynomial:", 'HorizontalAlignment', 'center');
+                    t5 = yy + dy * 0.70;
+                    text(xx + dx * 0.15, t5, num2str(c(4), '%g'), 'HorizontalAlignment', 'center');
+                    if nterms > 4
+                        t6 = yy + dy * 0.65;
+                        text(xx + dx * 0.15, t6, "+ " + num2str(c(5), '%g') + " x", ...
+                             'HorizontalAlignment', 'center');
+                        if nterms > 5
+                            t7 = yy + dy * 0.60;
+                            text(xx + dx * 0.15, t7, "+ " + num2str(c(6), '%g') + " x^2", ...
+                                 'HorizontalAlignment', 'center');
                         end
                     end
                 end
@@ -169,30 +181,32 @@ function data = plotHist(d, varargin)
     end
 
     function [ft, coff] = gaussfit(x, y, nterms)
-        coff = zeros(nterms,1);
+        coff = zeros(nterms, 1);
         mx = max(y);
-        idx = find(y == mx,1);
+        idx = find(y == mx, 1);
         coff(1) = mx;
         coff(2) = x(idx);
-        coff(3) = (max(x)-min(x))/10;
-        if nterms>3
-            for i=4:nterms
+        coff(3) = (max(x) - min(x)) / 10;
+        if nterms > 3
+            for i = 4:nterms
                 coff(i) = 0;
             end
         end
-        opt = optimoptions('lsqcurvefit','Display','off');
+        opt = optimoptions('lsqcurvefit', 'Display', 'off');
         coff = lsqcurvefit(@model, coff, x, y, [], [], opt);
         ft = model(coff, x);
-        
+
         function yy = model(c, xx)
-            yy = c(1)*exp(-((xx-c(2)).^2)./(2*c(3)^2));
-            if numel(c)>3
+            yy = c(1) * exp(-((xx - c(2)).^2) ./ (2 * c(3)^2));
+            if numel(c) > 3
                 pc = 0;
-                for k=4:numel(c)
-                    pc = pc + c(k)*(xx.^(k-4));
+                for k = 4:numel(c)
+                    pc = pc + c(k) * (xx.^(k - 4));
                 end
                 yy = yy + pc;
             end
         end
+
     end
+
 end

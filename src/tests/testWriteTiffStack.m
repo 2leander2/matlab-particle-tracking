@@ -1,20 +1,28 @@
 function testWriteTiffStack()
-    % TESTWRITETIFFSTACK  Test the writeTiffStack function.
+    % TESTWRITETIFFSTACKIDL  Tests if the IDL and MATLAB code produce the
+    % same results when writing a TIFF stack.
     %
-    %   TESTWRITETIFFSTACK() Tests the writeTiffStack function with a test TIFF stack
-    %   and checks if the written image is the same as the original image.
-    
-    dbstop if error;
-    addpath(genpath('../functions'));
+    %   TESTWRITETIFFSTACKIDL() Tests the writeTiffStack function with a test TIFF stack
+    %   and checks if the IDL and MATLAB code produce the same results when writing a TIFF stack.
 
     tiffStackRead = '../../data/test_tiff_stacks/cropped_test.tif';
-    tiffStackWrite = '../../data/test_tiff_stacks/write_test.tif';
-    
+    tiffStackWrite = '../../data/test_tiff_stacks/cropped_write_test.tif';
+    tiffStackWriteIdl = '../../data/test_tiff_stacks/cropped_write_test_idl.tif';
+
+    addpath(genpath('../functions'));
+
     image = readVteyeTiff(tiffStackRead);
+
     writeTiffStack(image, tiffStackWrite);
-    
+    idlCall( ...
+            sprintf("writeTiffStack, '%s', $1", relToAbsPath(tiffStackWriteIdl)), ...
+            "idl", "../functions/idl/idlCall.pro", ...
+            false, image);
+
     writtenImage = readVteyeTiff(tiffStackWrite);
-    
-    assert(isequal(writtenImage, image), 'testWriteTiffStack.m: The written image is not the same as the original image.');
-    fprintf('testWriteTiffStack.m: Test passed.\n');
+    writtenImageIdl = readVteyeTiff(tiffStackWriteIdl);
+
+    assert(isequal(writtenImage, writtenImageIdl), ...
+           'testWriteTiffStackIdl.m: The written image is not the same as the idl written image.');
+    fprintf('testWriteTiffStackIdl.m: Test passed.\n');
 end
