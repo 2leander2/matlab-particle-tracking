@@ -33,4 +33,4 @@ matlab-particle-tracking
 MATLAB average runtime: 4.3212 seconds
 IDL average runtime: 6.8137 seconds
 
-**~ 37% Performance increase**
+**~37% Performance increase**
