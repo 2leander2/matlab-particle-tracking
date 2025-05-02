@@ -34,3 +34,7 @@ MATLAB average runtime: 4.3212 seconds
 IDL average runtime: 6.8137 seconds
 
 **~37% Performance increase**
+
+### Acknowledgment
+
+This project was developed with the assistance of [ChatGPT](https://openai.com/chatgpt) and [GitHub Copilot](https://github.com/features/copilot).
