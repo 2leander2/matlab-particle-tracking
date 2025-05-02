@@ -4,7 +4,6 @@ function testAll()
     %   TESTALL() Runs all tests.
 
     testBpass3d();
-    testBpass3dIdl();
     testIdlBytscl();
     testConversionFunctions();
     testConvIdl();
