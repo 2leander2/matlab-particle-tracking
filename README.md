@@ -18,12 +18,18 @@ This project requires [Bio-Formats Toolbox](https://www.openmicroscopy.org/bio-f
 ## Project structure
 ```
 matlab-particle-tracking
-├───/data                   % Raw data, results 
-│    └───/raw_tiff_stacks   % Raw .tiff stacks used by the program 
-└───/src                    % Source code directory
-     ├───/functions         % Custom functions
-     ├───/tests             % Custom functions
-     └───main.m             % Entry point
+├───data                   % Raw data and cached features
+│   ├───cached_features       % Processed features from raw data
+│   └───tiff_stacks           % Raw .tiff stacks used for feature-finding
+├───idl_routines           % External IDL routines
+└───src                    % Source code
+    ├───functions          % Custom MATLAB functions
+    │   ├───comparison         % Functions for comparing results
+    │   ├───idlBridge          % Interface between MATLAB and IDL
+    │   ├───idlNative          % IDL-native reimplementations
+    │   ├───tracking           % Particle tracking logic
+    │   └───utils              % Utility/helper functions
+    └───tests              % Tests for verifying numerical accuracy
 ```
 
 ## Runtime results
