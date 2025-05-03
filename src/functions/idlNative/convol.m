@@ -1,6 +1,6 @@
 function output = convol(image, kernel)
     if size(kernel, 1) > 1
-        kernel = kernel.';
+        error("convol.m: Expected row-vector kernel");
     end
 
     kernelLength = length(kernel);
