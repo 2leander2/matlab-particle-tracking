@@ -1,9 +1,18 @@
-function convolved = convol(image, kernel)
-    [m, n] = size(image);
-    kernel = flip(kernel);
-    convolved = convn(image, kernel, 'valid');
-    % Pad the image with zeros
-    convolved = padarray(convolved, ...
-                         [floor((m - size(convolved, 1)) / 2), ...
-                          floor((n - size(convolved, 2)) / 2)], 0, 'both');
+function output = convol(image, kernel)
+    if size(kernel, 1) > 1
+        kernel = kernel.';
+    end
+
+    kernelLength = length(kernel);
+    padSize = floor(kernelLength / 2);
+
+    [rows, cols] = size(image);
+    output = zeros(rows, cols, 'like', image);
+
+    for i = 1:rows
+        for j = (1 + padSize):(cols - padSize)
+            neighborhood = image(i, (j - padSize):(j + padSize));
+            output(i, j) = sum(neighborhood .* kernel);
+        end
+    end
 end

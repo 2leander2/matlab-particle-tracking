@@ -13,32 +13,27 @@ function testConvol()
 end
 
 function testConvolXY()
-    image = rand(3, 3, 3, 'single');
+    image = rand(500, 500, 1, 'single');
     kernel = single([5, 5, 10]);
-    tolerance = 1e-5;
 
     slice = image(:, :, 1);
 
     convolved = convol(slice, kernel);
     convolvedIdl = idlCall("convol($1, $2)", false, slice, kernel);
-    % TODO maybe use compareWithTolerance instead of abs
-    diff = abs(convolved - convolvedIdl);
-    assert(all(diff(:) < tolerance), ...
+    assert(isequal(convolved, convolvedIdl), ...
            'testConvol.m: Test failed. The two arrays are not equal.');
     fprintf('testConvol.m: Test passed.\n');
 end
 
 function testConvolZ()
-    image = rand(3, 3, 3, 'single');
+    image = rand(500, 500, 100, 'single');
     kernel = single([5, 5, 10]);
-    tolerance = 1e-5;
 
     slice = squeeze(image(1, :, :));
 
     convolved = convol(slice, kernel);
     convolvedIdl = idlCall("convol($1, $2)", false, slice, kernel);
-    diff = abs(convolved - convolvedIdl);
-    assert(all(diff(:) < tolerance), ...
+    assert(isequal(convolved, convolvedIdl), ...
            'testConvol.m: Test failed. The two arrays are not equal.');
     fprintf('testConvol.m: Test passed.\n');
 end

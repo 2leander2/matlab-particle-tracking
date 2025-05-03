@@ -123,17 +123,17 @@ function res = bpass3d(image, lnoise, lobject, varargin)
 
     % X and Y convolution
     for i = padzw + 1:nf - padzw
-        g(:, :, i) = idlLikeConv(g(:, :, i), gx);
-        g(:, :, i) = idlLikeConv(g(:, :, i), gy);
+        g(:, :, i) = convol(g(:, :, i), gx);
+        g(:, :, i) = convol(g(:, :, i), gy);
 
-        b(:, :, i) = idlLikeConv(b(:, :, i), bx);
-        b(:, :, i) = idlLikeConv(b(:, :, i), by);
+        b(:, :, i) = convol(b(:, :, i), bx);
+        b(:, :, i) = convol(b(:, :, i), by);
     end
 
     % Z convolution (perform across slices)
     for i = padxw + 1:nx - padxw
-        g(i, :, :) = idlLikeConv(squeeze(g(i, :, :)), gz);
-        b(i, :, :) = idlLikeConv(squeeze(b(i, :, :)), bz);
+        g(i, :, :) = convol(squeeze(g(i, :, :)), gz);
+        b(i, :, :) = convol(squeeze(b(i, :, :)), bz);
     end
 
     % Remove padding if added
@@ -152,7 +152,7 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     end
 end
 
-function convolved = idlLikeConv(image, kernel)
+function convolved = convol(image, kernel)
     [m, n] = size(image);
     convolved = convn(image, kernel, 'valid');
     padRows = floor((m - size(convolved, 1)) / 2);
