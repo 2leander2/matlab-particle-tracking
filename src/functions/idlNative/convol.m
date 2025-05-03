@@ -8,11 +8,10 @@ function output = convol(image, kernel)
 
     [rows, cols] = size(image);
     output = zeros(rows, cols, 'like', image);
+    validCols = (1 + padSize):(cols - padSize);
 
-    for i = 1:rows
-        for j = (1 + padSize):(cols - padSize)
-            neighborhood = image(i, (j - padSize):(j + padSize));
-            output(i, j) = sum(neighborhood .* kernel);
-        end
+    for j = validCols
+        neighborhoods = image(:, (j - padSize):(j + padSize));
+        output(:, j) = sum(neighborhoods .* kernel, 2);
     end
 end
