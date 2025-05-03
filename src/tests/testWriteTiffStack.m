@@ -14,7 +14,7 @@ function testWriteTiffStack()
     image = readVteyeTiff(tiffStackRead);
 
     writeTiffStack(image, tiffStackWrite);
-    idlCall(sprintf("write_tiff_stack, '%s', $1", relToAbsPath(tiffStackWriteIdl)), false, image);
+    idlCall(sprintf("write_tiff_stack, '%s', $1", relToAbsPath(tiffStackWriteIdl)), false, false, image);
 
     writtenImage = readVteyeTiff(tiffStackWrite);
     writtenImageIdl = readVteyeTiff(tiffStackWriteIdl);

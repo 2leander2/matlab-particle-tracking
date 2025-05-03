@@ -29,12 +29,12 @@ end
 
 function testParameters(imageRaw, lnoise, lobject, hybridTolerance)
     imageBpassed = bpass3d(imageRaw, lnoise, lobject);
-    imageBpassedIdl = idlCall("bpass3d($1, $2, $3)", false, imageRaw, lnoise, lobject);
+    imageBpassedIdl = idlCall("bpass3d($1, $2, $3)", false, false, imageRaw, lnoise, lobject);
 
     [equalWithinTol, maxHybridError, ~] = ...
       compareVolumesWithTolerance(imageBpassed, imageBpassedIdl, hybridTolerance, true);
     assert(equalWithinTol, ...
-           'testBpass3d.m: Assert failed. Max relative error: %f%%\n', ...
+           'testBpass3d.m: Assert failed. Max hybrid error: %f%%\n', ...
            maxHybridError * 100);
     fprintf('testBpass3d.m: Test passed\n');
 end

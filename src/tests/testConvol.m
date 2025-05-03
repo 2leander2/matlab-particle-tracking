@@ -19,14 +19,14 @@ function testConvolXY()
     % Test with row vector kernel
     kernel = single([5, 5, 10]);
     convolved = convol(slice, kernel);
-    convolvedIdl = idlCall("convol($1, $2)", false, slice, kernel);
+    convolvedIdl = idlCall("convol($1, $2)", false, false, slice, kernel);
     assert(isequal(convolved, convolvedIdl), ...
            'testConvol.m: Test failed. The two arrays are not equal.');
 
     % Test with column vector kernel
     kernel = single([5; 5; 10]);
     convolved = convol(slice, kernel);
-    convolvedIdl = idlCall("convol($1, $2)", false, slice, kernel);
+    convolvedIdl = idlCall("convol($1, $2)", false, false, slice, kernel);
     assert(isequal(convolved, convolvedIdl), ...
            'testConvol.m: Test failed. The two arrays are not equal.');
 
@@ -40,14 +40,14 @@ function testConvolZ()
     % Test with row vector kernel
     kernel = single([5, 5, 10]);
     convolved = convol(slice, kernel);
-    convolvedIdl = idlCall("convol($1, $2)", false, slice, kernel);
+    convolvedIdl = idlCall("convol($1, $2)", false, false, slice, kernel);
     assert(isequal(convolved, convolvedIdl), ...
            'testConvol.m: Test failed. The two arrays are not equal.');
 
     % Test with column vector kernel
     kernel = single([5; 5; 10]);
     convolved = convol(slice, kernel);
-    convolvedIdl = idlCall("convol($1, $2)", false, slice, kernel);
+    convolvedIdl = idlCall("convol($1, $2)", false, false, slice, kernel);
     assert(isequal(convolved, convolvedIdl), ...
            'testConvol.m: Test failed. The two arrays are not equal.');
 

@@ -32,7 +32,7 @@ function testFover3d()
 
     fprintf('testFover3d.m: Running fover3d\n');
     result = fover3d(bytscl(imageRaw), features);
-    resultIdl = idlCall("fover3d($1, $2)", true, bytscl(imageRaw), featuresIdl);
+    resultIdl = idlCall("fover3d($1, $2)", false, true, bytscl(imageRaw), featuresIdl);
     assert(isequal(result, resultIdl), 'testFover3d: Test failed');
     fprintf('testFover3d.m: Test passed\n');
 end

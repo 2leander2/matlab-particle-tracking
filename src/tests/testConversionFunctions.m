@@ -26,7 +26,7 @@ end
 function testDoubleToByte()
     input = (rand(200, 200, 200, 'double') - 0.5) * 300;
     result = byte(input);
-    resultIdl = idlCall("byte($1)", false, input);
+    resultIdl = idlCall("byte($1)", false, false, input);
     assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
     disp("testConversionFunctions.m: Test passed");
 end
@@ -34,7 +34,7 @@ end
 function testLongToByte()
     input = int64((rand(200, 200, 200, 'double') - 0.5) * 300);
     result = byte(input);
-    resultIdl = idlCall("byte($1)", false, input);
+    resultIdl = idlCall("byte($1)", false, false, input);
     assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
     disp("testConversionFunctions.m: Test passed");
 end
@@ -42,7 +42,7 @@ end
 function testSingleToDouble()
     input = (rand(200, 200, 200, 'single') - 0.5) * 300;
     result = double(input);
-    resultIdl = idlCall("double($1)", false, input);
+    resultIdl = idlCall("double($1)", false, false, input);
     assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
     disp("testConversionFunctions.m: Test passed");
 end
@@ -50,7 +50,7 @@ end
 function testByteToDouble()
     input = uint8(rand(200, 200, 200) * 255);
     result = double(input);
-    resultIdl = idlCall("double($1)", false, input);
+    resultIdl = idlCall("double($1)", false, false, input);
     assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
     disp("testConversionFunctions.m: Test passed");
 end
@@ -58,7 +58,7 @@ end
 function testDoubleToUint16()
     input = (rand(200, 200, 200, 'double') - 0.5) * 300;
     result = uint(input);
-    resultIdl = idlCall("uint($1)", false, input);
+    resultIdl = idlCall("uint($1)", false, false, input);
     assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
     disp("testConversionFunctions.m: Test passed");
 end
@@ -66,7 +66,7 @@ end
 function testDoubleToInt16()
     input = (rand(200, 200, 200, 'double') - 0.5) * 300;
     result = idlFix(input);
-    resultIdl = idlCall("fix($1)", false, input);
+    resultIdl = idlCall("fix($1)", false, false, input);
     assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
     disp("testConversionFunctions.m: Test passed");
 end
@@ -74,7 +74,7 @@ end
 function testDoubleToInt32()
     input = (rand(200, 200, 200, 'double') - 0.5) * 300;
     result = long(input);
-    resultIdl = idlCall("long($1)", false, input);
+    resultIdl = idlCall("long($1)", false, false, input);
     assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
     disp("testConversionFunctions.m: Test passed");
 end

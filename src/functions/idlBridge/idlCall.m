@@ -1,4 +1,4 @@
-function outputData = idlCall(idlFunction, pauseDialog, varargin)
+function outputData = idlCall(idlFunction, dispOutput, pauseDialog, varargin)
     if length(strfind(idlFunction, '$')) ~= length(varargin)
         error(['idlCall.m: Number of array args does not match the ' ...
                'number of format specifiers in the IDL function call']);
@@ -28,7 +28,10 @@ function outputData = idlCall(idlFunction, pauseDialog, varargin)
                                                         pauseDialog);
 
     [status, output] = callLaunchCommand(idlPath, idlLauncherScriptFile);
-    disp(output);
+    if dispOutput
+        disp('idlCall.m: IDL output:');
+        disp(output);
+    end
 
     if status ~= 0 || isempty(output) || contains(output, 'Error')
         cleanUp(inputTempFile, outputTempFile, tempIdlCallFile, idlLauncherScriptFile);

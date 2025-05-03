@@ -21,12 +21,12 @@ end
 function testUint8Bytscl()
     imageRaw = uint8(rand(200, 200, 100) * 255);
     imageBytscl = bytscl(imageRaw);
-    imageBytsclIdl = idlCall("bytscl($1)", false, imageRaw);
+    imageBytsclIdl = idlCall("bytscl($1)", false, false, imageRaw);
 
     [equalWithinTol, maxHybridError, ~] = ...
       compareVolumesWithTolerance(imageBytscl, imageBytsclIdl, 0.1, true);
     assert(equalWithinTol, ...
-           'testBytscl.m: Assert failed. Max relative error: %f%%\n', ...
+           'testBytscl.m: Assert failed. Max hybrid error: %f%%\n', ...
            maxHybridError * 100);
     disp('testBytscl.m: Test passed\n');
 end
@@ -34,12 +34,12 @@ end
 function testUint16Bytscl()
     imageRaw = uint16(rand(200, 200, 100) * 255);
     imageBytscl = bytscl(imageRaw);
-    imageBytsclIdl = idlCall("bytscl($1)", false, imageRaw);
+    imageBytsclIdl = idlCall("bytscl($1)", false, false, imageRaw);
 
     [equalWithinTol, maxHybridError, ~] = ...
       compareVolumesWithTolerance(imageBytscl, imageBytsclIdl, 0.1, true);
     assert(equalWithinTol, ...
-           'testBytscl.m: Assert failed. Max relative error: %f%%\n', ...
+           'testBytscl.m: Assert failed. Max hybrid error: %f%%\n', ...
            maxHybridError * 100);
     disp('testBytscl.m: Test passed\n');
 end
@@ -47,12 +47,12 @@ end
 function testSingleBytscl()
     imageRaw = rand(200, 200, 100, 'single');
     imageBytscl = bytscl(imageRaw);
-    imageBytsclIdl = idlCall("bytscl($1)", false, imageRaw);
+    imageBytsclIdl = idlCall("bytscl($1)", false, false, imageRaw);
 
     [equalWithinTol, maxHybridError, ~] = ...
       compareVolumesWithTolerance(imageBytscl, imageBytsclIdl, 0.1, true);
     assert(equalWithinTol, ...
-           'testBytscl.m: Assert failed. Max relative error: %f%%\n', ...
+           'testBytscl.m: Assert failed. Max hybrid error: %f%%\n', ...
            maxHybridError * 100);
     disp('testBytscl.m: Test passed\n');
 end
@@ -60,12 +60,12 @@ end
 function testDoubleBytscl()
     imageRaw = rand(200, 200, 100, 'double');
     imageBytscl = bytscl(imageRaw);
-    imageBytsclIdl = idlCall("bytscl($1)", false, imageRaw);
+    imageBytsclIdl = idlCall("bytscl($1)", false, false, imageRaw);
 
     [equalWithinTol, maxHybridError, ~] = ...
       compareVolumesWithTolerance(imageBytscl, imageBytsclIdl, 0.1, true);
     assert(equalWithinTol, ...
-           'testBytscl.m: Assert failed. Max relative error: %f%%\n', ...
+           'testBytscl.m: Assert failed. Max hybrid error: %f%%\n', ...
            maxHybridError * 100);
     disp('testBytscl.m: Test passed\n');
 end

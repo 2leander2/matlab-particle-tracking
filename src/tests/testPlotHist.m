@@ -37,7 +37,7 @@ function testPlotHist()
     % We should also not have to transpose here, but since plot_hist 1:1
     % accuracy is not a high priority, we will just transpose the result.
     result = plotHist(features)';
-    resultIdl = idlCall("plot_hist($1)", true, featuresIdl);
+    resultIdl = idlCall("plot_hist($1)", false, true, featuresIdl);
 
     [equalWithinTol, maxRelError] = compareWithTolerance(result, resultIdl, 0);
     assert(equalWithinTol, ['testPlotHist.m: Test failed. The two arrays are not equal. ' ...

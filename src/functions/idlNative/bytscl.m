@@ -8,7 +8,7 @@ function scaledImage = bytscl(image)
 
     % TEMPORARY WORKAROUND:
 
-    scaledImage = idlCall("bytscl($1)", false, image);
+    scaledImage = idlCall("bytscl($1)", false, false, image);
     return
 
     % ACTUAL IMPLEMENTATION:
