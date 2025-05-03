@@ -151,12 +151,3 @@ function res = bpass3d(image, lnoise, lobject, varargin)
         res = max(g / factor, 0);
     end
 end
-
-function convolved = convol(image, kernel)
-    [m, n] = size(image);
-    convolved = convn(image, kernel, 'valid');
-    padRows = floor((m - size(convolved, 1)) / 2);
-    padCols = floor((n - size(convolved, 2)) / 2);
-
-    convolved = padarray(convolved, [padRows, padCols], 0, 'both');
-end
