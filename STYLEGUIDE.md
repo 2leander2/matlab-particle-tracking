@@ -31,20 +31,25 @@ All style settings are defined in the `miss_hit.cfg` file at the root of the pro
 
 ## Function Documentation
 
-All tested and production-ready functions must begin with a standardized MATLAB-style comment block for documentation. Here's the required format:
+All tested and production-ready functions must begin with a standardized MATLAB-style comment block with a **75-width** wrapping for documentation. Here's the required format:
 
 ```matlab
 % FUNCTIONNAME  One-line summary of what the function does.
 %
-%   FUNCTIONNAME(ARG1, ARG2, ...) performs [action] using [inputs].
+%   (output = )FUNCTIONNAME(ARG1, ARG2, ...) performs [action] using [inputs].
 %   Additional context goes here, describing behavior, requirements,
 %   and notes that clarify how the function works.
 %
-%   Arguments:
-%       ARG1 — Description
-%       ARG2 — Description
+%   Inputs:
+%       input1 - Description of the first input.
+%       input2 - Description of the second input.
+%
+%   Outputs:
+%       output - Description of the output.
 %
 %   Example:
-%       result = functionName(input1, input2);
+%       result = functionName(5, 10);
+%
+%   See also RELATEDFUNCTION1, RELATEDFUNCTION2
 ```
 // TODO: Add references for the algorithms and file links
