@@ -44,7 +44,6 @@ function outputData = idlCall(idlFunction, dispOutput, pauseDialog, varargin)
             cleanUp(inputTempFile, outputTempFile, tempIdlCallFile, idlLauncherScriptFile);
             error('idlCall.m: IDL call did not return any output');
         end
-        outputData = outputData'; % HDF5 is in row-major order
     end
 
     % TODO: Find a way to kill the IDL process created bt the system command (cross-platform)
@@ -63,7 +62,6 @@ function [inputTempFile, outputTempFile] = createTempFiles(hasInput, hasOutput, 
         for i = 1:numel(varargin)
             datasetName = ['/input' num2str(i)];
             inputData = varargin{i};
-            inputData = inputData'; % HDF5 requires row-major order
             dataSize = size(inputData);
             h5create(inputTempFile, datasetName, dataSize, 'Datatype', class(inputData));
             h5write(inputTempFile, datasetName, inputData);
