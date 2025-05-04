@@ -1,7 +1,16 @@
 function testAll()
-    % TESTALL  Run all tests
+    % TESTALL  Run all unit tests for the particle tracking codebase.
     %
-    %   TESTALL() Runs all tests.
+    %   TESTALL() runs all test functions in the test suite to verify
+    %   correctness and compatibility with the original IDL implementation.
+    %   This function should be run after any major code changes to ensure
+    %   that all core features remain numerically faithful.
+    %
+    %   Example: testAll();
+    %
+    %   See also TESTBPASS3D, TESTBYTSCL, TESTCONVERSIONFUNCTIONS,
+    %   TESTCONVOL, TESTFEATURE3D, TESTFOVER3D, TESTPLOTHIST,
+    %   TESTREADVTEYETIFF, TESTWRITETIFFSTACK
 
     testBpass3d();
     testBytscl();
