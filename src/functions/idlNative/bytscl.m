@@ -8,19 +8,19 @@ function scaledImage = bytscl(image)
 
     % TEMPORARY WORKAROUND:
 
-    scaledImage = idlCall("bytscl($1)", false, false, image);
-    return
+    % scaledImage = idlCall("bytscl($1)", false, false, image);
+    % return
 
     % ACTUAL IMPLEMENTATION:
     top = 255;
-    image = double(image);
+    image = double(image); % For now, let's focus on floats and doubles.
 
     minimum = min(image(:));
     maximum = max(image(:));
 
     if isfloat(image)
         scaledImage = (top + 0.9999) .* (image - minimum) ./ (maximum - minimum);
-    else
+    else % This branch, right now, is not used. But it is here for future reference.
         if maximum - minimum < 2^22
             scale = (2^22 * (top + 1)) / (maximum - minimum);
             scaledImage = ((image - minimum) .* scale - 1) * 2^22;
