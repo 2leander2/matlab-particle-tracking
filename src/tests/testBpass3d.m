@@ -1,29 +1,32 @@
 function testBpass3d()
-    % TESTBPASS3DIDL  Test bpass3d function against IDL implementation
+    % TESTBPASS3D  Test bpass3d function against IDL implementation.
     %
-    %   TESTBPASS3DIDL() Tests the bpass3d function with different parameters
-    %   and compares the results with the IDL implementation.
+    %   TESTBPASS3D() tests the bpass3d function with various parameter
+    %   combinations and compares the results to the original IDL
+    %   implementation for numerical faithfulness. This ensures that the
+    %   MATLAB version remains compatible and accurate.
+    %
+    %   The function loads a sample TIFF stack, applies bpass3d with
+    %   different lnoise and lobject parameters, and checks the output
+    %   against the IDL reference using a hybrid tolerance metric.
+    %
+    %   Example: testBpass3d();
+    %
+    %   See also BPASS3D, COMPAREVOLUMESWITHTOLERANCE, IDLCALL,
+    %   READVTEYETIFF
 
     dbstop if error;
     addpath(genpath('../functions'));
 
     tiffStackRaw = '../../data/tiff_stacks/001_T0.tif';
-
     imageRaw = readVteyeTiff(tiffStackRaw);
 
-    fprintf("testBpass3d.m: Testing with parameters [2, 1, 1], [15, 15, 9]\n");
-    testParameters(imageRaw, [2, 1, 1], [15, 15, 9], 0.02);
-
-    fprintf("testBpass3d.m: Testing with parameters [1, 1, 1], [17, 17, 17]\n");
-    testParameters(imageRaw, [1, 1, 1], [17, 17, 17], 0.02);
-
-    fprintf("testBpass3d.m: Testing with parameters [2, 2, 2], [70, 7, 1]\n");
-    testParameters(imageRaw, [2, 2, 2], [70, 7, 1], 0.02);
-
-    % TODO fix bytscl
-    % fprintf("testBpass3d.m: Testing with parameters 50, 15\n");
-    % testParameters(imageRaw, 50, 15, 0);
-
+    parameters = generateParameters();
+    for i = 1:length(parameters)
+        fprintf('testBpass3d.m: Testing with parameters: %s, %s\n', ...
+                num2str(parameters(i).lnoise), num2str(parameters(i).lobject));
+        testParameters(imageRaw, parameters(i).lnoise, parameters(i).lobject, 0.02);
+    end
     fprintf("testBpass3d.m: All tests passed\n");
 end
 
@@ -37,4 +40,13 @@ function testParameters(imageRaw, lnoise, lobject, hybridTolerance)
            'testBpass3d.m: Assert failed. Max hybrid error: %f%%\n', ...
            maxHybridError * 100);
     fprintf('testBpass3d.m: Test passed\n');
+end
+
+function parameters = generateParameters()
+    parameters = struct('lnoise', [], 'lobject', []);
+    for i = 1:10
+        lnoise = randi([1, 100], 1, 3) / 2;
+        lobject = randi([1, 100], 1, 3) / 2;
+        parameters(i) = struct('lnoise', lnoise, 'lobject', lobject);
+    end
 end
