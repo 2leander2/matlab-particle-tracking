@@ -1,4 +1,4 @@
-# MATLAB Particle Tracking — Style Guide
+# Style Guide
 
 This document outlines the coding standards and conventions used in this project to ensure consistency, readability, and compatibility with the original IDL particle tracking codebase.
 
