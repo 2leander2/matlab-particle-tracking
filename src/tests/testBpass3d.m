@@ -18,6 +18,8 @@ function testBpass3d()
     dbstop if error;
     addpath(genpath('../functions'));
 
+    % TODO: add image generation function or use a different image for each
+    % parameter set.
     tiffStackRaw = '../../data/tiff_stacks/001_T0.tif';
     imageRaw = readVteyeTiff(tiffStackRaw);
     numOfTests = 10;
@@ -37,9 +39,9 @@ function testParameters(imageRaw, lnoise, lobject, normalizedTolerance, showFigu
     imageBpassedIdl = idlCall("bpass3d($1, $2, $3)", false, false, imageRaw, lnoise, lobject);
 
     [equalWithinTol, maxNormalizedError, ~] = ...
-      compareVolumesWithTolerance(imageBpassed, imageBpassedIdl, normalizedTolerance, true);
+      compareVolumesWithTolerance(imageBpassed, imageBpassedIdl, normalizedTolerance, showFigure);
     assert(equalWithinTol, ...
-           'testBpass3d.m: Assert failed. Max normalized error: %f%%\n', ...
+           'testBpass3d.m: Assert failed. Max normalized error: %.2f%%\n', ...
            maxNormalizedError * 100);
     fprintf('testBpass3d.m: Test passed\n');
 end
