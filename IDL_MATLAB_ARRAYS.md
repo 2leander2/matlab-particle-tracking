@@ -33,7 +33,7 @@ This document provides a practical comparison of array construction and access p
 ## Direct Comparison: Array Construction and Access
 
 **Note:**  
-In both IDL and MATLAB, arrays are described as MxN, where **M = number of rows** and **N = number of columns**. Indexing is 1-based in both languages. However, the literal syntax for constructing arrays differs, especially for vectors.
+In both IDL and MATLAB, arrays are described as MxN, where **M = number of rows** and **N = number of columns**. Indexing is **0-based** in IDL and **1-based** in MATLAB and the literal syntax for constructing arrays differs, especially for vectors.
 
 ### 1. 1D Vectors
 
@@ -107,7 +107,7 @@ print, size(x, /dimensions) ; OUTPUT: 4   3
 MATLAB:
 ```
 x = [1, 2, 3; 4, 5, 6; 7, 8, 9; 10, 11, 12];
-disp(x(2, 1))         % OUTPUT: 4
+disp(x(1, 2))         % OUTPUT: 2
 disp(size(x))         % OUTPUT: 4   3
 ```
 
@@ -168,7 +168,7 @@ disp(size(x))         % OUTPUT: 1   2   3
 - **Array Initialization:**  
   - In MATLAB, `zeros(3)` creates a 3x3 matrix (not a vector!). Use `zeros(3,1)` or `zeros(1,3)` for vectors.
 - **Indexing:**  
-  - Both languages use 1-based indexing for arrays.
+  - MATLAB uses **1-based** indexing, while IDL uses **0-based** indexing. Be cautious when accessing elements across languages.
 - **HDF5 Exchange:**  
   - No manual transposition is needed when exchanging arrays between IDL and MATLAB via HDF5; both handle the conversion internally.
 
