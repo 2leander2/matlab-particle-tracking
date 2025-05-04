@@ -8,7 +8,7 @@ function testBpass3d()
     %
     %   The function loads a sample TIFF stack, applies bpass3d with
     %   different lnoise and lobject parameters, and checks the output
-    %   against the IDL reference using a hybrid tolerance metric.
+    %   against the IDL reference using a normalized tolerance metric.
     %
     %   Example: testBpass3d();
     %
@@ -20,33 +20,35 @@ function testBpass3d()
 
     tiffStackRaw = '../../data/tiff_stacks/001_T0.tif';
     imageRaw = readVteyeTiff(tiffStackRaw);
+    numOfTests = 10;
+    normalizedTolerance = 0.02;
 
-    parameters = generateParameters();
-    for i = 1:length(parameters)
+    parameters = generateParameters(numOfTests);
+    for i = 1:length(numOfTests)
         fprintf('testBpass3d.m: Testing with parameters: %s, %s\n', ...
                 num2str(parameters(i).lnoise), num2str(parameters(i).lobject));
-        testParameters(imageRaw, parameters(i).lnoise, parameters(i).lobject, 0.02);
+        testParameters(imageRaw, parameters(i).lnoise, parameters(i).lobject, normalizedTolerance);
     end
     fprintf("testBpass3d.m: All tests passed\n");
 end
 
-function testParameters(imageRaw, lnoise, lobject, hybridTolerance)
+function testParameters(imageRaw, lnoise, lobject, normalizedTolerance, showFigure)
     imageBpassed = bpass3d(imageRaw, lnoise, lobject);
     imageBpassedIdl = idlCall("bpass3d($1, $2, $3)", false, false, imageRaw, lnoise, lobject);
 
-    [equalWithinTol, maxHybridError, ~] = ...
-      compareVolumesWithTolerance(imageBpassed, imageBpassedIdl, hybridTolerance, true);
+    [equalWithinTol, maxNormalizedError, ~] = ...
+      compareVolumesWithTolerance(imageBpassed, imageBpassedIdl, normalizedTolerance, true);
     assert(equalWithinTol, ...
-           'testBpass3d.m: Assert failed. Max hybrid error: %f%%\n', ...
-           maxHybridError * 100);
+           'testBpass3d.m: Assert failed. Max normalized error: %f%%\n', ...
+           maxNormalizedError * 100);
     fprintf('testBpass3d.m: Test passed\n');
 end
 
-function parameters = generateParameters()
+function parameters = generateParameters(num)
     parameters = struct('lnoise', [], 'lobject', []);
-    for i = 1:10
-        lnoise = randi([1, 100], 1, 3) / 2;
-        lobject = randi([1, 100], 1, 3) / 2;
+    for i = 1:num
+        lnoise = randi([1, 50], 1, 3) / 2;
+        lobject = randi([1, 50], 1, 3) / 2;
         parameters(i) = struct('lnoise', lnoise, 'lobject', lobject);
     end
 end

@@ -16,43 +16,38 @@ Each algorithm is designed to be robust to floating-point noise, platform differ
 
 ---
 
-## 2. Volume Comparison: Hybrid Absolute-Relative Error
+## 2. Volume Comparison: Normalized Error
 
 ### Rationale
 
-Direct elementwise comparison of floating-point arrays is unreliable due to platform-dependent rounding and scaling. Instead, we use a **hybrid absolute-relative error model**:
+Direct elementwise comparison of floating-point arrays is unreliable due to platform-dependent rounding and scaling. To address this, we use a **normalized error model**:
 
-- **Absolute error** is appropriate for small-magnitude values.
-- **Relative error** is more meaningful for large-magnitude values.
+- The error at each voxel is computed as the absolute difference between the actual and expected values, divided by the dynamic range of the expected volume.
+- This normalization makes the error metric robust to scale and suitable for comparing volumes with different value ranges.
 
 ### Algorithm
 
-Given two 3D arrays, `actual` and `expected`, and a user-defined tolerance `tol`:
+Given two 3D arrays, `actual` and `expected`, and a user-defined tolerance `tolerance`:
 
-1. **Compute absolute error:**  
+1. **Convert to double:**  
+   Ensure both arrays are of type `double` for accurate computation.
+
+2. **Compute dynamic range:**  
    $$
-   E_{\text{abs}} = |A - E|
+   \text{range} = \max(E) - \min(E)
    $$
 
-2. **Compute relative error:**  
+3. **Compute normalized error volume:**  
    $$
-   E_{\text{rel}} = \frac{|A - E|}{|E| + \epsilon}
+   E_{\text{norm}} = \frac{|A - E|}{\text{range}}
    $$
-   where $\epsilon$ is a small constant to avoid division by zero.
 
-3. **Determine threshold:**  
-   - Compute the dynamic range of `expected`.
-   - Use absolute error when $|E| < \text{threshold}$, relative error otherwise.
-
-4. **Hybrid error volume:**  
-   - For each voxel, select absolute or relative error as above.
-
-5. **Aggregate metrics:**  
-   - **Maximum hybrid error**
+4. **Aggregate metrics:**  
+   - **Maximum normalized error:** $\max(E_{\text{norm}})$
    - **Boolean flag:** All errors $\leq$ `tol`?
 
-6. **Visualization:**  
-   - Optionally, display the error volume using a nonlinear mapping for interpretability.
+5. **Visualization:**  
+   - Optionally, display the normalized error volume using a nonlinear mapping for interpretability.
 
 **Reference:** See `compareVolumesWithTolerance.m`.
 
