@@ -183,6 +183,6 @@ disp(size(x))         % OUTPUT: 1   2   3
 ---
 
 **References:**
-- [IDL Documentation](https://www.l3harrisgeospatial.com/docs/arrays.html)
-- [MATLAB Documentation: Array Indexing](https://www.mathworks.com/help/matlab/math/matrix-indexing.html)
-- [HDF5 Documentation](https://portal.hdfgroup.org/display/HDF5/HDF5)
+- [IDL Documentation](https://www.nv5geospatialsoftware.com/docs/Array_Subscript_Ranges.html)
+- [MATLAB Documentation](https://www.mathworks.com/help/matlab/math/array-indexing.html)
+- [HDF5 Documentation](https://support.hdfgroup.org/documentation/hdf5-docs/advanced_topics/chunking_in_hdf5.html)
