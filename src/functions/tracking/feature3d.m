@@ -302,7 +302,7 @@ function r2 = lrsqd3d(extent, varargin)
     yc = single(y - 1) / 2;
     zc = single(z - 1) / 2;
 
-    yi = ones(y, 1, "single");
+    yi = ones(x, 1, "single");
     xi = ones(y, 1, "single");
 
     xa = (single(0:x - 1)' - xc);
@@ -313,6 +313,9 @@ function r2 = lrsqd3d(extent, varargin)
     za = za.^2;
 
     for i = 1:z
+        % I might create a matmal function if it is used more often because
+        % IDL's ## operator is a bit confusing and not very well documented
+        % (a lot of implicit behavior).
         r2(:, :, i) = (xa * xi') + (yi * ya') + za(i);
     end
 end
