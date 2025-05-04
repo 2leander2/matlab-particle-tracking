@@ -10,8 +10,8 @@ function testCompareRuntimes()
     tiffStackRaw = '../../data/tiff_stacks/001_T0.tif';
 
     imageRaw = readVteyeTiff(tiffStackRaw);
-    lobject = [1, 1, 1];
     lnoise = [15, 15, 9];
+    lobject = [1, 1, 1];
     diameter = [15, 15, 9];
     separation = [5, 5, 2];
     threshold = 0.5;
