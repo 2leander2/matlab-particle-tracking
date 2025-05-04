@@ -5,7 +5,7 @@ function output = convol(image, kernel)
     isColVector = size(kernel, 2) == 1;
 
     if ~(isRowVector || isColVector)
-        error('covol: Kernel must be a row or column vector.');
+        error('convol.m: Kernel must be a row or column vector.');
     end
 
     kernelLength = length(kernel);
