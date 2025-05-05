@@ -24,12 +24,14 @@ function testBpass3d()
     imageRaw = readVteyeTiff(tiffStackRaw);
     numOfTests = 10;
     normalizedTolerance = 0.02;
+    showFigure = true;
 
     parameters = generateParameters(numOfTests);
-    for i = 1:length(numOfTests)
+    for i = 1:numOfTests
         fprintf('testBpass3d.m: Testing with parameters: %s, %s\n', ...
                 num2str(parameters(i).lnoise), num2str(parameters(i).lobject));
-        testParameters(imageRaw, parameters(i).lnoise, parameters(i).lobject, normalizedTolerance);
+        testParameters(imageRaw, parameters(i).lnoise, parameters(i).lobject, ...
+                       normalizedTolerance, showFigure);
     end
     fprintf("testBpass3d.m: All tests passed\n");
 end
