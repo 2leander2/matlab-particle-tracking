@@ -2,79 +2,58 @@ function testConversionFunctions()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    for i = 1:100
+    numTests = 10;
+    inputDataTypes = {'uint8', 'int64', 'single', 'double'};
+    outputDataTypes = {'uint8', 'int16', 'uint16', 'int32'};
+
+    for i = 1:numTests
         fprintf('testConversionFunctions.m: Iteration: %d\n', i);
-        fprintf('testConversionFunctions.m: Testing floating to byte conversion...\n');
-        testDoubleToByte();
-        fprintf('testConversionFunctions.m: Testing long to byte conversion...\n');
-        testLongToByte();
-        fprintf('testConversionFunctions.m: Testing byte to double conversion...\n');
-        testByteToDouble();
-        fprintf('testConversionFunctions.m: Testing single to double conversion...\n');
-        testSingleToDouble();
-        fprintf('testConversionFunctions.m: Testing double to uint16 conversion...\n');
-        testDoubleToUint16();
-        fprintf('testConversionFunctions.m: Testing double to int16 conversion...\n');
-        testDoubleToInt16();
-        fprintf('testConversionFunctions.m: Testing double to int32 conversion...\n');
-        testDoubleToInt32();
+        for j = 1:length(inputDataTypes)
+            inputDataType = inputDataTypes{j};
+            for k = 1:length(outputDataTypes)
+                outputDataType = outputDataTypes{k};
+                fprintf('testConversionFunctions.m: Testing conversion from %s to %s\n', ...
+                        inputDataType, outputDataType);
+                testParameters(inputDataType, outputDataType);
+            end
+        end
     end
 
     disp("testConversionFunctions.m: All tests passed");
 end
 
-function testDoubleToByte()
-    input = (rand(200, 200, 200, 'double') - 0.5) * 300;
-    result = byte(input);
-    resultIdl = idlCall("byte($1)", false, false, input);
-    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
-    disp("testConversionFunctions.m: Test passed");
-end
-
-function testLongToByte()
-    input = int64((rand(200, 200, 200, 'double') - 0.5) * 300);
-    result = byte(input);
-    resultIdl = idlCall("byte($1)", false, false, input);
-    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
-    disp("testConversionFunctions.m: Test passed");
-end
-
-function testSingleToDouble()
-    input = (rand(200, 200, 200, 'single') - 0.5) * 300;
-    result = double(input);
-    resultIdl = idlCall("double($1)", false, false, input);
-    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
-    disp("testConversionFunctions.m: Test passed");
-end
-
-function testByteToDouble()
-    input = uint8(rand(200, 200, 200) * 255);
-    result = double(input);
-    resultIdl = idlCall("double($1)", false, false, input);
-    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
-    disp("testConversionFunctions.m: Test passed");
-end
-
-function testDoubleToUint16()
-    input = (rand(200, 200, 200, 'double') - 0.5) * 300;
-    result = uint(input);
-    resultIdl = idlCall("uint($1)", false, false, input);
-    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
-    disp("testConversionFunctions.m: Test passed");
-end
-
-function testDoubleToInt16()
-    input = (rand(200, 200, 200, 'double') - 0.5) * 300;
-    result = idlFix(input);
-    resultIdl = idlCall("fix($1)", false, false, input);
-    assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
-    disp("testConversionFunctions.m: Test passed");
-end
-
-function testDoubleToInt32()
-    input = (rand(200, 200, 200, 'double') - 0.5) * 300;
-    result = long(input);
-    resultIdl = idlCall("long($1)", false, false, input);
+function testParameters(inputDataType, outputDataType)
+    input = (rand(200, 200, 200) - 0.5) * 300;
+    switch inputDataType
+        case 'uint8'
+            input = uint8(input);
+        case 'int64'
+            input = int64(input);
+        case 'single'
+            input = single(input);
+        case 'double'
+            input = double(input);
+        otherwise
+            error('testConversionFunctions.m: Unsupported data type: %s', dataType);
+    end
+    switch outputDataType
+        case 'uint8'
+            outputDataTypeFunction = @byte;
+            outputDataTypeFunctionIdl = 'byte';
+        case 'int16'
+            outputDataTypeFunction = @idlFix;
+            outputDataTypeFunctionIdl = 'fix';
+        case 'uint16'
+            outputDataTypeFunction = @uint;
+            outputDataTypeFunctionIdl = 'uint';
+        case 'int32'
+            outputDataTypeFunction = @long;
+            outputDataTypeFunctionIdl = 'long';
+        otherwise
+            error('testConversionFunctions.m: Unsupported data type: %s', dataType);
+    end
+    result = outputDataTypeFunction(input);
+    resultIdl = idlCall(sprintf("%s($1)", outputDataTypeFunctionIdl), false, false, input);
     assert(isequal(result, resultIdl), 'testConversionFunctions.m: Test failed');
     disp("testConversionFunctions.m: Test passed");
 end

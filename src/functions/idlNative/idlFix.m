@@ -1,4 +1,5 @@
 function output = idlFix(input)
+    % Convert input to int16
     input = double(input);
     input = fix(input);
     a = mod(input, 65536);

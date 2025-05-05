@@ -1,4 +1,5 @@
 function output = byte(input)
+    % Convert input to uint8
     input = double(input);
     input = fix(input);
     input = input + (input < 0) * 256;
