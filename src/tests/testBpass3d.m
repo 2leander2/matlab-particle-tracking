@@ -22,18 +22,18 @@ function testBpass3d()
     % parameter set.
     tiffStackRaw = '../../data/tiff_stacks/001_T0.tif';
     imageRaw = readVteyeTiff(tiffStackRaw);
-    numOfTests = 10;
     normalizedTolerance = 0.02;
     showFigure = true;
+    numIterations = 10;
 
-    parameters = generateParameters(numOfTests);
-    for i = 1:numOfTests
+    parameters = generateParameters(numIterations);
+    for i = 1:numIterations
         fprintf('testBpass3d.m: Testing with parameters: %s, %s\n', ...
                 num2str(parameters(i).lnoise), num2str(parameters(i).lobject));
         testParameters(imageRaw, parameters(i).lnoise, parameters(i).lobject, ...
                        normalizedTolerance, showFigure);
     end
-    fprintf("testBpass3d.m: All tests passed\n");
+    disp("testBpass3d.m: All tests passed");
 end
 
 function testParameters(imageRaw, lnoise, lobject, normalizedTolerance, showFigure)
@@ -45,7 +45,7 @@ function testParameters(imageRaw, lnoise, lobject, normalizedTolerance, showFigu
     assert(equalWithinTol, ...
            'testBpass3d.m: Assert failed. Max normalized error: %.2f%%\n', ...
            maxNormalizedError * 100);
-    fprintf('testBpass3d.m: Test passed\n');
+    disp('testBpass3d.m: Test passed');
 end
 
 function parameters = generateParameters(num)

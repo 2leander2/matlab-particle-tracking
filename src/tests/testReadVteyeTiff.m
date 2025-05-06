@@ -14,5 +14,5 @@ function testReadVteyeTiff()
 
     assert(isequal(image, imageIdl), ...
            'testReadVteyeTiffIdl.m: The read image is not the same as the idl written image.');
-    fprintf('testReadVteyeTiffIdl.m: Test passed.\n');
+    disp('testReadVteyeTiffIdl.m: Test passed.');
 end

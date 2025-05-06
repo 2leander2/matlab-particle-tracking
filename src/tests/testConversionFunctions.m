@@ -2,11 +2,12 @@ function testConversionFunctions()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    numTests = 10;
+    numIterations = 10;
+
     inputDataTypes = {'uint8', 'int64', 'single', 'double'};
     outputDataTypes = {'uint8', 'int16', 'uint16', 'int32'};
 
-    for i = 1:numTests
+    for i = 1:numIterations
         fprintf('testConversionFunctions.m: Iteration: %d\n', i);
         for j = 1:length(inputDataTypes)
             inputDataType = inputDataTypes{j};

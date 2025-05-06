@@ -21,5 +21,5 @@ function testAll()
     testPlotHist();
     testReadVteyeTiff();
     testWriteTiffStack();
-    fprintf("testAll.m: All tests passed\n");
+    disp("testAll.m: All tests passed.");
 end

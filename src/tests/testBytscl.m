@@ -1,11 +1,12 @@
 function testBytscl()
     dbstop if error;
     addpath(genpath('../functions'));
-    numTests = 10;
+
+    numIterations = 10;
     normalizedTolerance = 0.1;
     dataTypesToTest = {'single', 'double'};
 
-    for i = 1:numTests
+    for i = 1:numIterations
         fprintf('testBytscl.m: Iteration: %d\n', i);
         for j = 1:length(dataTypesToTest)
             dataType = dataTypesToTest{j};
@@ -35,5 +36,5 @@ function testParameters(dataType, normalizedTolerance, showFigure)
     assert(equalWithinTol, ...
            'testBytscl.m: Assert failed. Max normalized error: %.2f%%\n', ...
            maxNormalizedError * 100);
-    disp('testBytscl.m: Test passed\n');
+    disp('testBytscl.m: Test passed');
 end

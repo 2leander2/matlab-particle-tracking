@@ -15,10 +15,10 @@ function testPlotHist()
     imageBpassed = bpass3d(imageRaw, lobject, lnoise);
 
     if isfile(cachedFeatures)
-        fprintf('testPlotHist.m: Loading cached features\n');
+        disp('testPlotHist.m: Loading cached features');
         features = h5read(cachedFeatures, '/features');
     else
-        fprintf('testPlotHist.m: Computing features\n');
+        disp('testPlotHist.m: Computing features');
         features = feature3d(imageBpassed, diameter, ...
                              'separation', separation, ...
                              'threshold', threshold);
@@ -30,7 +30,7 @@ function testPlotHist()
     featuresIdl = features;
     featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
 
-    fprintf('testPlotHist.m: Running plotHist\n');
+    disp('testPlotHist.m: Running plotHist');
     % After testing, revert plot_hist to its original state. Also set
     % plotHist return to [data, coeff] to match plot_hist's original state.
     % This is just for testing.
@@ -42,5 +42,5 @@ function testPlotHist()
     [equalWithinTol, maxRelError] = compareWithTolerance(result, resultIdl, 0);
     assert(equalWithinTol, ['testPlotHist.m: Test failed. The two arrays are not equal. ' ...
                             'Max relative error: %.2f%%'], maxRelError * 100);
-    fprintf('testPlotHist.m: Test passed\n');
+    disp('testPlotHist.m: Test passed');
 end

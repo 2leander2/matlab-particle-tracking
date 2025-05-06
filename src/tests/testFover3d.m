@@ -15,10 +15,10 @@ function testFover3d()
     imageBpassed = bpass3d(imageRaw, lobject, lnoise);
 
     if isfile(cachedFeatures)
-        fprintf('testFover3d.m: Loading cached features\n');
+        disp('testFover3d.m: Loading cached features');
         features = h5read(cachedFeatures, '/features');
     else
-        fprintf('testFover3d.m: Computing features\n');
+        disp('testFover3d.m: Computing features');
         features = feature3d(imageBpassed, diameter, ...
                              'separation', separation, ...
                              'threshold', threshold);
@@ -30,9 +30,9 @@ function testFover3d()
     featuresIdl = features;
     featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
 
-    fprintf('testFover3d.m: Running fover3d\n');
+    disp('testFover3d.m: Running fover3d');
     result = fover3d(bytscl(imageRaw), features);
     resultIdl = idlCall("fover3d($1, $2)", false, true, bytscl(imageRaw), featuresIdl);
     assert(isequal(result, resultIdl), 'testFover3d: Test failed');
-    fprintf('testFover3d.m: Test passed\n');
+    disp('testFover3d.m: Test passed');
 end

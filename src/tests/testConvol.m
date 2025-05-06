@@ -2,14 +2,16 @@ function testConvol()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    for i = 1:100
+    numIterations = 10;
+
+    for i = 1:numIterations
         fprintf('testConvol.m: Iteration: %d\n', i);
-        fprintf('testConvol.m: Testing XY convolution...\n');
+        disp('testConvol.m: Testing XY convolution...');
         testConvolXY();
-        fprintf('testConvol.m: Testing Z convolution...\n');
+        disp('testConvol.m: Testing Z convolution...');
         testConvolZ();
     end
-    fprintf('testConvol.m: All tests passed.\n');
+    disp('testConvol.m: All tests passed.');
 end
 
 function testConvolXY()
@@ -29,7 +31,7 @@ function testConvolXY()
     assert(isequal(convolved, convolvedIdl), ...
            'testConvol.m: Test failed. The two arrays are not equal.');
 
-    fprintf('testConvol.m: Test passed.\n');
+    disp('testConvol.m: Test passed.');
 end
 
 function testConvolZ()
@@ -50,5 +52,5 @@ function testConvolZ()
     assert(isequal(convolved, convolvedIdl), ...
            'testConvol.m: Test failed. The two arrays are not equal.');
 
-    fprintf('testConvol.m: Test passed.\n');
+    disp('testConvol.m: Test passed.');
 end

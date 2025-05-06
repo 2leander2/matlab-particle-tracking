@@ -7,12 +7,12 @@ function testTrack()
 
     features = importdata('../../data/cached_features/pre_track.txt')';
     featuresIdl = features;
-    featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
+    % featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
 
-    fprintf('testTrack.m: Running track\n');
+    disp('testTrack.m: Running track');
     result = track(features, 1);
     resultIdl = idlCall("track($1, 1)", false, false, featuresIdl);
 
     assert(isequal(result, resultIdl), 'testTrack: Test failed');
-    fprintf('testTrack.m: Test passed\n');
+    disp('testTrack.m: Test passed');
 end

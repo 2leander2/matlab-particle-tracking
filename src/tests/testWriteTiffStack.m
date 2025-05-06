@@ -24,5 +24,5 @@ function testWriteTiffStack()
 
     assert(isequal(writtenImage, writtenImageIdl), ...
            'testWriteTiffStack.m: The written image is not the same as the idl written image.');
-    fprintf('testWriteTiffStack.m: Test passed.\n');
+    disp('testWriteTiffStack.m: Test passed.');
 end
