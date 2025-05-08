@@ -380,7 +380,7 @@ function track, xyzs, maxdisp, $
           endif else $
             fnsh[si[isort[j]]] = j
         endfor
-        
+
         ;   loop over the old particles, and find those new particles in the 'cube'.
         coltot = intarr(m)
         rowtot = intarr(n)
@@ -391,14 +391,16 @@ function track, xyzs, maxdisp, $
           w = where(strt[s] ne -1, ngood)
           if ngood ne 0 then begin
             s = s[w]
-            for k = 0L, ngood-1L do $
+            for k = 0L, ngood-1L do begin
               map = [map,isort[strt[s[k]]:fnsh[s[k]]]]
+            endfor
             map = map[1:*]
             
             ; find those trivial bonds
             distq = fltarr(n_elements(map))
-            for d = 0, dim-1 do $
+            for d = 0, dim-1 do begin
               distq += (xyi[d,map] - pos[d,j])^2
+            endfor
             ltmax = distq lt maxdisq
             rowtot[j] = total(ltmax)
             
@@ -409,7 +411,7 @@ function track, xyzs, maxdisp, $
             endif
           endif
         endfor
-        
+        return, rowtot
         ntrk = fix(n - total(rowtot eq 0))
         w = where(rowtot eq 1, ngood)
         if ngood ne 0 then begin

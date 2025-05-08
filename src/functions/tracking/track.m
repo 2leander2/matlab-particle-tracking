@@ -175,29 +175,35 @@ function res = track(xyzs, maxdisp, varargin)
                 coltot = zeros(m, 1, 'int16');
                 rowtot = zeros(n, 1, 'int16');
                 which1 = zeros(n, 1, 'int16');
-                for j = 1:n
-                    map = -1;
-                    s = mod(scube + spos(j), nblocks) + 1;
-                    w = find(strt(s) ~= -1);
-                    if ~isempty(w)
-                        s = s(w);
-                        map = [];
-                        for k = 1:numel(s)
-                            map = [map, isort(strt(s(k)):fnsh(s(k)))'];
+                for j = 0:n - 1
+                    map = idlFix(-1);
+                    s = mod(scube + spos(j + 1), nblocks);
+                    w = find(strt(s + 1) ~= -1) - 1;
+                    ngood = numel(w);
+                    if ngood ~= 0
+                        s = s(w + 1);
+                        for k = 0:ngood - 1
+                            map = [map; isort(strt(s(k + 1) + 1) + 1:fnsh(s(k + 1) + 1) + 1)];
                         end
-                        distq = zeros(1, numel(map), 'single');
-                        for d = 1:dim
-                            distq = distq + (xyi(d, map) - pos(d, j)).^2;
+                        map = map(2:end);
+
+                        distq = zeros(numel(map), 1, 'double'); % Double because of implicit casting
+                        for d = 0:dim - 1
+                            distq = distq + (xyi(d + 1, map + 1) - pos(d + 1, j + 1))'.^2; % (1)
                         end
                         ltmax = distq < maxdisq;
-                        rowtot(j) = sum(ltmax);
-                        if rowtot(j) >= 1
-                            w2 = find(ltmax);
-                            coltot(map(w2)) = coltot(map(w2)) + 1;
-                            which1(j) = map(w2(1));
+                        rowtot(j + 1) = sum(ltmax);
+
+                        if rowtot(j + 1) >= 1
+                            w = find(ltmax) - 1;
+                            coltot(map(w + 1) + 1) = coltot(map(w + 1) + 1) + 1;
+                            which1(j + 1) = map(w(1) + 1);
                         end
                     end
                 end
+
+                res = rowtot;
+                return
 
                 ntrk = int16(n - sum(rowtot == 0));
                 w = find(rowtot == 1);
