@@ -281,7 +281,6 @@ function track, xyzs, maxdisp, $
   
   ;Use fancy code for large n, small d
   notnsqrd = (sqrt(n*ngood) ge 200) AND (dim lt 7)
-  
   if notnsqrd then begin
     ;   construct the vertices of a 3x3x3... d-dimensional hypercube
     cube = lonarr(dim,3^dim, /nozero)
@@ -291,6 +290,7 @@ function track, xyzs, maxdisp, $
         cube[d,j:j+(3^d)-1] = numb
         numb = (numb+1) mod 3
       endfor
+    return, cube
     endfor
     
     ;   calculate a blocksize which may be greater than maxdisp, but which
@@ -356,6 +356,7 @@ function track, xyzs, maxdisp, $
           coff *= dimm[j]
         endfor
         
+        return, scube
         ;   shift the hypercube "s" coordinates to be centered around the origin
         coff = 1L
         for j = 0, dim-1 do begin

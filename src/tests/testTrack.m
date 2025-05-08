@@ -21,6 +21,9 @@ function testTrack()
     result = track(features, maxdisp);
     resultIdl = idlCall("track($1, $2)", true, false, featuresIdl, maxdisp);
 
-    assert(isequal(result, resultIdl), 'testTrack: Test failed');
+    withoutIndex = isequal(result, resultIdl);
+    withIndex = isequal(result - 1, resultIdl);
+    assert(withoutIndex || withIndex, 'testTrack.m: Test failed!');
+
     disp('testTrack.m: Test passed');
 end

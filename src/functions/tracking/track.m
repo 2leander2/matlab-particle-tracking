@@ -14,18 +14,19 @@ function res = track(xyzs, maxdisp, varargin)
     goodenough = p.Results.goodenough;
     verbose = p.Results.verbose;
     quiet = p.Results.quiet;
-    dd = long(size(xyzs, 1) - 1);
+
+    dd = long(size(xyzs, 1));
     if isempty(dim)
         dim = min(dd, 2);
     end
 
-    t = xyzs(dd + 1, :)';
+    t = xyzs(dd, :)';
     st = diff(t);
     if any(st < 0)
         warning('Times are not monotonically increasing!');
     end
 
-    w = find(st > 0) - 1;
+    w = find(st > 0);
     z = long(numel(w));
     if z == 0
         warning('All data have the same time stamp!');
@@ -33,24 +34,24 @@ function res = track(xyzs, maxdisp, varargin)
 
     z = z + 1;
 
-    if sum(st(w + 1) ~= st(w(1) + 1)) ~= 0
+    if sum(st(w) ~= st(w(1))) ~= 0
         warning('Times are not evenly gridded!');
     end
 
-    res = int32(uniq(t)) - 1;
+    res = int32(uniq(t));
     res = res + 1;
-    res = [0; res; numel(t)];
+    res = [1; res; numel(t) + 1];
 
     ngood = res(2) - res(1);
-    eyes = long(0:ngood - 1)' + res(1);
+    eyes = long(1:ngood)' + res(1);
 
     if ~isempty(inipos)
         pos = inipos(1:dim, :);
-        istart = 0;
+        istart = 1;
         n = numel(pos(1, :));
     else
-        pos = xyzs(1:dim, eyes + 1);
-        istart = 1;
+        pos = xyzs(1:dim, eyes);
+        istart = 2;
         n = ngood;
     end
 
@@ -62,12 +63,12 @@ function res = track(xyzs, maxdisp, varargin)
         zspan = 10;
     end
 
-    resx = zeros(n, zspan, 'int32') - 1;
-    bigresx = zeros(n, z, 'int32') - 1;
+    resx = zeros(n, zspan, 'int32');
+    bigresx = zeros(n, z, 'int32');
     mem = zeros(n, 1, 'int32');
-    uniqid = single(0:n - 1);
-    maxid = n;
-    olist = single([0; 0]);
+    uniqid = single(1:n);
+    maxid = n + 1;
+    olist = single([1; 1]);
 
     if ~isempty(goodenough)
         dumphash = zeros(n, 1, "uint8");
@@ -85,19 +86,20 @@ function res = track(xyzs, maxdisp, varargin)
     % verbose is set on top
 
     notnsqrd = (sqrt(single(n * ngood)) >= 200) && (dim < 7);
-
     if notnsqrd
         cube = zeros(dim, 3^dim, 'int32');
-        for d = 0:dim - 1
-            numb = 0;
-            for j = 0:(3^d):((3^dim) - 1)
-                cube(d + 1, j + 1:j + (3^d)) = numb;
+        for d = 1:dim
+            numb = 1;
+            for j = 1:(3^d):(3^dim)
+                cube(d, j:j + (3^d)) = numb;
                 numb = mod(numb + 1, 3);
             end
         end
+        res = cube;
+        return
         volume = 1;
-        for d = 0:dim - 1
-            [minn, maxx] = bounds(xyzs(d + 1, w + 1), "all");
+        for d = 1:dim
+            [minn, maxx] = bounds(xyzs(d, w), "all");
             volume = volume * (maxx - minn);
         end
         % TODO extract max to idlMax because of implicit type casting differences.
@@ -106,14 +108,14 @@ function res = track(xyzs, maxdisp, varargin)
     end
     % ^^^^ Checked
     % Complete down here
-    for i = istart:z - 1
+    for i = istart:z
         ispan = mod(i, zspan);
 
-        m = res(i + 2) - res(i + 1);
-        eyes = int32(0:m - 1)' + res(i + 1);
+        m = res(i + 1) - res(i);
+        eyes = int32(1:m)' + res(i);
 
         if m > 0
-            xyi = xyzs(1:dim, eyes + 1);
+            xyi = xyzs(1:dim, eyes);
             found = zeros(m, 1, 'uint8');
 
             if notnsqrd
@@ -123,33 +125,34 @@ function res = track(xyzs, maxdisp, varargin)
                 spos = zeros(n, 1, 'int32');
                 dimm = zeros(dim, 1, 'int32');
                 coff = int32(1);
-                for j = 0:dim - 1
-                    [minn, maxx] = bounds([abi(j + 1, :), abpos(j + 1, :)], "all");
-                    abi(j + 1, :) = abi(j + 1, :) - minn;
-                    abpos(j + 1, :) = abpos(j + 1, :) - minn;
-                    dimm(j + 1) = maxx - minn + 1;
-                    si = si + abi(j + 1, :)' * coff;
-                    spos = spos + abpos(j + 1, :)' * coff;
-                    coff = coff * dimm(j + 1);
+                for j = 1:dim
+                    [minn, maxx] = bounds([abi(j, :), abpos(j, :)], "all");
+                    abi(j, :) = abi(j, :) - minn;
+                    abpos(j, :) = abpos(j, :) - minn;
+                    dimm(j) = maxx - minn + 1;
+                    si = si + abi(j, :)' * coff;
+                    spos = spos + abpos(j, :)' * coff;
+                    coff = coff * dimm(j);
                 end
                 nblocks = coff;
 
                 cub = cube;
-                deg = find(dimm < 3) - 1;
+                deg = find(dimm < 3);
                 if ~isempty(deg)
-                    for j = 0:numel(deg) - 1
-                        cub = cub(:, cub(deg(j + 1) + 1, :) < dimm(deg(j + 1) + 1));
+                    for j = 1:numel(deg)
+                        cub = cub(:, cub(deg(j), :) < dimm(deg(j)));
                     end
                 end
 
                 scube = zeros(size(cub, 2), 1, 'int32');
                 coff = int32(1);
-                for j = 0:dim - 1
+                for j = 1:dim
                     % Tranpose because of implicit expansion (1)
-                    scube = scube + cub(j + 1, :)' .* coff';
-                    coff = coff .* dimm(j + 1);
+                    scube = scube + cub(j, :)' .* coff';
+                    coff = coff .* dimm(j);
                 end
-
+                res = scube;
+                return
                 coff = int32(1);
                 for j = 0:dim - 1
                     if dimm(j + 1) >= 3
