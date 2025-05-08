@@ -100,8 +100,9 @@ function res = track(xyzs, maxdisp, varargin)
             [minn, maxx] = bounds(xyzs(d + 1, w + 1), "all");
             volume = volume * (maxx - minn);
         end
-        blocksize = max(single(maxdisp), (single(volume) / ...
-                                          (single(20) * single(ngood)))^(single(1) / single(dim)));
+        % TODO extract max to idlMax because of implicit type casting differences.
+        blocksize = max(maxdisp, (single(volume) / ...
+                                  (single(20) * single(ngood)))^(single(1) / single(dim)));
     end
     % ^^^^ Checked
     % Complete down here
@@ -109,7 +110,7 @@ function res = track(xyzs, maxdisp, varargin)
         ispan = mod(i, zspan);
 
         m = res(i + 2) - res(i + 1);
-        eyes = int32(0:m - 1)' + res(i + 1) - 1;
+        eyes = int32(0:m - 1)' + res(i + 1);
 
         if m > 0
             xyi = xyzs(1:dim, eyes + 1);
@@ -134,38 +135,40 @@ function res = track(xyzs, maxdisp, varargin)
                 nblocks = coff;
 
                 cub = cube;
-                deg = find(dimm < 3);
+                deg = find(dimm < 3) - 1;
                 if ~isempty(deg)
-                    for j = 1:numel(deg)
-                        cub = cub(:, cub(deg(j), :) < dimm(deg(j)));
+                    for j = 0:numel(deg) - 1
+                        cub = cub(:, cub(deg(j + 1) + 1, :) < dimm(deg(j + 1) + 1));
                     end
                 end
 
-                scube = zeros(1, size(cub, 2), 'int32');
+                scube = zeros(size(cub, 2), 1, 'int32');
                 coff = int32(1);
-                for j = 1:dim
-                    scube = scube + cub(j, :) * coff;
-                    coff = coff * dimm(j);
+                for j = 0:dim - 1
+                    % Tranpose because of implicit expansion (1)
+                    scube = scube + cub(j + 1, :)' .* coff';
+                    coff = coff .* dimm(j + 1);
                 end
 
-                for j = 1:dim
-                    if dimm(j) >= 3
-                        scube = scube - coff / dimm(j);
+                coff = int32(1);
+                for j = 0:dim - 1
+                    if dimm(j + 1) >= 3
+                        scube = scube - coff'; % See above (1)
                     end
-                    coff = coff * dimm(j);
+                    coff = coff .* dimm(j + 1);
                 end
                 scube = mod(scube + nblocks, nblocks);
 
-                [~, isort] = sort(si);
-                strt = -ones(nblocks, 1, 'int16');
+                isort = long(idlSort(si));
+
+                strt = zeros(nblocks, 1, 'int16') - 1;
                 fnsh = zeros(nblocks, 1, 'int16');
-                for j = 1:m
-                    idx = si(isort(j)) + 1;
-                    if strt(idx) == -1
-                        strt(idx) = j;
-                        fnsh(idx) = j;
+                for j = 0:idlFix(m - 1)
+                    if strt(si(isort(j + 1) + 1) + 1) == -1
+                        strt(si(isort(j + 1) + 1) + 1) = j;
+                        fnsh(si(isort(j + 1) + 1) + 1) = j;
                     else
-                        fnsh(idx) = j;
+                        fnsh(si(isort(j + 1) + 1) + 1) = j;
                     end
                 end
 

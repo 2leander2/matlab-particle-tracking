@@ -359,12 +359,13 @@ function track, xyzs, maxdisp, $
         ;   shift the hypercube "s" coordinates to be centered around the origin
         coff = 1L
         for j = 0, dim-1 do begin
-          if dimm[j] ge 3 then $
+          if dimm[j] ge 3 then begin
             scube -= coff
+          endif
           coff *= dimm[j]
         endfor
         scube = (scube + nblocks) mod nblocks
-        
+
         ;   get the sorting for the particles by their "s" positions.
         isort = sort(si)
         
