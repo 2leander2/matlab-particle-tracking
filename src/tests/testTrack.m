@@ -7,13 +7,14 @@ function testTrack()
 
     % Pre track features are from IDL, so 0-indexed
     features = importdata('../../data/cached_features/pre_track.txt')';
-    % Convert positions and time to 1-indexed for MATLAB
-    features(1:3, :) = features(1:3, :) + 1;
-    features(8, :) = features(8, :) + 1;
-    % Revert to 0-indexed for IDL
     featuresIdl = features;
-    featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
-    featuresIdl(8, :) = featuresIdl(8, :) - 1;
+    % % Convert positions and time to 1-indexed for MATLAB
+    % features(1:3, :) = features(1:3, :) + 1;
+    % features(8, :) = features(8, :) + 1;
+    % % Revert to 0-indexed for IDL
+    % featuresIdl = features;
+    % featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
+    % featuresIdl(8, :) = featuresIdl(8, :) - 1;
 
     disp('testTrack.m: Running track');
     result = track(features, 1);

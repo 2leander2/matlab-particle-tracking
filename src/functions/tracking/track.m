@@ -14,7 +14,7 @@ function res = track(xyzs, maxdisp, varargin)
     goodenough = p.Results.goodenough;
     verbose = p.Results.verbose;
     quiet = p.Results.quiet;
-    dd = size(xyzs, 1) - 1;
+    dd = long(size(xyzs, 1) - 1);
     if isempty(dim)
         dim = min(dd, 2);
     end
@@ -22,27 +22,27 @@ function res = track(xyzs, maxdisp, varargin)
     t = xyzs(dd + 1, :)';
     st = diff(t);
     if any(st < 0)
-        error('Times are not monotonically increasing');
+        warning('Times are not monotonically increasing!');
     end
 
-    w = find(st > 0);
-    z = numel(w);
-    if all(z == 0)
-        error('All data have the same time stamp');
+    w = find(st > 0) - 1;
+    z = long(numel(w));
+    if z == 0
+        warning('All data have the same time stamp!');
     end
 
     z = z + 1;
 
-    if sum(st(w) ~= st(w(1))) ~= 0
-        error('Time intervals are not constant');
+    if sum(st(w + 1) ~= st(w(1) + 1)) ~= 0
+        warning('Times are not evenly gridded!');
     end
 
-    res = uniq(t);
+    res = int32(uniq(t)) - 1;
     res = res + 1;
-    res = [1; res; numel(t) + 1];
+    res = [0; res; numel(t)];
 
     ngood = res(2) - res(1);
-    eyes = long(0:ngood - 1)' + res(1) - 1;
+    eyes = long(0:ngood - 1)' + res(1);
 
     if ~isempty(inipos)
         pos = inipos(1:dim, :);
@@ -62,12 +62,12 @@ function res = track(xyzs, maxdisp, varargin)
         zspan = 10;
     end
 
-    resx = zeros(n, zspan, 'single') - 1;
-    bigresx = zeros(n, z, 'single') - 1;
-    mem = zeros(n, 1, 'single');
+    resx = zeros(n, zspan, 'int32') - 1;
+    bigresx = zeros(n, z, 'int32') - 1;
+    mem = zeros(n, 1, 'int32');
     uniqid = single(0:n - 1);
     maxid = n;
-    olist = [0.0, 0.0];
+    olist = single([0; 0]);
 
     if ~isempty(goodenough)
         dumphash = zeros(n, 1, "uint8");
@@ -81,13 +81,13 @@ function res = track(xyzs, maxdisp, varargin)
         end
     end
 
-    maxdisq = single(maxdisp^2);
+    maxdisq = maxdisp^2;
     % verbose is set on top
 
     notnsqrd = (sqrt(single(n * ngood)) >= 200) && (dim < 7);
 
     if notnsqrd
-        cube = zeros(dim, 3^dim, 'single');
+        cube = zeros(dim, 3^dim, 'int32');
         for d = 0:dim - 1
             numb = 0;
             for j = 0:(3^d):((3^dim) - 1)
@@ -97,26 +97,27 @@ function res = track(xyzs, maxdisp, varargin)
         end
         volume = 1;
         for d = 0:dim - 1
-            [minn, maxx] = bounds(xyzs(d + 1, w), "all");
+            [minn, maxx] = bounds(xyzs(d + 1, w + 1), "all");
             volume = volume * (maxx - minn);
         end
-        blocksize = max(maxdisp, (single(volume) / (single(20) * ngood))^(single(1) / dim));
+        blocksize = max(single(maxdisp), (single(volume) / ...
+                                          (single(20) * single(ngood)))^(single(1) / single(dim)));
     end
     % ^^^^ Checked
-    % Complete down here ↓
+    % Complete down here
     for i = istart:z - 1
-        ispan = mod(i, zspan) + 1;
+        ispan = mod(i, zspan);
 
         m = res(i + 2) - res(i + 1);
-        eyes = int32(0:m - 1)' + res(i + 1);
+        eyes = int32(0:m - 1)' + res(i + 1) - 1;
 
         if m > 0
             xyi = xyzs(1:dim, eyes + 1);
             found = zeros(m, 1, 'uint8');
 
             if notnsqrd
-                abi = int32(floor(xyi ./ blocksize));
-                abpos = int32(floor(pos ./ blocksize));
+                abi = long(xyi ./ blocksize);
+                abpos = long(pos ./ blocksize);
                 si = zeros(m, 1, 'int32');
                 spos = zeros(n, 1, 'int32');
                 dimm = zeros(dim, 1, 'int32');
@@ -269,7 +270,7 @@ function res = track(xyzs, maxdisp, varargin)
             if nontrivial
                 xdim = numel(labelx);
                 ydim = numel(labely);
-                bonds = zeros(2, 0, 'int32');
+                bonds = zeros(2, 1, 'int32');
                 bondlen = [];
                 for j = 1:ydim
                     distq = zeros(1, xdim, 'single');
@@ -277,10 +278,13 @@ function res = track(xyzs, maxdisp, varargin)
                         distq = distq + (xyi(d, labelx) - pos(d, labely(j))).^2;
                     end
                     w = find(distq < maxdisq);
-                    if ~isempty(w)
-                        bonds = [bonds, [labelx(w); repmat(j, 1, numel(w))]];
-                        bondlen = [bondlen, distq(w)];
-                    end
+                    ngood = numel(w);
+                    res = xdim;
+                    return
+                    bonds = [bonds, [w; zeros(1, ngood) + j]];
+                    res = bonds;
+                    return
+                    bondlen = [bondlen, distq(w)];
                 end
                 numbonds = size(bonds, 2);
                 mbonds = bonds;

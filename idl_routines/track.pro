@@ -496,7 +496,9 @@ function track, xyzs, maxdisp, $
             distq += (xyi[d,labelx] - pos[d,labely[j]])^2
           endfor
           w = where(distq lt maxdisq, ngood)
+          return, xdim
           bonds = [[bonds], [transpose(w), lonarr(1,ngood)+j]]
+          return, bonds
           bondlen = [bondlen, distq[w]]
         endfor
         bonds = bonds[*,1:*]
