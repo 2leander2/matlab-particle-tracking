@@ -23,19 +23,19 @@ function res = track(xyzs, maxdisp, varargin)
     t = xyzs(dd, :)';
     st = diff(t);
     if any(st < 0)
-        warning('Times are not monotonically increasing!');
+        warning('track.m: Times are not monotonically increasing!');
     end
 
     w = find(st > 0);
     z = long(numel(w));
     if z == 0
-        warning('All data have the same time stamp!');
+        warning('track.m: All data have the same time stamp!');
     end
 
     z = z + 1;
 
     if sum(st(w) ~= st(w(1))) ~= 0
-        warning('Times are not evenly gridded!');
+        warning('track.m: Times are not evenly gridded!');
     end
 
     res = int32(uniq(t));
@@ -226,7 +226,7 @@ function res = track(xyzs, maxdisp, varargin)
                 wh = find(pos(1, :) >= 0);
                 ntrack = numel(wh);
                 if ntrack == 0
-                    warning('No valid particles to track!');
+                    warning('track.m: No valid particles to track!');
                 end
                 xmat = mod(repmat((0:m - 1)', 1, ntrack), m) + 1;
                 ymat = mod(repmat(0:ntrack - 1, m, 1), ntrack) + 1;
@@ -375,10 +375,10 @@ function res = track(xyzs, maxdisp, varargin)
                             res = rnsteps;
                             return
                             if rnsteps > 5e4
-                                warning('Warning: difficult combinatorics encountered.');
+                                warning('track.m: Difficult combinatorics encountered.');
                             end
                             if rnsteps > 2e5
-                                error('Excessive Combinatorics! Try reducing maxdisp.');
+                                error('track.m: Excessive Combinatorics! Try reducing maxdisp.');
                             end
                         end
                     end
@@ -512,6 +512,8 @@ function res = track(xyzs, maxdisp, varargin)
                     resx(labely(bonds(2, minbonds)), ispan) = eyes(labelx(bonds(1, minbonds)));
                     found(labelx(bonds(1, minbonds))) = 1;
                 end
+            elseif verbose
+                fprintf('track.m: %d: Only trivial networks\n', i);
             end
 
             w = find(resx(:, ispan) >= 1);
@@ -580,7 +582,7 @@ function res = track(xyzs, maxdisp, varargin)
                 end
             end
             if ~verbose && ~quiet
-                fprintf('%d of %d done. Tracking %d particles, %d tracks total.\n', ...
+                fprintf('track.m: %d of %d done. Tracking %d particles, %d tracks total.\n', ...
                         i + 1, z, ntrk, n);
             end
             bigresx(:, i - ispan:i) = resx(:, 1:ispan);
