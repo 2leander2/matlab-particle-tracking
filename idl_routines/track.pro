@@ -868,7 +868,6 @@ function track, xyzs, maxdisp, $
         endif
     endfor ; the big loop over z time steps....
 
-    return, bigresx
     ; make a final scan for short trajectories that weren't lost at the end.
     if keyword_set(goodenough) then begin
         nvalid = total(bigresx ge 0, 2)

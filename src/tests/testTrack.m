@@ -25,9 +25,10 @@ function testTrack()
     resultIdl = idlCall("track($1, $2, goodenough = $3, memory = $4, dim = $5)", ...
                         true, false, featuresIdl, maxdisp, goodenough, memory, dim);
 
-    withoutIndexCorrection = isequal(result, resultIdl);
-    withIndexCorrection = isequal(result - 1, resultIdl);
-    assert(withoutIndexCorrection || withIndexCorrection, 'testTrack.m: Test failed!');
+    % Convert back to 0-indexed for IDL
+    result(1:3, :) = result(1:3, :) - 1;
+    result(8:9, :) = result(8:9, :) - 1;
+    assert(isequal(result, resultIdl), 'testTrack.m: Test failed!');
 
     disp('testTrack.m: Test passed');
 end

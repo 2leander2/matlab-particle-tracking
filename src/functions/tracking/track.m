@@ -384,7 +384,6 @@ function res = track(xyzs, maxdisp, varargin)
                     unew = bonds(2, uniq(bonds(2, :)));
                     nnew = numel(unew);
 
-                    disp(nnew);
                     if nnew > 5
                         % TODO: check this branch, not reached yet.
                         warning('track.m: This branch is untested.');
@@ -568,7 +567,7 @@ function res = track(xyzs, maxdisp, varargin)
         wlost = find(mem == memory + 1);
         nlost = numel(wlost);
         if nlost > 0
-            pos(:, wlost) = -maxdisp;
+            pos(:, wlost) = -maxdisp + 1;
             if ~isempty(goodenough)
                 wdump = find(nvalid(wlost) < goodenough);
                 ndump = numel(wdump);
@@ -608,9 +607,8 @@ function res = track(xyzs, maxdisp, varargin)
             wpull = find(pos(1, :) == -maxdisp + 1);
             npull = numel(wpull);
             if npull > 0
-                % TODO: check this branch, not reached yet.
-                warning('track.m: This branch is untested.');
-                lillist = zeros(2, 0, 'single');
+                % pos(1, wpull) = -2 * (maxdisp - 1); % This is also commented out in IDL
+                lillist = single([1; 1]);
                 for ipull = 1:npull
                     wpull2 = find(bigresx(wpull(ipull), :) ~= 0);
                     npull2 = numel(wpull2);
@@ -638,6 +636,53 @@ function res = track(xyzs, maxdisp, varargin)
         end
     end
 
-    res = bigresx;
-    return
+    if ~isempty(goodenough)
+        nvalid = sum(bigresx >= 1, 2);
+        wkeep = find(nvalid >= goodenough);
+        nkeep = numel(wkeep);
+        if nkeep < n
+            bigresx = bigresx(wkeep, :);
+            n = nkeep;
+            uniqid = uniqid(wkeep);
+            pos = pos(:, wkeep);
+        end
+    end
+
+    wpull = find(pos(1, :) ~= -2 * (maxdisp - 1));
+    npull = numel(wpull);
+    if npull > 0
+        lillist = single([1; 1]);
+        for ipull = 1:npull
+            wpull2 = find(bigresx(wpull(ipull), :) ~= 0);
+            npull2 = numel(wpull2);
+            lillist = [lillist, ...
+                       [bigresx(wpull(ipull), wpull2); ...
+                        ones(1, npull2, 'single') * uniqid(wpull(ipull))]];
+        end
+        olist = [olist, lillist(:, 2:end)];
+    end
+    olist = olist(:, 2:end);
+
+    % Memory managed by MATLAB, so we don't need to free anything.
+    % Left in but commented for clarity.
+    % bigresx = [];
+    % resx = [];
+
+    if verbose
+        disp('track.m: Preparing result array...');
+    end
+    nolist = size(olist, 2);
+    res = ones(dd + 1, nolist, 'single');
+    for j = 1:dd
+        res(j, :) = xyzs(j, olist(1, :));
+    end
+    res(dd + 1, :) = olist(2, :);
+
+    ndat = size(res, 1);
+    u = uniq(res(ndat, :));
+    ntracks = numel(u);
+    u = [0, u];
+    for i = 2:ntracks + 1
+        res(ndat, u(i - 1) + 1:u(i)) = i - 1;
+    end
 end
