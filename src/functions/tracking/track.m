@@ -66,7 +66,7 @@ function res = track(xyzs, maxdisp, varargin)
     resx = zeros(n, zspan, 'int32');
     bigresx = zeros(n, z, 'int32');
     mem = zeros(n, 1, 'int32');
-    uniqid = single(1:n);
+    uniqid = single(1:n)';
     maxid = n + 1;
     olist = single([1; 1]);
 
@@ -277,62 +277,63 @@ function res = track(xyzs, maxdisp, varargin)
             if nontrivial
                 xdim = numel(labelx);
                 ydim = numel(labely);
-                bonds = zeros(2, 1, 'int32');
-                bondlen = [];
+
+                bonds = ones(2, 1, 'int32');
+                bondlen = single(0.0);
                 for j = 1:ydim
-                    distq = zeros(1, xdim, 'single');
+                    distq = zeros(xdim, 1, 'single');
                     for d = 1:dim
-                        distq = distq + (xyi(d, labelx) - pos(d, labely(j))).^2;
+                        distq = distq + (xyi(d, labelx) - pos(d, labely(j)))'.^2; % (1)
                     end
                     w = find(distq < maxdisq);
                     ngood = numel(w);
-                    res = xdim;
-                    return
-                    bonds = [bonds, [w; zeros(1, ngood) + j]];
-                    res = bonds;
-                    return
-                    bondlen = [bondlen, distq(w)];
+                    bonds = [bonds, [w'; zeros(1, ngood) + j]];
+                    bondlen = [bondlen; distq(w)];
                 end
+                bonds = bonds(:, 2:end);
+                bondlen = bondlen(2:end);
                 numbonds = size(bonds, 2);
                 mbonds = bonds;
+
                 if (xdim > ydim) < 4
                     nclust = 1;
                     maxsz = 0;
                     mxsz = xdim;
                     mysz = ydim;
-                    bmap = -ones(1, numbonds, 'int32');
+                    bmap = zeros(numbonds, 1, 'int32');
                 else
-                    lista = zeros(1, numbonds, 'int32');
-                    listb = zeros(1, numbonds, 'int32');
+                    lista = zeros(numbonds, 1, 'int16');
+                    listb = zeros(numbonds, 1, 'int16');
                     nclust = 0;
                     maxsz = 0;
                     thru = xdim;
-                    bmap = reshape(bonds(1, :), 1, []);
+
                     while thru ~= 0
+                        % TO BE CHECKED, branch not reached yet.
                         w = find(bonds(2, :) >= 0);
                         lista(1) = bonds(2, w(1));
                         listb(1) = bonds(1, w(1));
-                        bonds(:, w(1)) = -(nclust + 1);
+                        bonds(:, w(1)) = -nclust;
                         adda = 1;
                         addb = 1;
                         donea = 0;
                         doneb = 0;
                         while (donea ~= adda) || (doneb ~= addb)
                             if donea ~= adda
-                                w2 = find(bonds(2, :) == lista(donea + 1));
-                                if ~isempty(w2)
-                                    listb(addb + 1:addb + numel(w2)) = bonds(1, w2);
-                                    bonds(:, w2) = -(nclust + 1);
-                                    addb = addb + numel(w2);
+                                w = find(bonds(2, :) == lista(donea + 1));
+                                if ~isempty(w)
+                                    listb(addb + 1:addb + numel(w)) = bonds(1, w);
+                                    bonds(:, w) = -(nclust + 1);
+                                    addb = addb + numel(w);
                                 end
                                 donea = donea + 1;
                             end
                             if doneb ~= addb
-                                w2 = find(bonds(1, :) == listb(doneb + 1));
-                                if ~isempty(w2)
-                                    lista(adda + 1:adda + numel(w2)) = bonds(2, w2);
-                                    bonds(:, w2) = -(nclust + 1);
-                                    adda = adda + numel(w2);
+                                w = find(bonds(1, :) == listb(doneb + 1));
+                                if ~isempty(w)
+                                    lista(adda + 1:adda + numel(w)) = bonds(2, w);
+                                    bonds(:, w) = -(nclust + 1);
+                                    adda = adda + numel(w);
                                 end
                                 doneb = doneb + 1;
                             end
@@ -350,19 +351,29 @@ function res = track(xyzs, maxdisp, varargin)
                     bmap = reshape(bonds(1, :), 1, []);
                 end
 
-                for nc = 0:nclust - 1
-                    w = find(bmap == -(nc + 1));
-                    bondsSub = mbonds(:, w);
+                for nc = 1:nclust
+                    w = find(bmap == -(nc - 1));
+                    nbonds = numel(w);
+                    bonds = mbonds(:, w);
                     lensq = bondlen(w);
-                    uold = unique(bondsSub(1, :));
+
+                    % TODO: extend the uniq function to allow 2 parameters
+                    % like the IDL version.
+                    [~, idxUold] = unique(bonds(1, :), 'stable');
+                    uold = bonds(1, sort(idxUold));
                     nold = numel(uold);
-                    unew = unique(bondsSub(2, :));
+
+                    [~, idxUnew] = unique(bonds(2, :), 'stable');
+                    unew = bonds(2, sort(idxUnew));
                     nnew = numel(unew);
 
                     if nnew > 5
+                        % TODO: check this branch, not reached yet.
                         rnsteps = 1;
                         for ii = 1:nnew
-                            rnsteps = rnsteps * numel(find(bondsSub(2, :) == unew(ii)));
+                            rnsteps = rnsteps * numel(find(bonds(2, :) == unew(ii)));
+                            res = rnsteps;
+                            return
                             if rnsteps > 5e4
                                 warning('Warning: difficult combinatorics encountered.');
                             end
@@ -372,46 +383,49 @@ function res = track(xyzs, maxdisp, varargin)
                         end
                     end
 
-                    st = zeros(1, nnew, 'int32');
-                    fi = zeros(1, nnew, 'int32');
-                    h = zeros(1, numel(w), 'int32');
-                    ok = ones(1, nold, 'int32');
+                    st = ones(nnew, 1, 'int16');
+                    fi = ones(nnew, 1, 'int16');
+                    h = ones(nbonds, 1, 'int16');
+                    ok = ones(nold, 1, 'int16') + 1;
                     nlost = max(nnew - nold, 0);
 
                     for ii = 1:nold
-                        h(bondsSub(1, :) == uold(ii)) = ii;
+                        h(find(bonds(1, :) == uold(ii))) = ii;
                     end
 
                     st(1) = 1;
-                    fi(nnew) = numel(w);
+                    fi(nnew) = nbonds;
                     if nnew > 1
-                        sb = bondsSub(2, :);
-                        sbr = [0, sb(1:end - 1)];
-                        sbl = [sb(2:end), 0];
+                        sb = bonds(2, :).';
+                        sbr = circshift(sb, 1);
+                        sbl = circshift(sb, -1);
                         st(2:end) = find(sb(2:end) ~= sbr(2:end)) + 1;
-                        fi(1:nnew - 1) = find(sb(1:end - 1) ~= sbl(1:end - 1));
+                        fi(1:nnew - 1) = find(sb(1:nbonds - 1) ~= sbl(1:nbonds - 1));
                     end
 
                     checkflag = 0;
-                    while checkflag ~= 2
+                    while true
                         pt = st - 1;
-                        lost = zeros(1, nnew, 'int32');
+                        lost = zeros(nnew, 1, 'int16');
                         who = 1;
                         losttot = 0;
                         mndisq = nnew * maxdisq;
-                        minbonds = [];
-                        while who ~= 0
+
+                        while true
                             if pt(who) ~= fi(who)
-                                w2 = find(ok(h(pt(who) + 1:fi(who))));
-                                if ~isempty(w2)
+                                w = find(ok(h((pt(who) + 1):(fi(who)))));
+                                ngood = numel(w);
+                                if ngood > 0
                                     if pt(who) ~= st(who) - 1
                                         ok(h(pt(who))) = 1;
                                     end
-                                    pt(who) = pt(who) + w2(1);
+                                    pt(who) = pt(who) + w(1);
                                     ok(h(pt(who))) = 0;
+                                    res = ok;
+                                    return
                                     if who == nnew
                                         ww = find(lost == 0);
-                                        dsq = sum(lensq(pt(ww))) + losttot * maxdisq;
+                                        dsq = sum(lensq(pt(ww) + 1)) + losttot * maxdisq;
                                         if dsq < mndisq
                                             minbonds = pt(ww);
                                             mndisq = dsq;
@@ -424,11 +438,11 @@ function res = track(xyzs, maxdisp, varargin)
                                         lost(who) = 1;
                                         losttot = losttot + 1;
                                         if pt(who) ~= st(who) - 1
-                                            ok(h(pt(who))) = 1;
+                                            ok(h(pt(who) + 1) + 1) = 1;
                                         end
                                         if who == nnew
                                             ww = find(lost == 0);
-                                            dsq = sum(lensq(pt(ww))) + losttot * maxdisq;
+                                            dsq = sum(lensq(pt(ww) + 1)) + losttot * maxdisq;
                                             if dsq < mndisq
                                                 minbonds = pt(ww);
                                                 mndisq = dsq;
@@ -438,7 +452,7 @@ function res = track(xyzs, maxdisp, varargin)
                                         end
                                     else
                                         if pt(who) ~= st(who) - 1
-                                            ok(h(pt(who))) = 1;
+                                            ok(h(pt(who) + 1) + 1) = 1;
                                         end
                                         pt(who) = st(who) - 1;
                                         if lost(who)
@@ -453,11 +467,11 @@ function res = track(xyzs, maxdisp, varargin)
                                     lost(who) = 1;
                                     losttot = losttot + 1;
                                     if pt(who) ~= st(who) - 1
-                                        ok(h(pt(who))) = 1;
+                                        ok(h(pt(who) + 1) + 1) = 1;
                                     end
                                     if who == nnew
                                         ww = find(lost == 0);
-                                        dsq = sum(lensq(pt(ww))) + losttot * maxdisq;
+                                        dsq = sum(lensq(pt(ww) + 1)) + losttot * maxdisq;
                                         if dsq < mndisq
                                             minbonds = pt(ww);
                                             mndisq = dsq;
@@ -467,7 +481,7 @@ function res = track(xyzs, maxdisp, varargin)
                                     end
                                 else
                                     if pt(who) ~= st(who) - 1
-                                        ok(h(pt(who))) = 1;
+                                        ok(h(pt(who) + 1) + 1) = 1;
                                     end
                                     pt(who) = st(who) - 1;
                                     if lost(who)
@@ -477,7 +491,11 @@ function res = track(xyzs, maxdisp, varargin)
                                     who = who - 1;
                                 end
                             end
+                            if who == 0
+                                break
+                            end
                         end
+
                         checkflag = checkflag + 1;
                         if checkflag == 1
                             plost = min(floor(mndisq / maxdisq), nnew - 1);
@@ -487,15 +505,21 @@ function res = track(xyzs, maxdisp, varargin)
                                 checkflag = 2;
                             end
                         end
+                        if checkflag == 2
+                            break
+                        end
                     end
-                    resx(labely(bondsSub(2, minbonds)), ispan) = eyes(labelx(bondsSub(1, minbonds)));
-                    found(labelx(bondsSub(1, minbonds))) = 1;
+                    resx(labely(bonds(2, minbonds)), ispan) = eyes(labelx(bonds(1, minbonds)));
+                    found(labelx(bonds(1, minbonds))) = 1;
+
+                    res = resx;
+                    return
                 end
             end
 
-            w = find(resx(:, ispan) >= 0);
+            w = find(resx(:, ispan) >= 1);
             if ~isempty(w)
-                pos(:, w) = xyzs(1:dim, resx(w, ispan) + 1);
+                pos(:, w) = xyzs(1:dim, resx(w, ispan));
                 if ~isempty(goodenough)
                     nvalid(w) = nvalid(w) + 1;
                 end
@@ -504,12 +528,12 @@ function res = track(xyzs, maxdisp, varargin)
             newguys = find(found == 0);
             nnew = numel(newguys);
             if nnew > 0 && isempty(inipos)
-                newarr = -ones(nnew, zspan, 'single');
+                newarr = zeros(nnew, zspan, 'single');
                 resx = [resx; newarr];
-                resx(n + 1:n + nnew, ispan) = eyes(newguys);
-                pos = [pos, xyzs(1:dim, eyes(newguys) + 1)];
+                resx(n + 1:end, ispan) = eyes(newguys);
+                pos = [pos, xyzs(1:dim, eyes(newguys))];
                 mem = [mem; zeros(nnew, 1, 'single')];
-                uniqid = [uniqid, single(0:nnew - 1) + maxid];
+                uniqid = [uniqid; single(0:nnew - 1)' + single(maxid)];
                 maxid = maxid + nnew;
                 if ~isempty(goodenough)
                     dumphash = [dumphash; zeros(nnew, 1, 'uint8')];
@@ -519,11 +543,11 @@ function res = track(xyzs, maxdisp, varargin)
             end
         end
 
-        w = find(resx(:, ispan) ~= -1);
+        w = find(resx(:, ispan) ~= 0);
         if ~isempty(w)
             mem(w) = 0;
         end
-        mem = mem + (resx(:, ispan) == -1);
+        mem = mem + long(resx(:, ispan) == 0);
 
         wlost = find(mem == memory + 1);
         nlost = numel(wlost);
@@ -538,11 +562,11 @@ function res = track(xyzs, maxdisp, varargin)
             end
         end
 
-        if ispan == zspan || i == z - 1
+        if ispan == zspan || i == z
             nold = size(bigresx, 1);
             nnew = n - nold;
             if nnew > 0
-                newarr = -ones(nnew, z, 'single');
+                newarr = zeros(nnew, z, 'single');
                 bigresx = [bigresx; newarr];
             end
             if ~isempty(goodenough)
@@ -558,9 +582,15 @@ function res = track(xyzs, maxdisp, varargin)
                     dumphash = zeros(n, 1, 'uint8');
                 end
             end
-            bigresx(:, i - ispan + 1:i + 1) = resx(:, 1:ispan + 1);
-            resx = -ones(n, zspan, 'single');
+            if ~verbose && ~quiet
+                fprintf('%d of %d done. Tracking %d particles, %d tracks total.\n', ...
+                        i + 1, z, ntrk, n);
+            end
+            bigresx(:, i - ispan:i) = resx(:, 1:ispan);
+            resx = zeros(n, zspan, 'int32');
 
+            res = bigresx;
+            return
             wpull = find(pos(1, :) == -maxdisp);
             npull = numel(wpull);
             if npull > 0
