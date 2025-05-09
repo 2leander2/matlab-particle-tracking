@@ -7,8 +7,11 @@ function testTrack()
 
     % Pre track features are from IDL, so 0-indexed
     featuresIdl = importdata('../../data/cached_features/pre_track.txt')';
+    % Convert to exact binary representation such that adding 1.0 does not change the value.
+    denominator = 64;
+    featuresIdl = round(featuresIdl * denominator) / denominator;
+    % Convert positions and time to 1-indexed for MATLAB
     features = featuresIdl;
-    % % Convert positions and time to 1-indexed for MATLAB
     features(1:3, :) = features(1:3, :) + 1;
     features(8, :) = features(8, :) + 1;
 
