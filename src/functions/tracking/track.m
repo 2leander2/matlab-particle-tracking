@@ -585,11 +585,10 @@ function res = track(xyzs, maxdisp, varargin)
                 fprintf('track.m: %d of %d done. Tracking %d particles, %d tracks total.\n', ...
                         i + 1, z, ntrk, n);
             end
-            bigresx(:, i - ispan:i) = resx(:, 1:ispan);
+            bigresx(:, i - ispan + 1:i) = resx(:, 1:ispan);
             resx = zeros(n, zspan, 'int32');
+            % ^^^^ Checked, for one iteration at least, this is correct.
 
-            res = bigresx;
-            return
             wpull = find(pos(1, :) == -maxdisp);
             npull = numel(wpull);
             if npull > 0
