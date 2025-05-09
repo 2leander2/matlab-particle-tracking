@@ -386,7 +386,7 @@ function res = track(xyzs, maxdisp, varargin)
                     st = ones(nnew, 1, 'int16');
                     fi = ones(nnew, 1, 'int16');
                     h = ones(nbonds, 1, 'int16');
-                    ok = ones(nold, 1, 'int16') + 1;
+                    ok = ones(nold, 1, 'int16');
                     nlost = max(nnew - nold, 0);
 
                     for ii = 1:nold
@@ -421,11 +421,9 @@ function res = track(xyzs, maxdisp, varargin)
                                     end
                                     pt(who) = pt(who) + w(1);
                                     ok(h(pt(who))) = 0;
-                                    res = ok;
-                                    return
                                     if who == nnew
                                         ww = find(lost == 0);
-                                        dsq = sum(lensq(pt(ww) + 1)) + losttot * maxdisq;
+                                        dsq = sum(lensq(pt(ww))) + losttot * maxdisq;
                                         if dsq < mndisq
                                             minbonds = pt(ww);
                                             mndisq = dsq;
@@ -438,11 +436,12 @@ function res = track(xyzs, maxdisp, varargin)
                                         lost(who) = 1;
                                         losttot = losttot + 1;
                                         if pt(who) ~= st(who) - 1
-                                            ok(h(pt(who) + 1) + 1) = 1;
+                                            ok(h(pt(who))) = 1;
                                         end
                                         if who == nnew
                                             ww = find(lost == 0);
-                                            dsq = sum(lensq(pt(ww) + 1)) + losttot * maxdisq;
+                                            dsq = sum(lensq(pt(ww))) + losttot * maxdisq;
+
                                             if dsq < mndisq
                                                 minbonds = pt(ww);
                                                 mndisq = dsq;
@@ -452,7 +451,7 @@ function res = track(xyzs, maxdisp, varargin)
                                         end
                                     else
                                         if pt(who) ~= st(who) - 1
-                                            ok(h(pt(who) + 1) + 1) = 1;
+                                            ok(h(pt(who))) = 1;
                                         end
                                         pt(who) = st(who) - 1;
                                         if lost(who)
@@ -467,11 +466,12 @@ function res = track(xyzs, maxdisp, varargin)
                                     lost(who) = 1;
                                     losttot = losttot + 1;
                                     if pt(who) ~= st(who) - 1
-                                        ok(h(pt(who) + 1) + 1) = 1;
+                                        ok(h(pt(who))) = 1;
                                     end
                                     if who == nnew
                                         ww = find(lost == 0);
-                                        dsq = sum(lensq(pt(ww) + 1)) + losttot * maxdisq;
+                                        dsq = sum(lensq(pt(ww))) + losttot * maxdisq;
+
                                         if dsq < mndisq
                                             minbonds = pt(ww);
                                             mndisq = dsq;
@@ -481,7 +481,7 @@ function res = track(xyzs, maxdisp, varargin)
                                     end
                                 else
                                     if pt(who) ~= st(who) - 1
-                                        ok(h(pt(who) + 1) + 1) = 1;
+                                        ok(h(pt(who))) = 1;
                                     end
                                     pt(who) = st(who) - 1;
                                     if lost(who)
@@ -498,7 +498,7 @@ function res = track(xyzs, maxdisp, varargin)
 
                         checkflag = checkflag + 1;
                         if checkflag == 1
-                            plost = min(floor(mndisq / maxdisq), nnew - 1);
+                            plost = min(idlFix(mndisq / maxdisq), nnew) - 1;
                             if plost > nlost
                                 nlost = plost;
                             else
@@ -511,9 +511,6 @@ function res = track(xyzs, maxdisp, varargin)
                     end
                     resx(labely(bonds(2, minbonds)), ispan) = eyes(labelx(bonds(1, minbonds)));
                     found(labelx(bonds(1, minbonds))) = 1;
-
-                    res = resx;
-                    return
                 end
             end
 
