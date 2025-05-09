@@ -43,7 +43,9 @@ function res = track(xyzs, maxdisp, varargin)
     res = [1; res; numel(t) + 1];
 
     ngood = res(2) - res(1);
-    eyes = long(1:ngood)' + res(1);
+    eyes = long(0:ngood - 1)' + res(1);
+    res = ngood;
+    return
 
     if ~isempty(inipos)
         pos = inipos(1:dim, :);
@@ -63,8 +65,8 @@ function res = track(xyzs, maxdisp, varargin)
         zspan = 10;
     end
 
-    resx = zeros(n, zspan, 'int32');
-    bigresx = zeros(n, z, 'int32');
+    resx = ones(n, zspan, 'int32');
+    bigresx = ones(n, z, 'int32');
     mem = zeros(n, 1, 'int32');
     uniqid = single(1:n);
     maxid = n + 1;
@@ -107,10 +109,10 @@ function res = track(xyzs, maxdisp, varargin)
     % ^^^^ Checked
     % Complete down here
     for i = istart:z
-        ispan = mod(i, zspan);
+        ispan = mod(i - 1, zspan);
 
         m = res(i + 1) - res(i);
-        eyes = int32(1:m)' + res(i);
+        eyes = int32(0:m - 1)' + res(i);
 
         if m > 0
             xyi = xyzs(1:dim, eyes);
@@ -119,7 +121,7 @@ function res = track(xyzs, maxdisp, varargin)
             if notnsqrd
                 abi = long(xyi ./ blocksize);
                 abpos = long(pos ./ blocksize);
-                si = zeros(m, 1, 'int32');
+                si = ones(m, 1, 'int32');
                 spos = zeros(n, 1, 'int32');
                 dimm = zeros(dim, 1, 'int32');
                 coff = int32(1);
@@ -149,56 +151,59 @@ function res = track(xyzs, maxdisp, varargin)
                     scube = scube + cub(j, :)' .* coff';
                     coff = coff .* dimm(j);
                 end
-                res = scube;
-                return
+
                 coff = int32(1);
-                for j = 0:dim - 1
-                    if dimm(j + 1) >= 3
+                for j = 1:dim
+                    if dimm(j) >= 3
                         scube = scube - coff'; % See above (1)
                     end
-                    coff = coff .* dimm(j + 1);
+                    coff = coff .* dimm(j);
                 end
                 scube = mod(scube + nblocks, nblocks);
 
-                isort = long(idlSort(si));
+                isort = long(idlSort(si)) + 1;
 
-                strt = zeros(nblocks, 1, 'int16') - 1;
-                fnsh = zeros(nblocks, 1, 'int16');
-                for j = 0:idlFix(m - 1)
-                    if strt(si(isort(j + 1) + 1) + 1) == -1
-                        strt(si(isort(j + 1) + 1) + 1) = j;
-                        fnsh(si(isort(j + 1) + 1) + 1) = j;
+                strt = zeros(nblocks, 1, 'int16');
+                fnsh = ones(nblocks, 1, 'int16');
+                for j = 1:m
+                    if strt(si(isort(j))) == 0
+                        strt(si(isort(j))) = j;
+                        fnsh(si(isort(j))) = j;
                     else
-                        fnsh(si(isort(j + 1) + 1) + 1) = j;
+                        fnsh(si(isort(j))) = j;
                     end
                 end
 
                 coltot = zeros(m, 1, 'int16');
                 rowtot = zeros(n, 1, 'int16');
                 which1 = zeros(n, 1, 'int16');
-                for j = 0:n - 1
-                    map = idlFix(-1);
-                    s = mod(scube + spos(j + 1), nblocks);
-                    w = find(strt(s + 1) ~= -1) - 1;
+                for j = 1:n
+                    map = idlFix(0);
+                    s = mod(scube + spos(j), nblocks);
+                    res = scube;
+                    return
+                    w = find(strt(s) ~= 0);
                     ngood = numel(w);
                     if ngood ~= 0
-                        s = s(w + 1);
-                        for k = 0:ngood - 1
-                            map = [map; isort(strt(s(k + 1) + 1) + 1:fnsh(s(k + 1) + 1) + 1)];
+                        s = s(w);
+                        for k = 1:ngood
+                            map = [map; isort(strt(s(k)):fnsh(s(k)))];
                         end
+                        res = map;
+                        return
                         map = map(2:end);
 
                         distq = zeros(numel(map), 1, 'double'); % Double because of implicit casting
-                        for d = 0:dim - 1
-                            distq = distq + (xyi(d + 1, map + 1) - pos(d + 1, j + 1))'.^2; % (1)
+                        for d = 1:dim
+                            distq = distq + (xyi(d, map) - pos(d, j))'.^2; % (1)
                         end
                         ltmax = distq < maxdisq;
-                        rowtot(j + 1) = sum(ltmax);
+                        rowtot(j) = sum(ltmax);
 
-                        if rowtot(j + 1) >= 1
-                            w = find(ltmax) - 1;
-                            coltot(map(w + 1) + 1) = coltot(map(w + 1) + 1) + 1;
-                            which1(j + 1) = map(w(1) + 1);
+                        if rowtot(j) >= 1
+                            w = find(ltmax);
+                            coltot(map(w)) = coltot(map(w)) + 1;
+                            which1(j) = map(w(1));
                         end
                     end
                 end
