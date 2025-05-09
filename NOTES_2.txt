@@ -1,0 +1,19 @@
+data types:
+
+type in -> type out:
+special rules for both languages, in general:
+input type = output type
+
+MAX WILL CAST TO LESSER TYPE IN MATLAB???
+
+declaring a number:
+IDL -> MATLAB
+0. -> single(0)
+0 -> idlFix(0)
+
+arithmetic:
+
+IDL more flexible, does automatic casting, MATLAB more strict so try to always 
+match IDL's behaviour by checking the output of an arithmetic between two
+different data types and cast in MATLAB
+- seems like IDL promotes to the "heavier" type

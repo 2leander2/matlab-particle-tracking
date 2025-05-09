@@ -1,0 +1,54 @@
+Unchanged:
+
+- ngood
+- z
+- dim
+- zspan
+- mem
+- volume
+- blocksize
+- dimm
+- coff
+- scube
+- coltot
+- rowtot
+- distq
+- ntrk
+- nvalid
+- nclust
+- bondlen
+- maxsz
+- losttot
+- ok
+- lost
+- maxdisp
+
+Shifted:
+
+- res
+- eyes
+- dd
+- istart
+- ispan
+- pos
+- resx
+- bigresx
+- maxid
+- uniqid
+- cube
+- si
+- spos
+- cub
+- strt
+- fnsh
+- which1
+- labelx
+- labely
+- bonds
+- uold
+- unew
+- st
+- fi
+- h
+- who
+- pt

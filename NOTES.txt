@@ -1,0 +1,36 @@
+Convention:
+
+For initial conversion:
+
+WRONG:
+If an index is calculated and stored in a variable
+prior to using it, keep it 0-based. When using it to access
+an array, adjust for 1-based. Instead of using MATLAB's double type for
+accessing and array, always cast to int32 to match IDL's behaviour. This is also true for
+n_elements.
+RIGHT:
+Calculate indices on 1-based. Don't change meanings of variables to precompute.
+Instead of using MATLAB's double type for
+accessing and array, always cast to int32 to match IDL's behaviour. This is also true for
+n_elements.
+
+For implicit types, IDL always uses single. Do this in MATLAB as well.
+Masks: same (logical vs uint8)
+
+iterating: if the loop index or range is already the right type, matlab should
+cast all other types automatically. double check to be sure.
+
+array arithmetic: weird in idl. when 9x1 + 1x9, first gets transposed and element
+wise addition follows (implicit expansion)
+
+Exception: when semantics change because of differences in native function,
+this rule can be ignored.
+
+This way, we have a clear way of telling when to copy
+IDL code 1:1 and when to adjust it.
+
+General:
+
+- Use disp when printing raw text.
+- Use fprintf only when printing includes variables.
+- Use warning and error
