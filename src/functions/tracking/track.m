@@ -372,8 +372,6 @@ function res = track(xyzs, maxdisp, varargin)
                         rnsteps = 1;
                         for ii = 1:nnew
                             rnsteps = rnsteps * numel(find(bonds(2, :) == unew(ii)));
-                            res = rnsteps;
-                            return
                             if rnsteps > 5e4
                                 warning('track.m: Difficult combinatorics encountered.');
                             end
@@ -587,31 +585,39 @@ function res = track(xyzs, maxdisp, varargin)
             end
             bigresx(:, i - ispan + 1:i) = resx(:, 1:ispan);
             resx = zeros(n, zspan, 'int32');
-            % ^^^^ Checked, for one iteration at least, this is correct.
 
-            wpull = find(pos(1, :) == -maxdisp);
+            wpull = find(pos(1, :) == -maxdisp + 1);
             npull = numel(wpull);
             if npull > 0
+                % TODO: check this branch, not reached yet.
                 lillist = zeros(2, 0, 'single');
                 for ipull = 1:npull
-                    wpull2 = find(bigresx(wpull(ipull), :) ~= -1);
+                    wpull2 = find(bigresx(wpull(ipull), :) ~= 0);
                     npull2 = numel(wpull2);
-                    lillist = [lillist, [bigresx(wpull(ipull), wpull2); ones(1, npull2, 'single') * uniqid(wpull(ipull))]];
+                    lillist = [lillist, ...
+                               [bigresx(wpull(ipull), wpull2); ...
+                                ones(1, npull2, 'single') * uniqid(wpull(ipull))]];
                 end
-                olist = [olist, lillist];
+                olist = [olist, lillist(:, 2:end)];
             end
-            wkeep = find(pos(1, :) >= 0);
+            wkeep = find(pos(1, :) >= 1);
             nkeep = numel(wkeep);
+            if nkeep == 0
+                error('track.m: No valid particles to track!');
+            end
             resx = resx(wkeep, :);
             bigresx = bigresx(wkeep, :);
             pos = pos(:, wkeep);
             mem = mem(wkeep);
             uniqid = uniqid(wkeep);
+            n = nkeep;
             dumphash = zeros(nkeep, 1, 'uint8');
             if ~isempty(goodenough)
                 nvalid = nvalid(wkeep);
             end
-            n = nkeep;
         end
     end
+
+    res = bigresx;
+    return
 end
