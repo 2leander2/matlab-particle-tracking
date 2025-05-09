@@ -209,7 +209,7 @@ function localMax = llmx3d(image, sep, pad)
     ww = find(a(:, :, pad(3) + 1:nz - pad(3)) > allmin) + (nx * ny * pad(3));
     nww = numel(ww);
     ss = idlSort(a(ww));
-    s = ww(ss(long(percentile * single(nww)) + 1:end) + 1);
+    s = ww(ss(long(percentile * single(nww)) + 1:end));
     s = [flip(s); 1];
 
     idx = 1;

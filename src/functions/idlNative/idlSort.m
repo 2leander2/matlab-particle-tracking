@@ -7,12 +7,11 @@ function sorted = idlSort(unsorted)
 
     % TEMPORARY WORKAROUND:
 
-    % sorted = idlCall("sort($1)", false, false, unsorted);
+    % sorted = idlCall("sort($1)", false, false, unsorted) + 1;
     % return
 
     % ACTUAL IMPLEMENTATION:
 
     % TODO, for now:
     [~, sorted] = sort(unsorted);
-    sorted = sorted - 1;
 end
