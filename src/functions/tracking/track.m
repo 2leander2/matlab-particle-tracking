@@ -159,7 +159,7 @@ function res = track(xyzs, maxdisp, varargin)
                 end
                 scube = mod(scube + nblocks, nblocks);
 
-                isort = long(idlSort(si)) + 1;
+                isort = long(idlSort(si));
 
                 strt = zeros(nblocks, 1, 'int16');
                 fnsh = ones(nblocks, 1, 'int16');
@@ -305,25 +305,24 @@ function res = track(xyzs, maxdisp, varargin)
                 numbonds = size(bonds, 2);
                 mbonds = bonds;
 
-                if (xdim > ydim) < 4
+                if max(xdim, ydim) < 4
                     nclust = 1;
                     maxsz = 0;
                     mxsz = xdim;
                     mysz = ydim;
-                    bmap = zeros(numbonds, 1, 'int32');
+                    bmap = zeros(numbonds, 1, 'int32') - 1;
                 else
-                    lista = zeros(numbonds, 1, 'int16');
-                    listb = zeros(numbonds, 1, 'int16');
+                    lista = ones(numbonds, 1, 'int16');
+                    listb = ones(numbonds, 1, 'int16');
                     nclust = 0;
                     maxsz = 0;
                     thru = xdim;
 
                     while thru ~= 0
-                        % TO BE CHECKED, branch not reached yet.
-                        w = find(bonds(2, :) >= 0);
+                        w = find(bonds(2, :) >= 1);
                         lista(1) = bonds(2, w(1));
                         listb(1) = bonds(1, w(1));
-                        bonds(:, w(1)) = -nclust;
+                        bonds(:, w(1)) = -(nclust + 1);
                         adda = 1;
                         addb = 1;
                         donea = 0;
@@ -331,25 +330,29 @@ function res = track(xyzs, maxdisp, varargin)
                         while (donea ~= adda) || (doneb ~= addb)
                             if donea ~= adda
                                 w = find(bonds(2, :) == lista(donea + 1));
-                                if ~isempty(w)
-                                    listb(addb + 1:addb + numel(w)) = bonds(1, w);
+                                ngood = numel(w);
+                                if ngood > 0
+                                    listb(addb + 1:addb + ngood) = bonds(1, w);
                                     bonds(:, w) = -(nclust + 1);
-                                    addb = addb + numel(w);
+                                    addb = addb + ngood;
                                 end
                                 donea = donea + 1;
                             end
                             if doneb ~= addb
                                 w = find(bonds(1, :) == listb(doneb + 1));
-                                if ~isempty(w)
-                                    lista(adda + 1:adda + numel(w)) = bonds(2, w);
+                                ngood = numel(w);
+                                if ngood > 0
+                                    lista(adda + 1:adda + ngood) = bonds(2, w);
                                     bonds(:, w) = -(nclust + 1);
-                                    adda = adda + numel(w);
+                                    adda = adda + ngood;
                                 end
                                 doneb = doneb + 1;
                             end
                         end
-                        xsz = numel(unique(listb(1:doneb)));
-                        ysz = numel(unique(lista(1:donea)));
+
+                        xsz = numel(uniq(listb(1:doneb), idlSort(listb(1:doneb))));
+                        ysz = numel(uniq(lista(1:donea), idlSort(lista(1:donea))));
+
                         if xsz * ysz > maxsz
                             maxsz = xsz * ysz;
                             mxsz = xsz;
@@ -360,25 +363,31 @@ function res = track(xyzs, maxdisp, varargin)
                     end
                     bmap = reshape(bonds(1, :), 1, []);
                 end
+                if verbose
+                    if nclust > 1
+                        plural = 's';
+                    else
+                        plural = '';
+                    end
+                    fprintf('track.m: %d: Permuting %d networks%s\n', i, nclust, plural);
+                    fprintf('track.m: %d: Max. network: %d x %d\n', i, mxsz, mysz);
+                end
 
                 for nc = 1:nclust
-                    w = find(bmap == -(nc - 1));
+                    w = find(bmap == -nc);
                     nbonds = numel(w);
                     bonds = mbonds(:, w);
                     lensq = bondlen(w);
 
-                    % TODO: extend the uniq function to allow 2 parameters
-                    % like the IDL version.
-                    [~, idxUold] = unique(bonds(1, :), 'stable');
-                    uold = bonds(1, sort(idxUold));
+                    uold = bonds(1, uniq(bonds(1, :), idlSort(bonds(1, :))));
                     nold = numel(uold);
-
-                    [~, idxUnew] = unique(bonds(2, :), 'stable');
-                    unew = bonds(2, sort(idxUnew));
+                    unew = bonds(2, uniq(bonds(2, :)));
                     nnew = numel(unew);
 
+                    disp(nnew);
                     if nnew > 5
                         % TODO: check this branch, not reached yet.
+                        warning('track.m: This branch is untested.');
                         rnsteps = 1;
                         for ii = 1:nnew
                             rnsteps = rnsteps * numel(find(bonds(2, :) == unew(ii)));
