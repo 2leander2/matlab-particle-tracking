@@ -101,7 +101,7 @@ function res = track(xyzs, maxdisp, varargin)
             [minn, maxx] = bounds(xyzs(d, w), "all");
             volume = volume * (maxx - minn);
         end
-        % TODO extract max to idlMax because of implicit type casting differences.
+        % TODO: extract max to idlMax because of implicit type casting differences.
         blocksize = max(maxdisp, (single(volume) / ...
                                   (single(20) * single(ngood)))^(single(1) / single(dim)));
     end
@@ -231,8 +231,9 @@ function res = track(xyzs, maxdisp, varargin)
                     nontrivial = 0;
                 end
             else
-                % TODO check this branch, need to adjust input
+                % TODO: check this branch, need to adjust input
                 % such that notnsqrd is false.
+                warning('track.m: This branch is untested.');
                 wh = find(pos(1, :) >= 0);
                 ntrack = numel(wh);
                 if ntrack == 0
@@ -590,7 +591,7 @@ function res = track(xyzs, maxdisp, varargin)
             end
             if ~verbose && ~quiet
                 fprintf('track.m: %d of %d done. Tracking %d particles, %d tracks total.\n', ...
-                        i + 1, z, ntrk, n);
+                        i, z, ntrk, n);
             end
             bigresx(:, i - ispan + 1:i) = resx(:, 1:ispan);
             resx = zeros(n, zspan, 'int32');
@@ -599,6 +600,7 @@ function res = track(xyzs, maxdisp, varargin)
             npull = numel(wpull);
             if npull > 0
                 % TODO: check this branch, not reached yet.
+                warning('track.m: This branch is untested.');
                 lillist = zeros(2, 0, 'single');
                 for ipull = 1:npull
                     wpull2 = find(bigresx(wpull(ipull), :) ~= 0);
