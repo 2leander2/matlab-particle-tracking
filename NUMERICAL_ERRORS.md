@@ -33,8 +33,11 @@ For each, we report:
 - **Notes:**  
   - Affects downstream algorithms that depend on processing order.
 - **Possible Solutions:**  
-  - Implement a custom unstable sort in MATLAB to mimic IDL's behavior.
-  - Always break ties using a secondary index to enforce consistent ordering.
+  - Implement one of the sorting algorithms from numerical recipes, most probably `Quicksort`.
+  - Then, create a C-program to call the actual IDL `sort` function from the idl.dll.
+  - Compare the numerical recipes implementation with the IDL `sort` function to ensure they are equivalent.
+  - Compile it to mex and use it in MATLAB.
+  - For cross-platform compatibility, consider trying to replicate the mex function in pure MATLAB.
 
 ---
 
