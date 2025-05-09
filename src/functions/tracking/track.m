@@ -176,16 +176,26 @@ function res = track(xyzs, maxdisp, varargin)
                 rowtot = zeros(n, 1, 'int16');
                 which1 = ones(n, 1, 'int16');
                 for j = 1:n
-                    map = idlFix(0);
                     s = mod(scube + spos(j) - 1, nblocks) + 1;
                     w = find(strt(s) ~= 0);
                     ngood = numel(w);
                     if ngood ~= 0
                         s = s(w);
+
+                        maxMapSize = 0;
                         for k = 1:ngood
-                            map = [map; isort(strt(s(k)):fnsh(s(k)))];
+                            maxMapSize = maxMapSize + fnsh(s(k)) - strt(s(k)) + 1;
                         end
-                        map = map(2:end);
+                        map = zeros(maxMapSize, 1, 'int16');
+                        currentPos = 1;
+
+                        for k = 1:ngood
+                            range = strt(s(k)):fnsh(s(k));
+                            rangeLength = length(range);
+                            map(currentPos:currentPos + rangeLength - 1) = isort(range);
+                            currentPos = currentPos + rangeLength;
+                        end
+                        map = map(1:currentPos - 1);
 
                         distq = zeros(numel(map), 1, 'double'); % Double because of implicit casting
                         for d = 1:dim
