@@ -44,8 +44,6 @@ function res = track(xyzs, maxdisp, varargin)
 
     ngood = res(2) - res(1);
     eyes = long(0:ngood - 1)' + res(1);
-    res = ngood;
-    return
 
     if ~isempty(inipos)
         pos = inipos(1:dim, :);
@@ -65,8 +63,8 @@ function res = track(xyzs, maxdisp, varargin)
         zspan = 10;
     end
 
-    resx = ones(n, zspan, 'int32');
-    bigresx = ones(n, z, 'int32');
+    resx = zeros(n, zspan, 'int32');
+    bigresx = zeros(n, z, 'int32');
     mem = zeros(n, 1, 'int32');
     uniqid = single(1:n);
     maxid = n + 1;
@@ -93,10 +91,11 @@ function res = track(xyzs, maxdisp, varargin)
         for d = 1:dim
             numb = 0;
             for j = 1:(3^(d - 1)):(3^dim)
-                cube(d, j:j + (3^(d - 1) - 1)) = numb;
+                cube(d, j:j + (3^(d - 1) - 1)) = numb + 1;
                 numb = mod(numb + 1, 3);
             end
         end
+
         volume = 1;
         for d = 1:dim
             [minn, maxx] = bounds(xyzs(d, w), "all");
@@ -106,23 +105,22 @@ function res = track(xyzs, maxdisp, varargin)
         blocksize = max(maxdisp, (single(volume) / ...
                                   (single(20) * single(ngood)))^(single(1) / single(dim)));
     end
-    % ^^^^ Checked
-    % Complete down here
+
     for i = istart:z
-        ispan = mod(i - 1, zspan);
+        ispan = mod(i - 1, zspan) + 1;
 
         m = res(i + 1) - res(i);
         eyes = int32(0:m - 1)' + res(i);
 
         if m > 0
             xyi = xyzs(1:dim, eyes);
-            found = zeros(m, 1, 'uint8');
+            found = zeros(m, 1, 'uint8'); % Could be a logical array.
 
             if notnsqrd
                 abi = long(xyi ./ blocksize);
                 abpos = long(pos ./ blocksize);
                 si = ones(m, 1, 'int32');
-                spos = zeros(n, 1, 'int32');
+                spos = ones(n, 1, 'int32');
                 dimm = zeros(dim, 1, 'int32');
                 coff = int32(1);
                 for j = 1:dim
@@ -148,7 +146,7 @@ function res = track(xyzs, maxdisp, varargin)
                 coff = int32(1);
                 for j = 1:dim
                     % Tranpose because of implicit expansion (1)
-                    scube = scube + cub(j, :)' .* coff';
+                    scube = scube + (cub(j, :) - 1)' .* coff';
                     coff = coff .* dimm(j);
                 end
 
@@ -176,12 +174,10 @@ function res = track(xyzs, maxdisp, varargin)
 
                 coltot = zeros(m, 1, 'int16');
                 rowtot = zeros(n, 1, 'int16');
-                which1 = zeros(n, 1, 'int16');
+                which1 = ones(n, 1, 'int16');
                 for j = 1:n
                     map = idlFix(0);
-                    s = mod(scube + spos(j), nblocks);
-                    res = scube;
-                    return
+                    s = mod(scube + spos(j) - 1, nblocks) + 1;
                     w = find(strt(s) ~= 0);
                     ngood = numel(w);
                     if ngood ~= 0
@@ -189,8 +185,6 @@ function res = track(xyzs, maxdisp, varargin)
                         for k = 1:ngood
                             map = [map; isort(strt(s(k)):fnsh(s(k)))];
                         end
-                        res = map;
-                        return
                         map = map(2:end);
 
                         distq = zeros(numel(map), 1, 'double'); % Double because of implicit casting
@@ -207,10 +201,7 @@ function res = track(xyzs, maxdisp, varargin)
                         end
                     end
                 end
-
-                res = rowtot;
-                return
-
+                % ^^^^ Checked all the above code for correctness.
                 ntrk = int16(n - sum(rowtot == 0));
                 w = find(rowtot == 1);
                 if ~isempty(w)
