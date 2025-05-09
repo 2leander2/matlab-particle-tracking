@@ -75,7 +75,7 @@ function res = track(xyzs, maxdisp, varargin)
         nvalid = zeros(n, 1, "int16");
     end
 
-    if ~isempty(inipos)
+    if isempty(inipos)
         resx(:, 1) = eyes;
         if ~isempty(goodenough)
             nvalid = nvalid + 1;
@@ -201,14 +201,13 @@ function res = track(xyzs, maxdisp, varargin)
                         end
                     end
                 end
-                % ^^^^ Checked all the above code for correctness.
-                ntrk = int16(n - sum(rowtot == 0));
+                ntrk = idlFix(n - sum(rowtot == 0));
                 w = find(rowtot == 1);
                 if ~isempty(w)
                     ww = find(coltot(which1(w)) == 1);
                     if ~isempty(ww)
                         ndx = w(ww);
-                        resx(ndx, ispan) = eyes(which1(ndx))';
+                        resx(ndx, ispan) = eyes(which1(ndx));
                         found(which1(ndx)) = 1;
                         rowtot(ndx) = 0;
                         coltot(which1(ndx)) = 0;
@@ -222,6 +221,8 @@ function res = track(xyzs, maxdisp, varargin)
                     nontrivial = 0;
                 end
             else
+                % TODO check this branch, need to adjust input
+                % such that notnsqrd is false.
                 wh = find(pos(1, :) >= 0);
                 ntrack = numel(wh);
                 if ntrack == 0
