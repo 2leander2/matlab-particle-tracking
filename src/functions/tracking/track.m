@@ -89,14 +89,12 @@ function res = track(xyzs, maxdisp, varargin)
     if notnsqrd
         cube = zeros(dim, 3^dim, 'int32');
         for d = 1:dim
-            numb = 1;
-            for j = 1:(3^d):(3^dim)
-                cube(d, j:j + (3^d)) = numb;
+            numb = 0;
+            for j = 1:(3^(d - 1)):(3^dim)
+                cube(d, j:j + (3^(d - 1) - 1)) = numb;
                 numb = mod(numb + 1, 3);
             end
         end
-        res = cube;
-        return
         volume = 1;
         for d = 1:dim
             [minn, maxx] = bounds(xyzs(d, w), "all");
