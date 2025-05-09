@@ -256,8 +256,7 @@ function res = track(xyzs, maxdisp, varargin)
                 ntrk = int16(n - sum(rowtot == 0));
                 w = find(rowtot == 1);
                 if ~isempty(w)
-                    ww = find(coltot(which1(w)) == 1);
-                    ndx = w(ww);
+                    ndx = w(coltot(which1(w)) == 1);
                     if ~isempty(ndx)
                         resx(ndx, ispan) = eyes(which1(ndx))';
                         found(which1(ndx)) = 1;
@@ -388,7 +387,7 @@ function res = track(xyzs, maxdisp, varargin)
                     nlost = max(nnew - nold, 0);
 
                     for ii = 1:nold
-                        h(find(bonds(1, :) == uold(ii))) = ii;
+                        h(bonds(1, :) == uold(ii)) = ii;
                     end
 
                     st(1) = 1;
