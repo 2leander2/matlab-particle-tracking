@@ -2,7 +2,7 @@ function testUniq()
     dbstop if error;
     addpath(genpath('../functions'));
     numTests = 10;
-    dataTypesToTest = {'single', 'double'};
+    dataTypesToTest = {'single', 'double', 'int16'};
 
     for i = 1:numTests
         fprintf('testUniq.m: Iteration: %d\n', i);
@@ -16,12 +16,14 @@ function testUniq()
 end
 
 function testParameters(dataType)
-    duplicates = rand(10000, 1);
+    duplicates = rand(10000, 1) * 10;
     switch dataType
         case 'single'
             duplicates = single(duplicates);
         case 'double'
             duplicates = double(duplicates);
+        case 'int16'
+            duplicates = int16(duplicates);
         otherwise
             error('testUniq.m: Unsupported data type: %s', dataType);
     end
