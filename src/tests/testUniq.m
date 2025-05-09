@@ -25,11 +25,21 @@ function testParameters(dataType)
         otherwise
             error('testUniq.m: Unsupported data type: %s', dataType);
     end
-    duplicates = sort(duplicates);
-    unique = uniq(duplicates);
+    unique = uniq(duplicates) - 1;
     uniqueIdl = idlCall("uniq($1)", false, false, duplicates);
-    assert(isequal(unique - 1, uniqueIdl), ...
+    assert(isequal(unique, uniqueIdl), ...
            'testUniq.m: Assert failed. The two arrays are not equal.');
-    disp('testUniq.m: Test passed');
 
+    unique = uniq(duplicates, idlSort(duplicates)) - 1;
+    uniqueIdl = idlCall("uniq($1, $2)", false, false, duplicates, idlSort(duplicates) - 1);
+    assert(isequal(unique, uniqueIdl), ...
+           'testUniq.m: Assert failed. The two arrays are not equal.');
+
+    duplicates = duplicates(idlSort(duplicates));
+    unique = uniq(duplicates) - 1;
+    uniqueIdl = idlCall("uniq($1)", false, false, duplicates);
+    assert(isequal(unique, uniqueIdl), ...
+           'testUniq.m: Assert failed. The two arrays are not equal.');
+
+    disp('testUniq.m: Test passed');
 end
