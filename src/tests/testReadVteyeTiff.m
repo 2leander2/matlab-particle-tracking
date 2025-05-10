@@ -10,7 +10,7 @@ function testReadVteyeTiff()
     tiffStack = '../../data/tiff_stacks/001_T0.tif';
 
     image = readVteyeTiff(tiffStack);
-    imageIdl = idlCall(sprintf('readVteyeTiff(''%s'')', relToAbsPath(tiffStack)), false);
+    imageIdl = idlCall(sprintf('read_vteye_tiff(''%s'')', relToAbsPath(tiffStack)), true, false);
 
     assert(isequal(image, imageIdl), ...
            'testReadVteyeTiffIdl.m: The read image is not the same as the idl written image.');

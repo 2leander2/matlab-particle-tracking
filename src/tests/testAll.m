@@ -10,7 +10,7 @@ function testAll()
     %
     %   See also TESTBPASS3D, TESTBYTSCL, TESTCONVERSIONFUNCTIONS,
     %   TESTCONVOL, TESTFEATURE3D, TESTFOVER3D, TESTPLOTHIST,
-    %   TESTREADVTEYETIFF, TESTWRITETIFFSTACK
+    %   TESTREADVTEYETIFF, TESTTRACK, TESTUNIQ, TESTWRITETIFFSTACK
 
     testBpass3d();
     testBytscl();
@@ -20,6 +20,8 @@ function testAll()
     testFover3d();
     testPlotHist();
     testReadVteyeTiff();
+    testTrack();
+    testUniq();
     testWriteTiffStack();
     disp("testAll.m: All tests passed.");
 end
