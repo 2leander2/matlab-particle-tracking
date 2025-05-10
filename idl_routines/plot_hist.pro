@@ -11,7 +11,7 @@
 ; original version by John C. Crocker
 ; slightly revised, Feb '99, Eric R. Weeks; /log added 2-23-99
 ;
-pro plot_hist,d,data,coff,nterms=nterms,fit=fit,xrange=xrange,binsize=binsize,$
+function plot_hist,d,data,coff,nterms=nterms,fit=fit,xrange=xrange,binsize=binsize,$
 	noplot=noplot,oplot=oplot,jitter = jitter,center=center,log=log
 
 if keyword_set(fit) then center=1;         ERW 2-22-99
@@ -166,5 +166,6 @@ if keyword_set(fit) then begin
 	endif
 endif
 
+return, data
 
 end
