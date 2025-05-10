@@ -174,7 +174,7 @@ imask = where(bmask gt 0) + bignum -(nx*ny*(extent(2)/2)) $
 ; set it to 0.8 or so if you have lots of tiny spikes, to run faster
 percentile = 0.7
 
-hash = bytarr(nx,ny,nz)+1B
+hashes = bytarr(nx,ny,nz)+1B
 ww = where(a(*,*,pad(2):nz-pad(2)-1) gt allmin,nww) + (nx*ny*pad(2))
 ss = sort(a(ww))
 s = ww(ss(percentile*nww:*))
@@ -196,15 +196,15 @@ repeat begin
 ; 	if our friend is a local max, then nuke out the big mask, update r
 	if m ge actmax then begin
 		r = [[r],[rr]]
-		hash((rr+imask) mod bignum) = 0
+		hashes((rr+imask) mod bignum) = 0
 	endif else begin
 		w = where(a((rr+imask) mod bignum) lt m, nw)
-		if nw gt 0 then hash((rr+imask(w) mod bignum)) = 0
+		if nw gt 0 then hashes((rr+imask(w) mod bignum)) = 0
 	endelse
 
 ;	get the next non-nuked id
 	; 2nd half of this added 8-31-01 / ERW:
-	repeat idx = idx+1 until (hash(s(idx)) eq 1 or idx ge erwidx)
+	repeat idx = idx+1 until (hashes(s(idx)) eq 1 or idx ge erwidx)
 	; if statement, and else action added 8-31-01 / ERW
 	if (idx lt erwidx) then begin
 		rr = s(idx)
