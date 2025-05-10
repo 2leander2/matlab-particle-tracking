@@ -24,6 +24,8 @@
 ;   BPHI:   high parameter(s) for bpass (can be 1D or 3D)
 ;   DIA:    diameter for feature3d (can be 1D or 3D)
 ;   SEP:    separation for feature3d (can be 1D or 3D)
+;   MASS:   masscut for feature3d
+;   THRESH: threshold for feature3d
 ;   GDF:    Set /gdf to read gdf files created by IDL.
 ;   TIFF:   Set /tiff to read tiff files from VT-Eye.
 ;   NORAN:  Set /noran to read noran files
@@ -31,6 +33,8 @@
 ;   INVERT: Set /invert to invert the images to be analysed.
 ;   PAD:    Set /pad to add extra slice on bottom & top
 ;   DEBUG:  Set /debug to output the corrected image right before bpass
+;   SKIP:   Set /skip to avoid fancy image shading corrections
+;				(/skip is useful for inhomogeneous pictures like gels)
 ;
 ; OUTPUT:
 ;  For each file 'myfile', writes a gdf file 'pt.myfile' with the
@@ -67,13 +71,16 @@
 ;          - added this header
 ; 7-23-06  Eric Weeks
 ;          - modified from gpt3d.pro to be more like epretrack.pro
+;12-19-07  Eric Weeks
+;          - added MASS keyword
 ; OTHER:
 ;  This uses John Crocker's revised "feature3d"
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 pro ept3d, fname, bplo=bplo,bphi=bphi,dia=dia,sep=sep, $
            gdf=gdf, tiff=tiff, noran=noran, invert=invert, $
-           debug=debug, nofix=nofix, pad=pad
+           debug=debug, nofix=nofix, pad=pad, skip=skip, $
+           mass=mass, thresh=thresh
 
 message, /inf, "WARNING: default parameters are somewhat arbitrary"
 
@@ -81,6 +88,8 @@ if (not keyword_set(bplo)) then bplo = [1,1,1]
 if (not keyword_set(bphi)) then bphi = [5,5,5]
 if (not keyword_set(dia)) then   dia = [11,11,11]
 if (not keyword_set(sep)) then   sep = dia/2
+if (not keyword_set(mass)) then mass = 0
+if (not keyword_set(thresh)) then thresh = 0.25
 print,"separation = ",sep
 
 f = findfile(fname,count=nf)
@@ -95,7 +104,7 @@ for i = 0,nf-1 do begin
       a3 = read_gdf(f(i)) & flag = 1b
    endif else begin
 	   if (keyword_set(tiff)) then begin
-	      a3 = read_vteye_tiff(f(i)) & flag = 1b
+	      a3 = readtiffstack(f(i)) & flag = 1b
 	   endif
 		if (keyword_set(noran)) then begin
 	      a3 = read_noran(f(i)) & flag = 1b
@@ -129,19 +138,25 @@ for i = 0,nf-1 do begin
 	   endwhile
 	endif
    
-   ;;This block fits the average gradient in intensity 
-   ;;in the z diraction to a straight line and subtracts it 
-   ;;from the picture to compensate for darker slices deeper in
-   ;;the sample
-   za=total(total(a3,1),1)/nx/ny 
-   nzarr=findgen(nz)
-   fit=linfit(nzarr,za)
-   a4=float(a3) & for j=0,nz-1 do a4(*,*,j)=a4(*,*,j)-(j*fit[1])
-   a3=0
+   if (not keyword_set(skip)) then begin
+	   ;;This block fits the average gradient in intensity 
+	   ;;in the z diraction to a straight line and subtracts it 
+	   ;;from the picture to compensate for darker slices deeper in
+	   ;;the sample
+	   za=total(total(a3,1),1)/nx/ny 
+	   nzarr=findgen(nz)
+	   fit=linfit(nzarr,za)
+	   a4=float(a3) & for j=0,nz-1 do a4(*,*,j)=a4(*,*,j)-(j*fit[1])
+	   mina4 = min(a4)
+	   if (mina4 lt 0) then a4=a4-mina4+0.01;  /* BUG FIX 7-10-07 */
+	   a3=0
    
-   ;;Evens out each 2D slice
-   a5=unshade2(a4)
-   a4=0
+	   ;;Evens out each 2D slice
+	   a5=unshade2(a4)
+	   a4=0
+    endif else begin
+	   a5 = a3 & a3 = 0
+    endelse
    
 	if (keyword_set(pad)) then begin
 	   ;;prepend 1st slice and append last slice to data to avoid
@@ -160,7 +175,7 @@ for i = 0,nf-1 do begin
    
    ;;Look for features in 3D
    message,'feature3d:' +f(i),/inf
-   c=feature3d(b,dia,sep=sep,thresh=0.25)
+   c=feature3d(b,dia,sep=sep,mass=mass,thresh=thresh)
    b=0
    
    write_gdf,c,'pt.'+f(i)
