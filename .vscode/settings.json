@@ -4,8 +4,9 @@
         "editor.formatOnSave": false
     },
     "idl.code.formatting": {
-        "autoDoc": true,
-        "tabWidth": 4
+        "autoDoc": false,
+        "tabWidth": 4,
+        "autoFix": false,
     },
     "idl.languageServer.fullParse": false,
     "[matlab]": {

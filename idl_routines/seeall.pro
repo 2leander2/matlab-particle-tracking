@@ -1,4 +1,4 @@
-; seeall.pro      10-29-98  Eric Weeks
+; seeall.pro			10-29-98	Eric Weeks
 ;
 ; see http://www.physics.emory.edu/~weeks/idl
 ;    for more information and software updates
@@ -26,7 +26,7 @@ end
 
 
 pro seeall,tr,dot=dot,izz=izz,dr=dr,short=short,noz=noz,id=id, $
-  zdata=zdata
+	zdata=zdata
 ; currently works only for ubertracker data
 ; izz sets the 4th graph to be tr(izz,*)
 ; /dr to plot sqrt(dx*dx+dy*dy) instead of z-coord
@@ -39,7 +39,7 @@ if (not keyword_set(izz)) then izz=2
 if (not keyword_set(zdata)) then zdata=-1
 
 len=sa_lentrk(tr)
-on_error,1;     return to $MAIN
+on_error,1;			return to $MAIN
 
 s=sort(len(0,*))
 if (keyword_set(short)) then s=reverse(s)
@@ -130,4 +130,3 @@ endelse
 return
 
 end
-
