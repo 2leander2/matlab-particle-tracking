@@ -41,7 +41,7 @@ function res = bpass3d(image, lnoise, lobject, varargin)
     gx = gx / sum(gx);
     bx = ones(N, 1, 'single') * (-1 / N);
 
-    factor = sum(gx.^2) - 1 / N;
+    factor = sum(gx.^2) - single(fix(1 / N));
 
     % Handle Y- and Z-direction filters, similar to X
     if isscalar(lnoise)
