@@ -6,7 +6,7 @@ function testTrack()
     % For now, we will load it from a file.
 
     % Pre track features are from IDL, so 0-indexed
-    featuresIdl = importdata('../../data/cached_features/pre_track.txt')';
+    featuresIdl = importdata('../../data/pre_tracked_particles/pre_track.txt')';
     % Convert to exact binary representation such that adding 1.0 does not change the value.
     denominator = 64;
     featuresIdl = round(featuresIdl * denominator) / denominator;
