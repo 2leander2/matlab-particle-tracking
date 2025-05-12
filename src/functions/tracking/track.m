@@ -182,32 +182,27 @@ function res = track(xyzs, maxdisp, varargin)
                     if ngood ~= 0
                         s = s(w);
 
-                        maxMapSize = 0;
-                        for k = 1:ngood
-                            maxMapSize = maxMapSize + fnsh(s(k)) - strt(s(k)) + 1;
-                        end
-                        map = zeros(maxMapSize, 1, 'int16');
+                        maplen = sum(fnsh(s) - strt(s) + 1);
+                        map(1:maplen) = 0;
                         currentPos = 1;
-
                         for k = 1:ngood
                             range = strt(s(k)):fnsh(s(k));
                             rangeLength = length(range);
                             map(currentPos:currentPos + rangeLength - 1) = isort(range);
                             currentPos = currentPos + rangeLength;
                         end
-                        map = map(1:currentPos - 1);
+                        mapidx = map(1:currentPos - 1);
 
-                        distq = zeros(numel(map), 1, 'double'); % Double because of implicit casting
-                        for d = 1:dim
-                            distq = distq + (xyi(d, map) - pos(d, j))'.^2; % (1)
-                        end
+                        diffs = xyi(:, mapidx) - pos(:, j);
+                        distq = sum(diffs.^2, 1)';
+
                         ltmax = distq < maxdisq;
                         rowtot(j) = sum(ltmax);
 
                         if rowtot(j) >= 1
                             w = find(ltmax);
-                            coltot(map(w)) = coltot(map(w)) + 1;
-                            which1(j) = map(w(1));
+                            coltot(mapidx(w)) = coltot(mapidx(w)) + 1;
+                            which1(j) = mapidx(w(1));
                         end
                     end
                 end
