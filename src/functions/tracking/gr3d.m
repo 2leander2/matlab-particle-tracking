@@ -36,6 +36,11 @@ function result = gr3d(data, varargin)
     lilnb = 0;
     enone = 0;
     nnbar = 0;
+    if ~noplot
+        figure;
+        cla;
+        hold on;
+    end
     for t = tmin:tmax
         w = find(data(tel, :) == t);
         nw = numel(w);
@@ -54,15 +59,22 @@ function result = gr3d(data, varargin)
             nnbar = count / (enone * lilnb * deltar);
             if ~noplot && nw2 > 1
                 if dim == 3
+                    cla;
                     plot(rvec(w2), resultgr(w2) * nnbar);
+                    drawnow;
                 end
                 if dim == 2 && mod(t - 1, 10) == 0
+                    cla;
                     plot(rvec(w2), resultgr(w2) * nnbar);
+                    drawnow;
                 end
             end
         else
             fprintf('gr3d.m: No particles found at time %.2f\n', t);
         end
+    end
+    if ~noplot
+        hold off;
     end
     resultgr = resultgr * nnbar;
     n = numel(resultgr);
