@@ -19,7 +19,8 @@ function testGr3d()
 
     disp('testGr3d.m: Running gr3d');
     result = gr3d(tracked, "rmin", rmin, "rmax", rmax, "deltar", deltar, "track", track);
-    resultIdl = idlCall("ericgr3d($1, rmin = $2, rmax = $3, deltar = $4, track = $5)", true, false, ...
+    resultIdl = idlCall("ericgr3d($1, rmin = $2, rmax = $3, deltar = $4, track = $5)", ...
+                        false, true, ...
                         trackedIdl, rmin, rmax, deltar, track);
 
     absError = abs(result - resultIdl);
