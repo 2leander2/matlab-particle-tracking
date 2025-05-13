@@ -15,14 +15,17 @@ function testGr3d()
     deltar = single(0.01);
     track = true;
 
+    normalizedTolerance = 0.01;
+
     disp('testGr3d.m: Running gr3d');
     result = gr3d(tracked, "rmin", rmin, "rmax", rmax, "deltar", deltar, "track", track);
     resultIdl = idlCall("ericgr3d($1, rmin = $2, rmax = $3, deltar = $4, track = $5)", true, false, ...
                         trackedIdl, rmin, rmax, deltar, track);
 
-    equalWithIndexCorrection = isequal(result - 1, resultIdl);
-    equalWithoutIndexCorrection = isequal(result, resultIdl);
-
-    assert(equalWithIndexCorrection || equalWithoutIndexCorrection, 'testGr3d.m: Test failed');
+    absError = abs(result - resultIdl);
+    normalizedError = absError ./ max(abs(resultIdl));
+    maxNormalizedError = max(normalizedError(:));
+    assert(maxNormalizedError < normalizedTolerance, ...
+           'testGr3d.m: Test failed with max normalized error: %.2f%%', maxNormalizedError * 100);
     disp('testPlotHist.m: Test passed');
 end

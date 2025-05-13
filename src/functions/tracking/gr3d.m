@@ -30,7 +30,7 @@ function result = gr3d(data, varargin)
 
     [tmin, tmax] = bounds(data(tel, :), "all");
     nr = (rmax - rmin) / deltar + 1;
-    rvec = single(0:nr - 1) * deltar + rmin;
+    rvec = single(0:nr - 1)' * deltar + rmin;
 
     count = 0;
     lilnb = 0;
@@ -41,7 +41,7 @@ function result = gr3d(data, varargin)
         nw = numel(w);
         if nw > 2
             fprintf('gr3d.m: %.2f/%.2f\n', t, tmax);
-            tempgr = grPartial(data(1:dim, w), rmin, rmax, deltar, lilnb, enone);
+            [tempgr, lilnb, enone] = grPartial(data(1:dim, w), rmin, rmax, deltar, lilnb, enone);
             if count == 0
                 resultgr = tempgr;
             else
@@ -50,6 +50,7 @@ function result = gr3d(data, varargin)
             count = count + 1;
             w2 = find(resultgr > 0.0);
             nw2 = numel(w2);
+            % Numerical error below, in order of ?
             nnbar = count / (enone * lilnb * deltar);
             if ~noplot && nw2 > 1
                 if dim == 3
@@ -63,14 +64,12 @@ function result = gr3d(data, varargin)
             fprintf('gr3d.m: No particles found at time %.2f\n', t);
         end
     end
-    % resultgr = resultgr * nnbar;
-    result = resultgr;
-    return
+    resultgr = resultgr * nnbar;
     n = numel(resultgr);
-    result = [rvec(1:n)', resultgr(1:n)'];
+    result = [rvec(1:n), resultgr(1:n)]';
 end
 
-function result = grPartial(data, rmin, rmax, deltar, lilnbar, enone)
+function [result, lilnbar, enone] = grPartial(data, rmin, rmax, deltar, lilnbarIn, enoneIn)
     dim = size(data, 1);
     nr = (rmax - rmin) / deltar + 1;
     result = zeros(nr, 1, "single");
@@ -98,9 +97,8 @@ function result = grPartial(data, rmin, rmax, deltar, lilnbar, enone)
     else
         vol = (xmax - xmin) * (ymax - ymin);
     end
-    % Just never used???
-    lilnbar = lilnbar + npts / vol;
-    enone = enone + nw1;
+    lilnbar = lilnbarIn + npts / vol;
+    enone = enoneIn + nw1;
 
     twopi = single(2 * 3.14159265358);
     rvec = single(0:nr - 1)' * deltar + rmin;
@@ -119,7 +117,7 @@ function result = grPartial(data, rmin, rmax, deltar, lilnbar, enone)
             if dim == 3
                 z0 = zmax - d0(3);
                 z1 = d0(3) - zmin;
-                % Numeric error below
+                % Numeric error below, in order of 1e-6
                 normz = twopi .* rvec .* single(min(double(rvec), z0) + min(double(rvec), z1));
                 normz = double(normz);
                 normz(1) = 1;
