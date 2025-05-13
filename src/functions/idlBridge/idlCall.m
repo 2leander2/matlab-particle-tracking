@@ -63,7 +63,12 @@ function [inputTempFile, outputTempFile] = createTempFiles(hasInput, hasOutput, 
             datasetName = ['/input' num2str(i)];
             inputData = varargin{i};
             dataSize = size(inputData);
-            h5create(inputTempFile, datasetName, dataSize, 'Datatype', class(inputData));
+            dataType = class(inputData);
+            if dataType == "logical"
+                inputData = uint8(inputData);
+                dataType = class(inputData);
+            end
+            h5create(inputTempFile, datasetName, dataSize, 'Datatype', dataType);
             h5write(inputTempFile, datasetName, inputData);
         end
     else
