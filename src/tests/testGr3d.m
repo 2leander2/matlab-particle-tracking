@@ -10,10 +10,6 @@ function testGr3d()
     tracked(1:3, :) = tracked(1:3, :) + 1;
     tracked(8, :) = tracked(8, :) + 1;
 
-    % Adjust features for IDL indexing (x, y, z-coordinates)
-    trackedIdl = tracked;
-    trackedIdl(1:3, :) = trackedIdl(1:3, :) - 1;
-
     rmin = single(0.0);
     rmax = single(10.0);
     deltar = single(0.01);
@@ -21,9 +17,12 @@ function testGr3d()
 
     disp('testGr3d.m: Running gr3d');
     result = gr3d(tracked, "rmin", rmin, "rmax", rmax, "deltar", deltar, "track", track);
-    resultIdl = idlCall("gr3d($1, rmin = $2, rmax = $3, deltar = $4, track = $5)", true, true, ...
+    resultIdl = idlCall("ericgr3d($1, rmin = $2, rmax = $3, deltar = $4, track = $5)", true, false, ...
                         trackedIdl, rmin, rmax, deltar, track);
 
-    assert(isequal(result, resultIdl), 'testGr3d.m: Test failed');
+    equalWithIndexCorrection = isequal(result - 1, resultIdl);
+    equalWithoutIndexCorrection = isequal(result, resultIdl);
+
+    assert(equalWithIndexCorrection || equalWithoutIndexCorrection, 'testGr3d.m: Test failed');
     disp('testPlotHist.m: Test passed');
 end

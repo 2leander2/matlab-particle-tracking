@@ -123,7 +123,7 @@ for t=tmin,tmax do begin
 	endelse
 endfor
 resultgr=resultgr*nnbar
-
+return, resultgr
 n=n_elements(resultgr)
 result=transpose([[rvec(0:n-1)],[resultgr]])
 

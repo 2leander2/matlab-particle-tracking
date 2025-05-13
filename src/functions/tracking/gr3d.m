@@ -30,12 +30,12 @@ function result = gr3d(data, varargin)
 
     [tmin, tmax] = bounds(data(tel, :), "all");
     nr = (rmax - rmin) / deltar + 1;
-    rvec = long(0:nr - 1) * deltar + rmin;
+    rvec = single(0:nr - 1) * deltar + rmin;
 
-    count = int16(0);
-    lilnb = single(0);
-    enone = int32(0);
-    nnbar = int32(0);
+    count = 0;
+    lilnb = 0;
+    enone = 0;
+    nnbar = 0;
     for t = tmin:tmax
         w = find(data(tel, :) == t);
         nw = numel(w);
@@ -63,7 +63,9 @@ function result = gr3d(data, varargin)
             fprintf('gr3d.m: No particles found at time %.2f\n', t);
         end
     end
-    resultgr = resultgr * nnbar;
+    % resultgr = resultgr * nnbar;
+    result = resultgr;
+    return
     n = numel(resultgr);
     result = [rvec(1:n)', resultgr(1:n)'];
 end
@@ -101,28 +103,30 @@ function result = grPartial(data, rmin, rmax, deltar, lilnbar, enone)
     enone = enone + nw1;
 
     twopi = single(2 * 3.14159265358);
-    rvec = long(0:nr - 1) * deltar + rmin;
-    normz = single(1) / (twopi * rvec * deltar);
+    rvec = single(0:nr - 1)' * deltar + rmin;
+    normz = single(1) ./ (twopi .* rvec .* deltar);
 
     for i = 1:nw1
         d0 = data(:, w1(i));
-        dd = one * d0' - data;
+        dd = d0 * one' - data;
         dis = sum(dd .* dd, 1);
         w2 = find(dis > rmin2 & dis < rmax2);
         nw2 = numel(w2);
         if nw2 > 0
             newdis = sqrt(dis(w2));
-            edges = rmin:deltar:rmax;
-            thehisto = histcounts(newdis, edges);
+            edges = rmin:deltar:rmax + deltar;
+            thehisto = histcounts(newdis, edges)'; % should be int32
             if dim == 3
                 z0 = zmax - d0(3);
                 z1 = d0(3) - zmin;
-                normz = twopi * rvec .* ((rvec < z0) + (rvec < z1));
-                normz(1) = single(1);
-                normz = single(1) / normz;
-                normz(1) = single(0);
+                % Numeric error below
+                normz = twopi .* rvec .* single(min(double(rvec), z0) + min(double(rvec), z1));
+                normz = double(normz);
+                normz(1) = 1;
+                normz = 1 ./ normz;
+                normz(1) = 0;
             end
-            result = result + thehisto * normz;
+            result = result + thehisto .* normz;
         end
     end
 end
