@@ -1,0 +1,7 @@
+CompileFlags:
+  Add: [
+    "-IC:/Program Files/MATLAB/R2024a/extern/include",
+    "-IC:/Program Files/MATLAB/R2024a/simulink/include",
+    "-DMATLAB_MEX_FILE",
+    "-std=c++17"
+  ]

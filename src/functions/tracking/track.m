@@ -172,40 +172,7 @@ function res = track(xyzs, maxdisp, varargin)
                     end
                 end
 
-                coltot = zeros(m, 1, 'int16');
-                rowtot = zeros(n, 1, 'int16');
-                which1 = ones(n, 1, 'int16');
-                for j = 1:n
-                    s = mod(scube + spos(j) - 1, nblocks) + 1;
-                    w = find(strt(s) ~= 0);
-                    ngood = numel(w);
-                    if ngood ~= 0
-                        s = s(w);
-
-                        maplen = sum(fnsh(s) - strt(s) + 1);
-                        map(1:maplen) = 0;
-                        currentPos = 1;
-                        for k = 1:ngood
-                            range = strt(s(k)):fnsh(s(k));
-                            rangeLength = length(range);
-                            map(currentPos:currentPos + rangeLength - 1) = isort(range);
-                            currentPos = currentPos + rangeLength;
-                        end
-                        mapidx = map(1:currentPos - 1);
-
-                        diffs = xyi(:, mapidx) - pos(:, j);
-                        distq = sum(diffs.^2, 1)';
-
-                        ltmax = distq < maxdisq;
-                        rowtot(j) = sum(ltmax);
-
-                        if rowtot(j) >= 1
-                            w = find(ltmax);
-                            coltot(mapidx(w)) = coltot(mapidx(w)) + 1;
-                            which1(j) = mapidx(w(1));
-                        end
-                    end
-                end
+                [rowtot, coltot, which1] = track_inner_mex(xyi, pos, scube, spos, int32(nblocks), strt, fnsh, isort, maxdisq);
                 ntrk = idlFix(n - sum(rowtot == 0));
                 w = find(rowtot == 1);
                 if ~isempty(w)
