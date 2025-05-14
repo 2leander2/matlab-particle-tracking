@@ -8,12 +8,15 @@ function testTrack()
     % Pre track features are from IDL, so 0-indexed
     featuresIdl = importdata('../../data/pre_tracked_particles/pre_track.txt')';
     % Convert to exact binary representation such that adding 1.0 does not change the value.
-    denominator = 64;
+    denominator = 2^8;
     featuresIdl = round(featuresIdl * denominator) / denominator;
     % Convert positions and time to 1-indexed for MATLAB
     features = featuresIdl;
     features(1:3, :) = features(1:3, :) + 1;
     features(8, :) = features(8, :) + 1;
+    mismatch = isequal(features(1:3, :) - 1, featuresIdl(1:3, :)) && ...
+               isequal(features(8, :) - 1, featuresIdl(8, :));
+    assert(mismatch, 'testTrack.m: Shifting indeces causes an input mismatch!');
 
     maxdisp = single(0.6);
     goodenough = int16(10);
