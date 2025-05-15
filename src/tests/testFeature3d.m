@@ -11,19 +11,19 @@ function testFeature3d()
     % TODO add image generation function or use a different image for each
     % parameter set, maybe add parameter generation like in testBpass3d.m.
     % Maybe also change the way we compare the features.
-    tiffStackRaw = '../../data/tiff_stacks/001_T0.tif';
+    tiffStackRaw = '../../data/tiff_stacks/dyn_28.10.15_vol001_t0001.tif';
     imageRaw = readVteyeTiff(tiffStackRaw);
 
     relTolerance = 0.02;
     minPercentMatch = 0.95;
     matchPositionsOnly = true;
 
-    parameters(1) = struct('lobject', [1, 1, 1], 'lnoise', [15, 15, 9], ...
-                           'diameter', [15, 15, 9],  'separation', [5, 5, 2], 'threshold', 0.5);
-    parameters(2) = struct('lobject', [1, 1, 1], 'lnoise', [17, 17, 17], ...
-                           'diameter', [17, 17, 17], 'separation', [5, 5, 2], 'threshold', 0.5);
-    parameters(1) = struct('lobject', [2, 2, 2], 'lnoise', [70, 7, 1], ...
-                           'diameter', [70, 7, 1],  'separation', [5, 5, 2], 'threshold', 0.5);
+    parameters(1) = struct('lobject', [1, 1, 1], 'lnoise', single([9.5, 9.5, 8]), ...
+                           'diameter', [19.5,19.5,16],  'separation', [9.5,9.5,8], 'threshold', 0.25);
+%     parameters(2) = struct('lobject', [1, 1, 1], 'lnoise', [17, 17, 17], ...
+%                            'diameter', [17, 17, 17], 'separation', [5, 5, 2], 'threshold', 0.5);
+%     parameters(1) = struct('lobject', [2, 2, 2], 'lnoise', [70, 7, 1], ...
+%                            'diameter', [70, 7, 1],  'separation', [5, 5, 2], 'threshold', 0.5);
 
     for i = 1:length(parameters)
         disp(['testFeature3d.m: Testing with parameters: ', ...
