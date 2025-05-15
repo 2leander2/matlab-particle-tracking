@@ -15,35 +15,37 @@ inline double dist2(const T* a, const T* b, int dim) {
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     // Inputs:
-    // [0] xyi:   dim x m (double)
-    // [1] pos:   dim x n (double)
-    // [2] scube: ? x 1 (int32)
-    // [3] spos:  n x 1 (int32)
-    // [4] nblocks: scalar (int32)
-    // [5] strt:  nblocks x 1 (int16)
-    // [6] fnsh:  nblocks x 1 (int16)
-    // [7] isort: m x 1 (int32)
-    // [8] maxdisq: scalar (single)
+    // [0] m: scalar (int32)
+    // [1] n: scalar (int32)
+    // [2] xyi:   dim x m (double)
+    // [3] pos:   dim x n (double)
+    // [4] scube: ? x 1 (int32)
+    // [5] spos:  n x 1 (int32)
+    // [6] nblocks: scalar (int32)
+    // [7] strt:  nblocks x 1 (int16)
+    // [8] fnsh:  nblocks x 1 (int16)
+    // [9] isort: m x 1 (int32)
+    // [10] maxdisq: scalar (single)
     // Outputs:
     // [0] rowtot: n x 1 int32
     // [1] coltot: m x 1 int32
     // [2] which1: n x 1 int32
 
     // Get pointers and sizes
-    mwSize dim = mxGetM(prhs[0]);
-    mwSize m   = mxGetN(prhs[0]);
-    mwSize n   = mxGetN(prhs[1]);
-    mwSize scube_len = mxGetM(prhs[2]);
-    mwSize nblocks = (mwSize)*(int32_T*)mxGetData(prhs[4]);
+    mwSize m   = (mwSize)*(int32_T*)mxGetData(prhs[0]);
+    mwSize n   = (mwSize)*(int32_T*)mxGetData(prhs[1]);
+    mwSize dim = mxGetM(prhs[2]);
+    mwSize scube_len = mxGetM(prhs[4]);
+    mwSize nblocks = (mwSize)*(int32_T*)mxGetData(prhs[6]);
 
-    const double* xyi = mxGetPr(prhs[0]);
-    const double* pos = mxGetPr(prhs[1]);
-    const int32_T* scube = (int32_T*)mxGetData(prhs[2]);
-    const int32_T* spos = (int32_T*)mxGetData(prhs[3]);
-    const int16_T* strt = (int16_T*)mxGetData(prhs[5]);
-    const int16_T* fnsh = (int16_T*)mxGetData(prhs[6]);
-    const int32_T* isort = (int32_T*)mxGetData(prhs[7]);
-    const float maxdisq = mxGetScalar(prhs[8]);
+    const double* xyi = mxGetPr(prhs[2]);
+    const double* pos = mxGetPr(prhs[3]);
+    const int32_T* scube = (int32_T*)mxGetData(prhs[4]);
+    const int32_T* spos = (int32_T*)mxGetData(prhs[5]);
+    const int16_T* strt = (int16_T*)mxGetData(prhs[7]);
+    const int16_T* fnsh = (int16_T*)mxGetData(prhs[8]);
+    const int32_T* isort = (int32_T*)mxGetData(prhs[9]);
+    const float maxdisq = mxGetScalar(prhs[10]);
 
     // Outputs
     plhs[0] = mxCreateNumericMatrix(n, 1, mxINT32_CLASS, mxREAL);

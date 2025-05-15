@@ -183,7 +183,7 @@ function res = track(xyzs, maxdisp, varargin)
 
                 if mexSuccess
                     [rowtot, coltot, which1] = ...
-                      trackInnerMex(xyi, pos, scube, spos, nblocks, strt, fnsh, isort, maxdisq);
+                      trackInnerMex(m, n, xyi, pos, scube, spos, nblocks, strt, fnsh, isort, maxdisq);
                 else
                     [rowtot, coltot, which1] = ...
                       trackInner(m, n, xyi, pos, scube, spos, nblocks, strt, fnsh, isort, maxdisq);
@@ -571,7 +571,7 @@ function res = track(xyzs, maxdisp, varargin)
                     mem = mem(wkeep);
                     uniqid = uniqid(wkeep);
                     nvalid = nvalid(wkeep);
-                    n = numel(wkeep);
+                    n = int32(numel(wkeep));
                     dumphash = zeros(n, 1, 'uint8');
                 end
             end
@@ -606,7 +606,7 @@ function res = track(xyzs, maxdisp, varargin)
             pos = pos(:, wkeep);
             mem = mem(wkeep);
             uniqid = uniqid(wkeep);
-            n = nkeep;
+            n = int32(nkeep);
             dumphash = zeros(nkeep, 1, 'uint8');
             if ~isempty(goodenough)
                 nvalid = nvalid(wkeep);
