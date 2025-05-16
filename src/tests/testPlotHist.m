@@ -2,8 +2,8 @@ function testPlotHist()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/tiff_stacks/001_T0.tif';
-    cachedFeatures = '../../data/cached_features/001_T0.hdf5';
+    tiffStackRaw = '../../data/debug/images/001_T0.tif';
+    cachedFeatures = '../../data/debug/test_cache/001_T0.hdf5';
 
     lobject = [1, 1, 1];
     lnoise = [7.5, 7.5, 7.5];

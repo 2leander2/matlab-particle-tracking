@@ -7,7 +7,7 @@ function testReadVteyeTiff()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStack = '../../data/tiff_stacks/001_T0.tif';
+    tiffStack = '../../data/debug/images/001_T0.tif';
 
     image = readVteyeTiff(tiffStack);
     imageIdl = idlCall(sprintf('read_vteye_tiff(''%s'')', relToAbsPath(tiffStack)), true, false);
