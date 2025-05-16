@@ -2,8 +2,8 @@ function testPlotHist()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/debug/images/001_T0.tif';
-    cachedFeatures = '../../data/debug/test_cache/001_T0.hdf5';
+    tiffStackRaw = '../../data/debug/images/timeseries_fewsteps/timeseries_fewsteps_t0001.tif';
+    cachedFeatures = '../../data/debug/test_cache/timeseries_fewsteps_t0001.mat';
 
     lobject = [1, 1, 1];
     lnoise = [7.5, 7.5, 7.5];
@@ -16,14 +16,13 @@ function testPlotHist()
 
     if isfile(cachedFeatures)
         disp('testPlotHist.m: Loading cached features');
-        features = h5read(cachedFeatures, '/features');
+        features = load(cachedFeatures).features;
     else
-        disp('testPlotHist.m: Computing features');
+        disp('testEclip.m: Computing features');
         features = feature3d(imageBpassed, diameter, ...
                              'separation', separation, ...
                              'threshold', threshold);
-        h5create(cachedFeatures, '/features', size(features));
-        h5write(cachedFeatures, '/features', features);
+        save(cachedFeatures, 'features');
     end
 
     % Adjust features for IDL indexing (x, y, z-coordinates)

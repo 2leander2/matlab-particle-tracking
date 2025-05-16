@@ -14,7 +14,7 @@ function output = fover3d(image, points, varargin)
     rescale = p.Results.rescale;
     nodot = p.Results.nodot;
 
-    nc = size(colormap('default'), 1);
+    nc = size(parula, 1);
     if nc == 0
         error('fover3d.m: No default colormap available!');
     end

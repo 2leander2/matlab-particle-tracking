@@ -3,11 +3,12 @@ function testCompareRuntimes()
     %
     %   TESTCOMPARERUNTIMES() Tests the runtime of the tracking algorithm in MATLAB
     %   and IDL, running 10 iterations and comparing the average runtimes.
+    % DEPRECATED: This function is deprecated and will be removed in a future commit.
 
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/debug/images/001_T0.tif';
+    tiffStackRaw = '../../data/debug/images/timeseries_fewsteps/timeseries_fewsteps_t0001.tif';
     imageRaw = readVteyeTiff(tiffStackRaw);
 
     lnoise = [15, 15, 9];

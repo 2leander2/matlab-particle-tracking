@@ -2,8 +2,10 @@ function testEclip()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/debug/images/001_T0.tif';
-    cachedFeatures = '../../data/debug/test_cache/001_T0.hdf5';
+    tiffStackRaw = ...
+      '../../data/debug/images/timeseries_fewsteps/timeseries_fewsteps_t0001.tif';
+    cachedFeatures = ...
+      '../../data/debug/test_cache/timeseries_fewsteps_t0001.mat';
 
     lobject = [1, 1, 1];
     lnoise = [7.5, 7.5, 7.5];
@@ -16,14 +18,13 @@ function testEclip()
 
     if isfile(cachedFeatures)
         disp('testEclip.m: Loading cached features');
-        features = h5read(cachedFeatures, '/features');
+        features = load(cachedFeatures).features;
     else
         disp('testEclip.m: Computing features');
         features = feature3d(imageBpassed, diameter, ...
                              'separation', separation, ...
                              'threshold', threshold);
-        h5create(cachedFeatures, '/features', size(features));
-        h5write(cachedFeatures, '/features', features);
+        save(cachedFeatures, 'features');
     end
 
     % Adjust features for IDL indexing (x, y, z-coordinates)
@@ -31,6 +32,7 @@ function testEclip()
     featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
 
     imageSize = size(imageRaw);
+    % TODO: NEEDS FIXING
     f1 = [0; single(ceil(diameter(1) / 2)); imageSize(1) - 1 - single(ceil(diameter(1) / 2))];
     f2 = [1; single(ceil(diameter(2) / 2)); imageSize(2) - 1 - single(ceil(diameter(2) / 2))];
     f3 = [2; single(ceil(diameter(3) / 2)); imageSize(3) - 1 - single(ceil(diameter(3) / 2))];

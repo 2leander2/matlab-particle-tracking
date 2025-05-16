@@ -41,3 +41,6 @@ data/experiments/tracked/*
 !data/experiments/features/.gitkeep
 !data/experiments/images/.gitkeep
 !data/experiments/tracked/.gitkeep
+
+data/debug/test_cache/*
+!data/debug/test_cache/.gitkeep
