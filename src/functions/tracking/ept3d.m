@@ -29,9 +29,13 @@ function ept3d(fname, varargin)
     fprintf('ept3d.m: Separation = %s\n', num2str(sep));
 
     f = dir(fname);
+    if isempty(f)
+        error('ept3d.m: No files found');
+    end
+    nf = length(f);
+
     parts = strsplit(f(1).folder, filesep);
     folderName = parts{end};
-
     previousDir = pwd;
     cd(f(1).folder);
     cd(fullfile('..', '..'));
@@ -41,11 +45,6 @@ function ept3d(fname, varargin)
         mkdir(featuresFolder);
     end
     cd(previousDir);
-
-    if isempty(f)
-        error('ept3d.m: No files found');
-    end
-    nf = length(f);
 
     % Initialize progress bar using DataQueue
     dq = parallel.pool.DataQueue;
@@ -70,6 +69,14 @@ function ept3d(fname, varargin)
             continue
         end
         fnamei = fullfile(f(i).folder, f(i).name);
+        [~, filenameWithoutExt, ~] = fileparts(f(i).name);
+        featuresMatFile = fullfile(featuresFolder, ...
+                                   [filenameWithoutExt, '.mat']);
+        if exist(featuresMatFile, 'file')
+            fprintf('ept3d.m: File %s already exists, skipping\n', featuresMatFile);
+            send(dq, []);
+            continue
+        end
         % fprintf('ept3d.m: Loading file %s (%d total)\n', f(i).name, nf);
         switch filetype
             case "gdf"
@@ -115,9 +122,6 @@ function ept3d(fname, varargin)
         % fprintf("ept3d.m: feature3d: %s\n", f(i).name);
         features = feature3d(b, dia, ...
                              "separation", sep, "threshold", single(0.25));
-        [~, filenameWithoutExt, ~] = fileparts(f(i).name);
-        featuresMatFile = fullfile(featuresFolder, ...
-                                   [filenameWithoutExt, '.mat']);
         parsave(featuresMatFile, features);
 
         % Update progress bar
