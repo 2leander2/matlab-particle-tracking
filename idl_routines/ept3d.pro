@@ -118,13 +118,6 @@ for i = 0,nf-1 do begin
    endelse
 	if (flag eq 0b) then message,'need to use /gdf, /tiff, or /noran'
 
-   outputFile = features_folder + path_sep() + filenameWithoutExt + '.gdf'
-   if (file_test(outputFile)) then begin
-      print, 'File already exists: ', outputFile
-      print, 'Skipping file: ', f(i)
-      continue
-   endif
-
    if (keyword_set(invert)) then begin
       a3 = 255b-a3
    endif
@@ -133,6 +126,13 @@ for i = 0,nf-1 do begin
       nx=n_elements(a3(*,0,0))
       ny=n_elements(a3(0,*,0))
       nz=n_elements(a3(0,0,*)) 
+   endif
+
+   outputFile = features_folder + path_sep() + filenameWithoutExt + '.gdf'
+   if (file_test(outputFile)) then begin
+      print, 'File already exists: ', outputFile
+      print, 'Skipping file: ', f(i)
+      continue
    endif
 
 	if (keyword_set(noran) and not keyword_set(nofix)) then begin
