@@ -29,7 +29,8 @@ function ept3d(fname, varargin)
     fprintf('ept3d.m: Separation = %s\n', num2str(sep));
 
     f = dir(fname);
-    [~, folderName] = fileparts(f(1).folder);
+    parts = strsplit(f(1).folder, filesep);
+    folderName = parts{end};
 
     previousDir = pwd;
     cd(f(1).folder);
@@ -45,7 +46,7 @@ function ept3d(fname, varargin)
         error('ept3d.m: No files found');
     end
     nf = length(f);
-    for i = 1:nf
+    parfor i = 1:nf
         if f(i).isdir
             warning('ept3d.m: File %s is a directory, skipping', f(i).name);
             continue
@@ -69,9 +70,7 @@ function ept3d(fname, varargin)
         if invert
             a3 = 255 - a3;
         end
-        if i == 1
-            [nx, ny, nz] = size(a3);
-        end
+        [nx, ny, nz] = size(a3);
         % Numerical inaccuracy below on the second total call.
         za = total(total(a3, 1), 1) ./ nx ./ ny;
         nzarr = single(0:nz - 1)';
@@ -105,6 +104,10 @@ function ept3d(fname, varargin)
         [~, filenameWithoutExt, ~] = fileparts(f(i).name);
         featuresMatFile = fullfile(featuresFolder, ...
                                    [filenameWithoutExt, '.mat']);
-        save(featuresMatFile, 'features');
+        parsave(featuresMatFile, features);
     end
+end
+
+function parsave(fname, data)
+    save(fname, 'data');
 end
