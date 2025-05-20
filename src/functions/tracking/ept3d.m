@@ -5,7 +5,7 @@ function ept3d(fname, varargin)
     addParameter(p, 'bplo', [1, 1, 1]);
     addParameter(p, 'bphi', [5, 5, 5]);
     addParameter(p, 'dia', [11, 11, 11]);
-    addParameter(p, 'sep', [11, 11, 11] ./ 2);
+    addParameter(p, 'sep', floor([11, 11, 11] ./ 2));
     addParameter(p, 'filetype', "gdf");
     addParameter(p, 'invert', false);
     addParameter(p, 'debug', false);
