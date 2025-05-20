@@ -19,7 +19,7 @@ function alldata = catptdata(fname)
                 flag = true;
                 nel = numel(featdat(:, 1));
                 num = nparticles * nf * 1.2;
-                alldata = zeros(nel, num);
+                alldata = zeros(nel, long(num));
             end
             if (count + nparticles) < num - 10
                 alldata(:, count + 1:count + nparticles) = featdat;
@@ -33,4 +33,5 @@ function alldata = catptdata(fname)
             end
         end
     end
+    alldata = alldata(:, 1:count);
 end
