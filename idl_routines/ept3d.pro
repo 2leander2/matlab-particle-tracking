@@ -87,21 +87,44 @@ f = findfile(fname,count=nf)
 ;; findfile goes to find the file(s), you can use wildcards if you want
 if (nf eq 0) then message,'no match', /inf
 
+first_file = f[0]
+folder_path = file_dirname(first_file)
+parts = strsplit(folder_path, path_sep(), /extract)
+folder_name = parts[n_elements(parts)-1]
+cd, current=previous_dir
+cd, folder_path
+cd, '..'
+cd, '..'
+features_folder = file_expand_path('features/'+folder_name)
+if ~file_test(features_folder, /DIRECTORY) then file_mkdir, features_folder
+cd, previous_dir
+
 ;;loop over files
 for i = 0,nf-1 do begin
    message, 'loading file:' + f(i) + '(' + string(nf) + ' total)',/inf
 	flag = 0b
    if (keyword_set(gdf)) then begin
       a3 = read_gdf(f(i)) & flag = 1b
+      filenameWithoutExt = file_basename(f(i), ".gdf")
    endif else begin
 	   if (keyword_set(tiff)) then begin
 	      a3 = read_vteye_tiff(f(i)) & flag = 1b
+         filenameWithoutExt = file_basename(f(i), ".tif")
 	   endif
 		if (keyword_set(noran)) then begin
 	      a3 = read_noran(f(i)) & flag = 1b
+         filenameWithoutExt = file_basename(f(i), ".avi")
 	   endif
    endelse
 	if (flag eq 0b) then message,'need to use /gdf, /tiff, or /noran'
+
+   outputFile = features_folder + path_sep() + filenameWithoutExt + '.gdf'
+   if (file_test(outputFile)) then begin
+      print, 'File already exists: ', outputFile
+      print, 'Skipping file: ', f(i)
+      continue
+   endif
+
    if (keyword_set(invert)) then begin
       a3 = 255b-a3
    endif
@@ -162,8 +185,8 @@ for i = 0,nf-1 do begin
    message,'feature3d:' +f(i),/inf
    c=feature3d(b,dia,sep=sep,thresh=0.25)
    b=0
-   
-   write_gdf,c,'pt.'+f(i)
+
+   write_gdf,c,outputFile
    c=0
 endfor
 
