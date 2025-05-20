@@ -46,25 +46,39 @@ function ept3d(fname, varargin)
         error('ept3d.m: No files found');
     end
     nf = length(f);
+
+    % Initialize progress bar using DataQueue
+    dq = parallel.pool.DataQueue;
+    h = waitbar(0, 'Processing files...');
+    progress = 0;
+    afterEach(dq, @(~) updateWaitbar());
+
+    function updateWaitbar()
+        progress = progress + 1;
+        waitbar(progress / nf, h, sprintf('Processing file %d of %d', progress, nf));
+    end
+
     parfor i = 1:nf
         if f(i).isdir
             warning('ept3d.m: File %s is a directory, skipping', f(i).name);
+            send(dq, []);
             continue
         end
         if ~contains(f(i).name, filetype)
             warning('ept3d.m: File %s is not a %s file, skipping', f(i).name, filetype);
+            send(dq, []);
             continue
         end
-        fname = fullfile(f(i).folder, f(i).name);
-        fprintf('ept3d.m: Loading file %s (%d total)\n', f(i).name, nf);
+        fnamei = fullfile(f(i).folder, f(i).name);
+        % fprintf('ept3d.m: Loading file %s (%d total)\n', f(i).name, nf);
         switch filetype
             case "gdf"
                 % TODO: Implement GDF file reading
                 error('ept3d.m: GDF file reading not implemented');
             case "tif"
-                a3 = readVteyeTiff(fname);
+                a3 = readVteyeTiff(fnamei);
                 if isempty(a3)
-                    error('ept3d.m: No images found in %s', fname);
+                    error('ept3d.m: No images found in %s', fnamei);
                 end
         end
         if invert
@@ -98,14 +112,18 @@ function ept3d(fname, varargin)
 
         b = bpass3d(aa, bplo, bphi);
 
-        fprintf("ept3d.m: feature3d: %s\n", f(i).name);
+        % fprintf("ept3d.m: feature3d: %s\n", f(i).name);
         features = feature3d(b, dia, ...
                              "separation", sep, "threshold", single(0.25));
         [~, filenameWithoutExt, ~] = fileparts(f(i).name);
         featuresMatFile = fullfile(featuresFolder, ...
                                    [filenameWithoutExt, '.mat']);
         parsave(featuresMatFile, features);
+
+        % Update progress bar
+        send(dq, []);
     end
+    close(h);
 end
 
 function parsave(fname, data)
