@@ -27,19 +27,23 @@ function testEclip()
         save(cachedFeatures, 'features');
     end
 
-    % Adjust features for IDL indexing (x, y, z-coordinates)
-    featuresIdl = features;
-    featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
+    d = 5;
+    [x1, x2] = bounds(features(1, :));
+    [y1, y2] = bounds(features(2, :));
+    [z1, z2] = bounds(features(3, :));
 
-    imageSize = size(imageRaw);
-    % TODO: NEEDS FIXING
-    f1 = [0; single(ceil(diameter(1) / 2)); imageSize(1) - 1 - single(ceil(diameter(1) / 2))];
-    f2 = [1; single(ceil(diameter(2) / 2)); imageSize(2) - 1 - single(ceil(diameter(2) / 2))];
-    f3 = [2; single(ceil(diameter(3) / 2)); imageSize(3) - 1 - single(ceil(diameter(3) / 2))];
+    f1 = [0; x1 + d; x2 - d];
+    f2 = [1; y1 + d; y2 - d];
+    f3 = [2; z1 + d; z2 - d];
+
+    f = [f1'; f2'; f3'];
+    f(1, 1) = 1;
+    f(2, 1) = 2;
+    f(3, 1) = 3;
 
     disp('testEclip.m: Running eclip');
-    result = eclip(features, f1, f2, f3);
-    resultIdl = idlCall("eclip($1, $2, $3, $4)", true, false, featuresIdl, f1, f2, f3);
+    result = eclip(features, f);
+    resultIdl = idlCall("eclip($1, $2, $3, $4)", true, false, features, f1, f2, f3);
     assert(isequal(result, resultIdl), 'testEclip: Test failed');
     disp('testEclip.m: Test passed');
 end

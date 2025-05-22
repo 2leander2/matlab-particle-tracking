@@ -1,182 +1,55 @@
-function [result, count] = eclip(data, f1, f2, f3, f4, f5, f6, varargin)
+function [result, wherevar, count] = eclip(data, clip, varargin)
     p = inputParser;
     addParameter(p, 'invert', false);
-    addParameter(p, 'wherevar', false);
     addParameter(p, 'old', false);
+    addParameter(p, 'wherevar', false);
     parse(p, varargin{:});
     invert = p.Results.invert;
-    wherevar = p.Results.wherevar;
     old = p.Results.old;
+    wherevar_flag = p.Results.wherevar;
 
-    result = data;
-    wall = long(size(data, 2));
-    keep = wall;
+    nCols = size(data, 2);
+    keep = true(1, nCols);
 
-    somethingleft = true;
-    cont = true;
-
-    % Could extract all of these into a single function.
-    % For now, keep it like the original code.
-    s = size(f1);
-    if s(2) == 3 && cont
-        w = find((result(f1(1), :) >= f1(2)) && (result(f1(1), :) <= f1(3)));
-        nw = numel(w);
-
-        if nw > 0
-            somethingleft = true;
-            cont = true;
-            result = data(:, w);
-
-            keep = keep(w);
-        elseif old
-            somethingleft = false;
-            cont = true;
-            result = data;
-            keep = wall;
-        else
-            cont = false;
-            somethingleft = false;
+    for i = 1:size(clip, 1)
+        f = clip(i, :);
+        if length(f) ~= 3
+            error('eclip.m: Clip must be vector of 3-element vectors');
         end
-    end
-
-    s = size(f2);
-    if s(2) == 3 && cont
-        w = find((result(f2(1), :) >= f2(2)) && (result(f2(1), :) <= f2(3)));
-        nw = numel(w);
-
-        if nw > 0
-            somethingleft = true;
-            cont = true;
-            result = result(:, w);
-
-            keep = keep(w);
-        elseif old
-            somethingleft = false;
-            cont = true;
-            result = data;
-            keep = wall;
-        else
-            cont = false;
-            somethingleft = false;
+        mask = data(f(1), :) >= f(2) & data(f(1), :) <= f(3);
+        if all(~mask) && old
+            continue
+        elseif all(~mask)
+            keep(:) = false;
+            break
         end
+        keep = keep & mask;
     end
 
-    s = size(f3);
-    if s(2) == 3 && cont
-        w = find((result(f3(1), :) >= f3(2)) && (result(f3(1), :) <= f3(3)));
-        nw = numel(w);
+    if invert
+        keep = ~keep;
+    end
 
-        if nw > 0
-            somethingleft = true;
-            cont = true;
-            result = result(:, w);
-
-            keep = keep(w);
-        elseif old
-            somethingleft = false;
-            cont = true;
-            result = data;
-            keep = wall;
+    if wherevar_flag
+        if any(keep)
+            wherevar = 1:nCols;
+            wherevar = wherevar(keep);
         else
-            cont = false;
-            somethingleft = false;
+            wherevar = -1;
         end
-    end
-
-    s = size(f4);
-    if s(2) == 3 && cont
-        w = find((result(f4(1), :) >= f4(2)) && (result(f4(1), :) <= f4(3)));
-        nw = numel(w);
-
-        if nw > 0
-            somethingleft = true;
-            cont = true;
-            result = result(:, w);
-
-            keep = keep(w);
-        elseif old
-            somethingleft = false;
-            cont = true;
-            result = data;
-            keep = wall;
-        else
-            cont = false;
-            somethingleft = false;
-        end
-    end
-
-    s = size(f5);
-    if s(2) == 3 && cont
-        w = find((result(f5(1), :) >= f5(2)) && (result(f5(1), :) <= f5(3)));
-        nw = numel(w);
-
-        if nw > 0
-            somethingleft = true;
-            cont = true;
-            result = result(:, w);
-
-            keep = keep(w);
-        elseif old
-            somethingleft = false;
-            cont = true;
-            result = data;
-            keep = wall;
-        else
-            cont = false;
-            somethingleft = false;
-        end
-    end
-
-    s = size(f6);
-    if s(2) == 3 && cont
-        w = find((result(f6(1), :) >= f6(2)) && (result(f6(1), :) <= f6(3)));
-        nw = numel(w);
-
-        if nw > 0
-            somethingleft = true;
-            cont = true;
-            result = result(:, w);
-
-            keep = keep(w);
-        elseif old
-            somethingleft = false;
-            cont = true;
-            result = data;
-            keep = wall;
-        else
-            cont = false;
-            somethingleft = false;
-        end
-    end
-
-    empty = zeros(size(data, 2), 1);
-    empty(:) = -1;
-
-    temp = long(size(data, 1));
-    temp(keep) = -1;
-    % Look into this
-    inversekeep = find(temp >= 1);
-
-    if somethingleft && invert
-        result = data(:, inversekeep);
-        wh = inversekeep;
-    elseif somethingleft && ~invert
-        wh = keep;
-    elseif (~somethingleft && invert) || (~somethingleft && old)
-        result = data;
-        wh = wall;
-    elseif (~somethingleft && ~invert) || (~somethingleft && ~old)
-        result = empty;
-        wh = wall;
-    end
-
-    if wh(1) == -1
-        count = 0;
+        result = wherevar;
     else
-        count = numel(wh);
+        wherevar = [];
+        if any(keep)
+            result = data(:, keep);
+        else
+            result = -1 * ones(size(data, 1), 1);
+        end
     end
 
-    if wherevar
-        result = wh;
+    if nargout > 2
+        count = sum(keep);
+    elseif nargout > 1 && ~wherevar_flag
+        count = sum(keep);
     end
 end
