@@ -81,7 +81,7 @@ if (not keyword_set(bplo)) then bplo = [1,1,1]
 if (not keyword_set(bphi)) then bphi = [5,5,5]
 if (not keyword_set(dia)) then   dia = [11,11,11]
 if (not keyword_set(sep)) then   sep = dia/2
-print,"separation = ",sep
+print, 'separation = ' + strjoin(string(sep), ',')
 
 f = findfile(fname,count=nf)
 ;; findfile goes to find the file(s), you can use wildcards if you want
@@ -129,11 +129,14 @@ for i = 0,nf-1 do begin
    endif
 
    outputFile = features_folder + path_sep() + filenameWithoutExt + '.gdf'
+   message, "Checking for file: " + outputFile, /inf
    if (file_test(outputFile)) then begin
-      print, 'File already exists: ', outputFile
-      print, 'Skipping file: ', f(i)
+      message, 'File already exists: ' + outputFile, /inf
+      message, 'Skipping file: ' + f(i), /inf
       continue
-   endif
+   endif else begin
+      message, 'Creating file: ' + outputFile, /inf
+   end
 
 	if (keyword_set(noran) and not keyword_set(nofix)) then begin
 	   ;;compare correlation between 1st, 2nd and last frame to

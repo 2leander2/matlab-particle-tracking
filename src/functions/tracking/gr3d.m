@@ -37,7 +37,6 @@ function result = gr3d(data, varargin)
     enone = 0;
     nnbar = 0;
     if ~noplot
-        figure;
         cla;
         hold on;
     end

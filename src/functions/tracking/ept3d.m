@@ -1,5 +1,7 @@
 function ept3d(fname, varargin)
-    warning('ept3d.m: Default parameters are somewhat arbitrary.');
+    if isempty(varargin)
+        warning('ept3d.m: Default parameters are somewhat arbitrary.');
+    end
 
     p = inputParser;
     addParameter(p, 'bplo', [1, 1, 1]);
