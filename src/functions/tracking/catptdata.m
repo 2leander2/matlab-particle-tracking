@@ -7,7 +7,11 @@ function alldata = catptdata(fname)
     flag = false;
     count = int32(0);
     for i = 1:length(f)
-        fprintf('catptdata.m: %s\n', f(i).name);
+        if ~contains(f(i).name, ".mat")
+            warning('ept3d.m: File %s is not a %s file, skipping', f(i).name, ".mat");
+            continue
+        end
+        fprintf('catptdata.m: Processing %s\n', f(i).name);
         fnamei = fullfile(f(i).folder, f(i).name);
         featdat = load(fnamei).data;
         if numel(featdat) > 4

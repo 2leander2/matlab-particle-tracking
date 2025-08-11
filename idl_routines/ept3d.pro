@@ -71,7 +71,7 @@
 ;  This uses John Crocker's revised "feature3d"
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-pro ept3d, fname, bplo=bplo,bphi=bphi,dia=dia,sep=sep, $
+pro ept3d, fname, features_folder, bplo=bplo,bphi=bphi,dia=dia,sep=sep, $
            gdf=gdf, tiff=tiff, noran=noran, invert=invert, $
            debug=debug, nofix=nofix, pad=pad
 
@@ -86,18 +86,6 @@ print, 'separation = ' + strjoin(string(sep), ',')
 f = findfile(fname,count=nf)
 ;; findfile goes to find the file(s), you can use wildcards if you want
 if (nf eq 0) then message,'no match', /inf
-
-first_file = f[0]
-folder_path = file_dirname(first_file)
-parts = strsplit(folder_path, path_sep(), /extract)
-folder_name = parts[n_elements(parts)-1]
-cd, current=previous_dir
-cd, folder_path
-cd, '..'
-cd, '..'
-features_folder = file_expand_path('features/'+folder_name)
-if ~file_test(features_folder, /DIRECTORY) then file_mkdir, features_folder
-cd, previous_dir
 
 ;;loop over files
 for i = 0,nf-1 do begin

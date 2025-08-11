@@ -1,18 +1,17 @@
 ; catptdata.pro		started 6/18/98 by ERW
 
-function catptdata,fname
-; fname should be filenames, wildcards OK
+function catptdata,dir
 
-f = findfile(fname,count=nf)
-; findfile goes to find the file, you can use wildcards if you
-; want (then f would be an array of files found, nf would be the
-; number of files found).
+f = findfile(dir + '/*', count=nf)
+
+print, nf
 
 if (nf eq 0) then message,'no match'
 
 flag=0b
 count=0L
 for i = 0,nf-1 do begin
+	if ~strmatch(strlowcase(f(i)), '*.gdf') then continue
 	message, 'loading file:' + f(i),/inf
 	featdat = read_gdf(f(i))
 	if (n_elements(featdat) gt 4) then begin

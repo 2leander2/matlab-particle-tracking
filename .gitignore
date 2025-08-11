@@ -33,14 +33,8 @@ octave-workspace
 *idlCall_temp.pro
 *idlScript.pro
 
-# Suggest directory structure for anyone using the repo,
-# without actually uploading any experimental data
-data/experimental/features/*
-data/experimental/images/*
-data/experimental/tracked/*
-!data/experimental/features/.gitkeep
-!data/experimental/images/.gitkeep
-!data/experimental/tracked/.gitkeep
-
-data/debug/test_cache/*
-!data/debug/test_cache/.gitkeep
+# Generated files
+dummy_experiment/cache
+dummy_experiment/features
+dummy_experiment/metadata.mat
+dummy_experiment/track.hdf5

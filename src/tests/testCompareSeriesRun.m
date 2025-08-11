@@ -2,38 +2,32 @@ function testCompareSeriesRun()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffTimeSeriesDir = ...
-        '../../data/debug/images/timeseries_fewsteps';
-    tifftimeSeriesFileWildcard = ...
-        'timeseries_fewsteps_t*.tif';
+    experimentDir = '../../dummy_experiment';
 
-    path = [tiffTimeSeriesDir, '/', tifftimeSeriesFileWildcard];
-    pathIdl = [relToAbsPath(tiffTimeSeriesDir), '\', ...
-               tifftimeSeriesFileWildcard];
+    wildcard = 'timeseries_fewsteps_t*.tif';
 
-    bplo = [1, 1, 1];
-    bphi = [9.5, 9.5, 8];
-    dia = [19, 19, 16];
-    sep = [9.5, 9.5, 8];
+    imageFilenames = [relToAbsPath(experimentDir), '/images/', wildcard];
+
+    featuresDir = [relToAbsPath(experimentDir), '/features'];
+    [~, ~, ~] = mkdir(experimentDir); % Omit "already exists" warning
+
+    lnoise = [1, 1, 1];
+    lobject = [9.5, 9.5, 8];
+    diameter = [19, 19, 16];
+    seperation = [9.5, 9.5, 8];
 
     rmin = 0.0;
     rmax = 10.0;
     deltar = 0.1;
 
-    % ept3d(path, "bplo", bplo, "bphi", bphi, "dia", dia, "sep", sep, "filetype", "tif");
-    idlCall(sprintf('ept3d, ''%s'', bplo=$1, bphi=$2, dia=$3, sep=$4, /tiff', pathIdl), ...
-            true, false, bplo, bphi, dia, sep);
+    ept3d(imageFilenames, featuresDir, ...
+          "lnoise", lnoise, "lobject", lobject, "diameter", diameter, "seperation", seperation);
+    idlCall(sprintf('ept3d, ''%s'', ''%s'', bplo=$1, bphi=$2, dia=$3, sep=$4, /tiff', ...
+                    imageFilenames, featuresDir), ...
+            true, false, lnoise, lobject, diameter, seperation);
 
-    tiffTimeSeriesDir = ...
-        '../../data/experimental/features/dyn_28.10.15';
-    tifftimeSeriesFileWildcard = ...
-        'dyn_28.10.15_vol001_t*.';
-    path = [tiffTimeSeriesDir, '/', tifftimeSeriesFileWildcard, 'mat'];
-    pathIdl = [relToAbsPath(tiffTimeSeriesDir), '\', ...
-               tifftimeSeriesFileWildcard, 'gdf'];
-
-    pta = catptdata(path);
-    ptaIdl = idlCall(sprintf('catptdata(''%s'')', pathIdl), true, false);
+    pta = catptdata(featuresDir);
+    ptaIdl = idlCall(sprintf('catptdata(''%s'')', featuresDir), true, false);
 
     ptc = prepareData(pta);
     ptcIdl = prepareData(ptaIdl);
