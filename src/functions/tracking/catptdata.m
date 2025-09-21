@@ -1,12 +1,12 @@
-function alldata = catptdata(fname)
-    f = dir(fname);
+function alldata = catptdata(featuresDir)
+    f = dirSorted(featuresDir);
     nf = length(f);
     if nf == 0
         error('catptdata.m: No files found');
     end
     flag = false;
     count = int32(0);
-    for i = 1:length(f)
+    for i = 1:nf
         if ~contains(f(i).name, ".mat")
             warning('ept3d.m: File %s is not a %s file, skipping', f(i).name, ".mat");
             continue

@@ -1,4 +1,4 @@
-function ept3d(filename, featuresDir, varargin)
+function ept3d(imageFilesWildcard, featuresDir, varargin)
     if isempty(varargin)
         warning('ept3d.m: Default parameters are somewhat arbitrary.');
     end
@@ -8,7 +8,7 @@ function ept3d(filename, featuresDir, varargin)
     addParameter(p, 'lnoise', []);
     addParameter(p, 'lobject', []);
     addParameter(p, 'diameter', []);
-    addParameter(p, 'seperation', []);
+    addParameter(p, 'separation', []);
 
     addParameter(p, 'invert', false);
     addParameter(p, 'debug', false);
@@ -26,14 +26,14 @@ function ept3d(filename, featuresDir, varargin)
     if isempty(p.Results.diameter)
         error('ept3d.m: diameter parameter is required');
     end
-    if isempty(p.Results.seperation)
-        error('ept3d.m: seperation parameter is required');
+    if isempty(p.Results.separation)
+        error('ept3d.m: separation parameter is required');
     end
 
     bplo = p.Results.lnoise;
     bphi = p.Results.lobject;
     dia = p.Results.diameter;
-    sep = p.Results.seperation;
+    sep = p.Results.separation;
     invert = p.Results.invert;
     debug = p.Results.debug;
     nofix = p.Results.nofix;
@@ -41,7 +41,7 @@ function ept3d(filename, featuresDir, varargin)
 
     fprintf('ept3d.m: Separation = %s\n', num2str(sep));
 
-    f = dir(filename);
+    f = dir(imageFilesWildcard);
     if isempty(f)
         error('ept3d.m: No files found');
     end

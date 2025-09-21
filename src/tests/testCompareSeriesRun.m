@@ -6,7 +6,7 @@ function testCompareSeriesRun()
 
     wildcard = 'timeseries_fewsteps_t*.tif';
 
-    imageFilenames = [relToAbsPath(experimentDir), '/images/', wildcard];
+    imageFilesWildcard = [relToAbsPath(experimentDir), '/images/', wildcard];
 
     featuresDir = [relToAbsPath(experimentDir), '/features'];
     [~, ~, ~] = mkdir(experimentDir); % Omit "already exists" warning
@@ -14,17 +14,17 @@ function testCompareSeriesRun()
     lnoise = [1, 1, 1];
     lobject = [9.5, 9.5, 8];
     diameter = [19, 19, 16];
-    seperation = [9.5, 9.5, 8];
+    separation = [9.5, 9.5, 8];
 
     rmin = 0.0;
     rmax = 10.0;
     deltar = 0.1;
 
-    ept3d(imageFilenames, featuresDir, ...
-          "lnoise", lnoise, "lobject", lobject, "diameter", diameter, "seperation", seperation);
+    ept3d(imageFilesWildcard, featuresDir, ...
+          "lnoise", lnoise, "lobject", lobject, "diameter", diameter, "separation", separation);
     idlCall(sprintf('ept3d, ''%s'', ''%s'', bplo=$1, bphi=$2, dia=$3, sep=$4, /tiff', ...
-                    imageFilenames, featuresDir), ...
-            true, false, lnoise, lobject, diameter, seperation);
+                    imageFilesWildcard, featuresDir), ...
+            true, false, lnoise, lobject, diameter, separation);
 
     pta = catptdata(featuresDir);
     ptaIdl = idlCall(sprintf('catptdata(''%s'')', featuresDir), true, false);
