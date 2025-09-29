@@ -20,13 +20,17 @@ function testCompareSeriesRun()
     rmax = 10.0;
     deltar = 0.1;
 
-    ept3d(imageFilesWildcard, featuresDir, ...
-          "lnoise", lnoise, "lobject", lobject, "diameter", diameter, "separation", separation);
+    subset = [1, 2];
+
+    pta = ept3d(imageFilesWildcard, featuresDir, ...
+                "lnoise", lnoise, "lobject", lobject, ...
+                "diameter", diameter, "separation", separation, ...
+                "subset", subset);
+    
     idlCall(sprintf('ept3d, ''%s'', ''%s'', bplo=$1, bphi=$2, dia=$3, sep=$4, /tiff', ...
                     imageFilesWildcard, featuresDir), ...
             true, false, lnoise, lobject, diameter, separation);
 
-    pta = catptdata(featuresDir);
     ptaIdl = idlCall(sprintf('catptdata(''%s'')', featuresDir), true, false);
 
     ptc = prepareData(pta);
