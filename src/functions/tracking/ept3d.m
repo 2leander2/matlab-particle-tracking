@@ -82,9 +82,6 @@ function alldata = ept3d(imageFilesWildcard, featuresDir, varargin)
         if isempty(a3)
             error('ept3d.m: No images found in %s', fnamei);
         end
-        if invert
-            a3 = 255 - a3;
-        end
         [nx, ny, nz] = size(a3);
         % Numerical inaccuracy below on the second total call.
         za = total(total(a3, 1), 1) ./ nx ./ ny;
