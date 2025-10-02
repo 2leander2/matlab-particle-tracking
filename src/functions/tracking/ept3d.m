@@ -12,6 +12,7 @@ function alldata = ept3d(imageFilesWildcard, featuresDir, varargin)
 
     addParameter(p, 'pad', false);
     addParameter(p, 'subset', []);
+    addParameter(p, 'invalidateCache', false);
 
     parse(p, varargin{:});
 
@@ -35,12 +36,18 @@ function alldata = ept3d(imageFilesWildcard, featuresDir, varargin)
 
     pad = p.Results.pad;
     subset = p.Results.subset;
+    invalidateCache = p.Results.invalidateCache;
 
     fprintf('ept3d.m: Separation = %s\n', num2str(sep));
 
     f = dir(imageFilesWildcard);
     if isempty(f)
         error('ept3d.m: No files found');
+    end
+    if ~isempty(subset)
+        % TODO: Maybe check if subset is valid, however this should be the
+        % user's responsibility
+        f = f(subset);
     end
     nf = length(f);
 
@@ -56,12 +63,6 @@ function alldata = ept3d(imageFilesWildcard, featuresDir, varargin)
     end
 
     parfor i = 1:nf
-        if ~isempty(subset) && ~ismember(i, subset)
-            fprintf('ept3d.m: Skipping file %s (%d not in subset)\n', f(i).name, i);
-            send(dq, []);
-            continue
-        end
-
         if ~contains(f(i).name, ".tif")
             warning('ept3d.m: File %s is not a %s file, skipping', f(i).name, ".tif");
             send(dq, []);
@@ -72,7 +73,7 @@ function alldata = ept3d(imageFilesWildcard, featuresDir, varargin)
         [~, filenameWithoutExt, ~] = fileparts(f(i).name);
         featuresMatFile = fullfile(featuresDir, ...
                                    [filenameWithoutExt, '.mat']);
-        if exist(featuresMatFile, 'file')
+        if exist(featuresMatFile, 'file') && ~invalidateCache
             fprintf('ept3d.m: File %s already exists, skipping\n', featuresMatFile);
             send(dq, []);
             continue
@@ -128,6 +129,9 @@ end
 function alldata = catptdata(featuresDir, subset)
     f = dirSorted(featuresDir);
     f = f(endsWith({f.name}, '.mat'));
+    if ~isempty(subset)
+        f = f(subset);
+    end
     nf = length(f);
     if nf == 0
         error('catptdata.m: No files found');
@@ -135,10 +139,6 @@ function alldata = catptdata(featuresDir, subset)
     flag = false;
     count = int32(0);
     for i = 1:nf
-        if ~isempty(subset) && ~ismember(i, subset)
-            fprintf('catptdata.m: Skipping file %s (%d not in subset)\n', f(i).name, i);
-            continue
-        end
         if ~contains(f(i).name, ".mat")
             warning('ept3d.m: File %s is not a %s file, skipping', f(i).name, ".mat");
             continue
