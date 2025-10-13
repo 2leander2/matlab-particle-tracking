@@ -2,14 +2,14 @@ function testCompareSeriesRun()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    experimentDir = '../../dummy_experiment';
+    experimentDir = '../../dyn_28.10.15';
 
-    wildcard = 'timeseries_fewsteps_t*.tif';
+    wildcard = 'dyn_28.10.15_vol001_t*.tif';
 
     imageFilesWildcard = [relToAbsPath(experimentDir), '/images/', wildcard];
 
     featuresDir = [relToAbsPath(experimentDir), '/features'];
-    [~, ~, ~] = mkdir(experimentDir); % Omit "already exists" warning
+    [~, ~, ~] = mkdir(featuresDir); % Omit "already exists" warning
 
     lnoise = [1, 1, 1];
     lobject = [9.5, 9.5, 8];
@@ -20,13 +20,10 @@ function testCompareSeriesRun()
     rmax = 10.0;
     deltar = 0.1;
 
-    subset = [1, 2];
-
     pta = ept3d(imageFilesWildcard, featuresDir, ...
                 "lnoise", lnoise, "lobject", lobject, ...
-                "diameter", diameter, "separation", separation, ...
-                "subset", subset);
-    
+                "diameter", diameter, "separation", separation);
+
     idlCall(sprintf('ept3d, ''%s'', ''%s'', bplo=$1, bphi=$2, dia=$3, sep=$4, /tiff', ...
                     imageFilesWildcard, featuresDir), ...
             true, false, lnoise, lobject, diameter, separation);
