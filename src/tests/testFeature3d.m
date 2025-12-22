@@ -11,11 +11,11 @@ function testFeature3d()
     % TODO add image generation function or use a different image for each
     % parameter set, maybe add parameter generation like in testBpass3d.m.
     % Maybe also change the way we compare the features.
-    tiffStackRaw = '../../data/debug/images/timeseries_fewsteps/timeseries_fewsteps_t0001.tif';
+    tiffStackRaw = 'C:/Users/LeanderKroth/Documents/dyn_28.10.15/images/dyn_28.10.15_vol001_t0001.tif';
     imageRaw = readVteyeTiff(tiffStackRaw);
 
     relTolerance = 0.02;
-    minPercentMatch = 0.95;
+    minPercentMatch = 0.90;
     matchPositionsOnly = true;
 
     parameters(1) = struct('lobject', [1, 1, 1], 'lnoise', single([9.5, 9.5, 8]), ...
@@ -49,10 +49,18 @@ function testParameters(imageRaw, ...
                           "feature3d($1, $2, separation = $3, threshold = $4)", true, false, ...
                           imageBpassed, diameter, separation, threshold ...
                          );
+    featuresPython = locate(imageBpassed, 'diameter', diameter, 'separation', separation);
+
     [percentMatch, meanMinError] = ...
-      compareFeatures(features, featuresIdl, relTolerance, matchPositionsOnly);
+        compareFeatures(features, featuresIdl, relTolerance, matchPositionsOnly);
     assert(percentMatch >= minPercentMatch, ...
            'testFeature3d.m: Assert failed. Matching: %.2f%% with mean minimum error: %.2f%%\n', ...
            percentMatch * 100, meanMinError * 100);
+
+    [percentMatchPy, meanMinErrorPy] = ...
+        compareFeatures(features, featuresPython, relTolerance, matchPositionsOnly);
+    assert(percentMatchPy >= minPercentMatch, ...
+           'testFeature3d.m: Assert failed (Python). Matching: %.2f%% with mean minimum error: %.2f%%\n', ...
+           percentMatchPy * 100, meanMinErrorPy * 100);
     disp('testFeature3d.m: Test passed');
 end

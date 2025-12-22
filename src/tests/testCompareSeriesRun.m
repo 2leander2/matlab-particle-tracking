@@ -2,9 +2,9 @@ function testCompareSeriesRun()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    experimentDir = '../../dyn_28.10.15';
+    experimentDir = '../../dummy_experiment';
 
-    wildcard = 'dyn_28.10.15_vol001_t*.tif';
+    wildcard = 'timeseries_fewsteps_t*.tif';
 
     imageFilesWildcard = [relToAbsPath(experimentDir), '/images/', wildcard];
 
