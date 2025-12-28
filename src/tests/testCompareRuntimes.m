@@ -8,7 +8,7 @@ function testCompareRuntimes()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/debug/images/timeseries_fewsteps/timeseries_fewsteps_t0001.tif';
+    tiffStackRaw = '../../dummy_experiment/images/timeseries_fewsteps_t0001.tif';
     imageRaw = readVteyeTiff(tiffStackRaw);
 
     lnoise = [15, 15, 9];

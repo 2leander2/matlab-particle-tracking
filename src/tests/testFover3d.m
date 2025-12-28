@@ -3,9 +3,9 @@ function testFover3d()
     addpath(genpath('../functions'));
 
     tiffStackRaw = ...
-        '../../data/debug/images/timeseries_fewsteps/timeseries_fewsteps_t0001.tif';
+        '../../dummy_experiment/images/timeseries_fewsteps_t0001.tif';
     cachedFeatures = ...
-        '../../data/debug/test_cache/timeseries_fewsteps_t0001.mat';
+        '../../dummy_experiment/features/timeseries_fewsteps_t0001.mat';
 
     lobject = [1, 1, 1];
     lnoise = [7.5, 7.5, 7.5];
@@ -18,13 +18,14 @@ function testFover3d()
 
     if isfile(cachedFeatures)
         disp('testFover3d.m: Loading cached features');
-        features = load(cachedFeatures).features;
+        features = load(cachedFeatures).data;
     else
         disp('testEclip.m: Computing features');
         features = feature3d(imageBpassed, diameter, ...
                              'separation', separation, ...
                              'threshold', threshold);
-        save(cachedFeatures, 'features');
+        data = features;
+        save(cachedFeatures, "data");
     end
 
     % Adjust features for IDL indexing (x, y, z-coordinates)

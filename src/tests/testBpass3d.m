@@ -18,9 +18,7 @@ function testBpass3d()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    % TODO: add image generation function or use a different image for each
-    % parameter set.
-    tiffStackRaw = '../../data/debug/images/timeseries_fewsteps/timeseries_fewsteps_t0001.tif';
+    tiffStackRaw = '../../dummy_experiment/images/timeseries_fewsteps_t0001.tif';
     imageRaw = readVteyeTiff(tiffStackRaw);
     normalizedTolerance = 0.02;
     showFigure = true;

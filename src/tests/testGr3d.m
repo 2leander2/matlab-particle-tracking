@@ -2,7 +2,7 @@ function testGr3d()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    trackedIdl = importdata('../../data/debug/tracked/track.txt')';
+    trackedIdl = importdata('../../dummy_experiment/track.txt')';
     denominator = 64;
     trackedIdl = round(trackedIdl * denominator) / denominator;
     % Convert positions and time to 1-indexed for MATLAB

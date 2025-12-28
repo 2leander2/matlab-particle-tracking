@@ -8,10 +8,7 @@ function testFeature3d()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    % TODO add image generation function or use a different image for each
-    % parameter set, maybe add parameter generation like in testBpass3d.m.
-    % Maybe also change the way we compare the features.
-    tiffStackRaw = 'C:/Users/LeanderKroth/Documents/dyn_28.10.15/images/dyn_28.10.15_vol001_t0001.tif';
+    tiffStackRaw = '../../dummy_experiment/images/timeseries_fewsteps_t0001.tif';
     imageRaw = readVteyeTiff(tiffStackRaw);
 
     relTolerance = 0.02;

@@ -16,8 +16,10 @@ function testAll()
     testBytscl();
     testConversionFunctions();
     testConvol();
+    testEclip();
     testFeature3d();
     testFover3d();
+    testGr3d();
     testPlotHist();
     testReadVteyeTiff();
     testTrack();
