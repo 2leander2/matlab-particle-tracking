@@ -2,8 +2,8 @@ function testPlotHist()
     dbstop if error;
     addpath(genpath('../functions'));
 
-    tiffStackRaw = '../../data/debug/images/timeseries_fewsteps/timeseries_fewsteps_t0001.tif';
-    cachedFeatures = '../../data/debug/test_cache/timeseries_fewsteps_t0001.mat';
+    tiffStackRaw = '../../dummy_experiment/images/timeseries_fewsteps_t0001.tif';
+    cachedFeatures = '../../dummy_experiment/features/timeseries_fewsteps_t0001.mat';
 
     lobject = [1, 1, 1];
     lnoise = [7.5, 7.5, 7.5];
