@@ -9,12 +9,12 @@ function [y, dy] = polint(xa, ya, x)
     end
 
     [~, nsIdx] = min(abs(x - xa));
-    ns = nsIdx - 1;
+    ns = nsIdx - 1; % 0-based index
 
     c = ya;
     d = ya;
     y = ya(nsIdx);
-    ns = max(0, ns - 1);
+    ns = ns - 1; % Can be -1
 
     for m = 1:n - 1
         ho = xa(1:n - m) - x;
@@ -27,24 +27,13 @@ function [y, dy] = polint(xa, ya, x)
         den = w ./ den;
         d = hp .* den;
         c = ho .* den;
+
         if 2 * ns < n - m - 1
-            ns = max(0, ns);
-            if ns + 1 >= 1 && ns + 1 <= numel(c)
-                dy = c(ns + 1);
-            else
-                dy = 0;
-            end
+            dy = c(ns + 2); % c[ns+1] -> c(ns+2)
         else
-            ns = max(0, min(ns, numel(d) - 1));
-            if ns >= 0 && ns + 1 <= numel(d)
-                dy = d(ns + 1);
-                ns = max(0, ns - 1);
-            else
-                dy = 0;
-                ns = max(0, ns - 1);
-            end
+            dy = d(ns + 1); % d[ns] -> d(ns+1)
+            ns = ns - 1;
         end
         y = y + dy;
     end
 end
-
