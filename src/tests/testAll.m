@@ -20,6 +20,11 @@ function testAll()
     testFeature3d();
     testFover3d();
     testGr3d();
+    testMonotonic();
+    testPolint();
+    testWhereToMulti();
+    testExtractSsfKm();
+    testSsfRefineKm();
     testPlotHist();
     testReadVteyeTiff();
     testTrack();
