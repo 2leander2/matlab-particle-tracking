@@ -31,8 +31,8 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
 
     cl = ceil(extent / 2);
     fcl = eclip(f, [[1, cl(1), boxsize(1) - cl(1) - 1]; ...
-                     [2, cl(2), boxsize(2) - cl(2) - 1]; ...
-                     [3, cl(3), boxsize(3) - cl(3) - 1]]);
+                    [2, cl(2), boxsize(2) - cl(2) - 1]; ...
+                    [3, cl(3), boxsize(3) - cl(3) - 1]]);
     fprintf('Clipped features to: [%d, %d], [%d, %d], [%d, %d]\n', ...
             cl(1), boxsize(1) - cl(1) - 1, cl(2), boxsize(2) - cl(2) - 1, ...
             cl(3), boxsize(3) - cl(3) - 1);
@@ -182,13 +182,13 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
         check = fint(:, nw);
         fint(:, nw) = 0;
         for i = 1:3
-            fchi(i, w) = fint(i, w) - iterate(i) + chitemp(i, w);
+            fchi(i, w) = fint(i, w) - iterate(i) + chitemp(i, w) - 1;
             fchi(i, nw) = 0;
         end
     else
         newparts = nparts;
         for i = 1:3
-            fchi(i, :) = fint(i, :) - iterate(i) + chitemp(i, :);
+            fchi(i, :) = fint(i, :) - iterate(i) + chitemp(i, :) - 1;
         end
     end
 
@@ -263,7 +263,7 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
             for k = 1:3
                 if flags(k, fintedge(4, feat)) <= 1
                     if flags(k, fintedge(4, feat)) == 0
-                        ina = single(0:numel(curve(k, :, fintedge(4, feat))) - 1);
+                        ina = single(1:numel(curve(k, :, fintedge(4, feat))));
                         arr = curve(k, :, fintedge(4, feat));
                         arr = arr(:);
 
@@ -276,7 +276,7 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
                         end
                     else
                         wti = find(curve(k, :, fintedge(4, feat)) ~= 100000);
-                        ina = single(0:numel(wti) - 1) + wti(1) - 1;
+                        ina = single(wti);
                         arr = curve(k, wti, fintedge(4, feat));
                         arr = arr(:);
 
@@ -325,7 +325,7 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
 
         if fchi(1, fintbulk(4, feat)) ~= 0
             for k = 1:3
-                ina = single(0:numel(curve(k, :, fintbulk(4, feat))) - 1);
+                ina = single(1:numel(curve(k, :, fintbulk(4, feat))));
                 arr = curve(k, :, fintbulk(4, feat));
                 arr = arr(:);
 
@@ -396,7 +396,6 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
     end
 
     fchi = eclip(fchi, [[1, cl(1), boxsize(1) - cl(1) - 1]; ...
-                         [2, cl(2), boxsize(2) - cl(2) - 1]; ...
-                         [3, cl(3), boxsize(3) - cl(3) - 1]]);
+                        [2, cl(2), boxsize(2) - cl(2) - 1]; ...
+                        [3, cl(3), boxsize(3) - cl(3) - 1]]);
 end
-

@@ -7,18 +7,18 @@ function [p, chisq] = idlPolyfitWithChisq(x, y, ndegree)
     n = numel(x);
     m = ndegree + 1;
 
-    x = double(x);
-    y = double(y);
+    x = single(x);
+    y = single(y);
 
-    vander = zeros(n, m);
+    vander = zeros(n, m, 'single');
     for j = 0:ndegree
-        vander(:, j + 1) = x.^double(j);
+        vander(:, j + 1) = x.^single(j);
     end
 
-    a = (vander' * vander) \ (vander' * y);
-    p = flip(a)';
+    % Use pinv (SVD) to match IDL's poly_fit behavior
+    a = pinv(vander) * y;
+    p = a';
 
     yFit = vander * a;
     chisq = sum((y - yFit).^2);
 end
-
