@@ -30,17 +30,16 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
     end
 
     cl = ceil(extent / 2);
-    fcl = eclip(f, [[1, cl(1), boxsize(1) - cl(1) - 1]; ...
-                    [2, cl(2), boxsize(2) - cl(2) - 1]; ...
-                    [3, cl(3), boxsize(3) - cl(3) - 1]]);
-    fprintf('Clipped features to: [%d, %d], [%d, %d], [%d, %d]\n', ...
-            cl(1), boxsize(1) - cl(1) - 1, cl(2), boxsize(2) - cl(2) - 1, ...
-            cl(3), boxsize(3) - cl(3) - 1);
+    % Standard bounds (matches IDL's 0-based clipping logic with cl+1 offset)
+    fcl = eclip(f, [[1, cl(1) + 1, boxsize(1) - cl(1)]; ...
+                    [2, cl(2) + 1, boxsize(2) - cl(2)]; ...
+                    [3, cl(3) + 1, boxsize(3) - cl(3)]]);
+
     nparts = size(fcl, 2);
     id = single(1:nparts);
     junk = fcl(4:end, :);
     fint = [fcl(1:3, :); id];
-    fint(1:3, :) = round(fint(1:3, :));
+    fint(1:3, :) = idlRound(fint(1:3, :) - 1) + 1;
 
     coorderr = zeros(6, nparts, 'single');
 
@@ -52,7 +51,6 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
 
     if ~isempty(ssf)
     else
-        fprintf('%% ssf_refine: Generating ssf\n');
         ssf = extractSsfKm(a, fcl, extent);
     end
     ssfraw = ssf;
@@ -77,8 +75,6 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
     else
         ssf = bytscl(ssf);
     end
-
-    fprintf('%% ssf_refine: Generated ssf\n');
 
     wh = find(ssf > 0);
     n = numel(wh);
@@ -105,10 +101,6 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
     feat = zeros(2 * ex(1) + 1, 2 * ex(2) + 1, 2 * ex(3) + 1, 'single');
 
     for i = 1:nparts
-        if mod(i - 1, 100) == 0
-            fprintf('%% ssf_refine: Testing chi-squared on grid %d of %d\n', i - 1, nparts - 1);
-        end
-
         for j = 1:ncol
             for k = 1:ncol
                 for l = 1:ncol
@@ -147,6 +139,8 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
         [~, whminIdx] = min(chiB2(:, :, :, i), [], 'all', 'linear');
         [~, whsumsqminIdx] = min(sumsq(:, :, :, i), [], 'all', 'linear');
         whsumsqmin(1, i) = whsumsqminIdx;
+        whsumsqmin(2, i) = int32(whminIdx - 1);
+
         [xm, ym, zm] = whereToMulti(sumsq(:, :, :, i), whsumsqminIdx - 1);
         xm = xm + 1;
         ym = ym + 1;
@@ -156,20 +150,16 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
         yslice = reshape(sumsq(xm, :, zm, i), ncol, 1);
         zslice = reshape(sumsq(xm, ym, :, i), ncol, 1);
 
-        dx = monotonic(diff(xslice), 'condition', 0.1);
-        dy = monotonic(diff(yslice), 'condition', 0.1);
-        dz = monotonic(diff(zslice), 'condition', 0.1);
+        dx = monotonic(deriv(xslice), 'condition', 0.1);
+        dy = monotonic(deriv(yslice), 'condition', 0.1);
+        dz = monotonic(deriv(zslice), 'condition', 0.1);
 
         if dx == 0 || dy == 0 || dz == 0
             whsumsqmin(1, i) = 63;
             whsumsqmin(2, i) = 2;
-            [x, y, z] = whereToMulti(sumsq(:, :, :, i), 62);
-            chitemp(1, i) = x + 1;
-            chitemp(2, i) = y + 1;
-            chitemp(3, i) = z + 1;
         end
 
-        [x, y, z] = whereToMulti(sumsq(:, :, :, i), whsumsqminIdx - 1);
+        [x, y, z] = whereToMulti(sumsq(:, :, :, i), whsumsqmin(1, i) - 1);
         chitemp(1, i) = x + 1;
         chitemp(2, i) = y + 1;
         chitemp(3, i) = z + 1;
@@ -244,8 +234,6 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
     fnew = idlFix(fnew);
     fchi = idlFix(fchi);
 
-    fprintf('%% ssf_refine: Finished finding minimum of hypersurface to nearest pixel\n');
-
     whMin = zeros(3, nparts, 'single');
     interpolationError = zeros(3, nparts, 'single');
     subpix = zeros(3, precision + 1, 'single');
@@ -255,10 +243,6 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
     chisq = zeros(nparts, 1, 'single');
 
     for feat = 1:nedge
-        if feat == 1
-            fprintf('Dealing first with particles at the edges\n');
-        end
-
         if fchi(1, fintedge(4, feat)) ~= 0
             for k = 1:3
                 if flags(k, fintedge(4, feat)) <= 1
@@ -303,6 +287,10 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
                 else
                     wm = wmin(1);
                 end
+
+                % Adjust for 0-based indexing
+                wm = wm - 1;
+
                 if p(3) < 0 || abs(difference) > 1.5 || chisq(fintedge(4, feat)) > 0
                     whMin(k, fintedge(4, feat)) = wm;
                 else
@@ -319,10 +307,6 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
     end
 
     for feat = 1:newparts - nedge
-        if mod(feat - 1, 100) == 0
-            fprintf('%% ssf_refine: Finding minimum of hypersurface by interpolation %d of %d\n', feat - 1, newparts - nedge - 1);
-        end
-
         if fchi(1, fintbulk(4, feat)) ~= 0
             for k = 1:3
                 ina = single(1:numel(curve(k, :, fintbulk(4, feat))));
@@ -341,6 +325,7 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
             for k = 1:3
                 xcoo = single(0:precision);
                 [p, fro] = idlPolyfitWithChisq(xcoo, subpix(k, :), 2);
+
                 chisq(fintbulk(4, feat)) = fro;
                 newmin = (-1 * p(2)) / (2 * p(3));
                 difference = newmin / precision - 0.5;
@@ -350,6 +335,10 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
                 else
                     wm = wmin(1);
                 end
+
+                % Adjust for 0-based indexing
+                wm = wm - 1;
+
                 if p(3) < 0 || abs(difference) > 1.5 || chisq(fintbulk(4, feat)) > 0
                     whMin(k, fintbulk(4, feat)) = wm;
                 else
@@ -395,7 +384,8 @@ function fchi = ssfRefineKm(a, f, extent, varargin)
         warning('ssfRefineKm.m: duplicates keyword not yet implemented');
     end
 
-    fchi = eclip(fchi, [[1, cl(1), boxsize(1) - cl(1) - 1]; ...
-                        [2, cl(2), boxsize(2) - cl(2) - 1]; ...
-                        [3, cl(3), boxsize(3) - cl(3) - 1]]);
+    fchi = eclip(fchi, [[1, cl(1) + 1, boxsize(1) - cl(1)]; ...
+                        [2, cl(2) + 1, boxsize(2) - cl(2)]; ...
+                        [3, cl(3) + 1, boxsize(3) - cl(3)]]);
+
 end

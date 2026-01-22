@@ -8,13 +8,15 @@ function [y, dy] = polint(xa, ya, x)
         error('polint.m: Input X and Y vectors must have same number of elements');
     end
 
-    [~, nsIdx] = min(abs(x - xa));
-    ns = nsIdx - 1; % 0-based index
+    xa = reshape(xa, 1, []);
+    ya = reshape(ya, 1, []);
+
+    [~, ns] = min(abs(x - xa));
 
     c = ya;
     d = ya;
-    y = ya(nsIdx);
-    ns = ns - 1; % Can be -1
+    y = ya(ns);
+    ns = ns - 1;
 
     for m = 1:n - 1
         ho = xa(1:n - m) - x;
@@ -25,13 +27,14 @@ function [y, dy] = polint(xa, ya, x)
             error('polint.m: All input X vector values must be distinct');
         end
         den = w ./ den;
-        d = hp .* den;
-        c = ho .* den;
 
-        if 2 * ns < n - m - 1
-            dy = c(ns + 2); % c[ns+1] -> c(ns+2)
+        d(1:n - m) = hp .* den;
+        c(1:n - m) = ho .* den;
+
+        if 2 * ns < (n - m + 1)
+            dy = c(ns + 1);
         else
-            dy = d(ns + 1); % d[ns] -> d(ns+1)
+            dy = d(ns);
             ns = ns - 1;
         end
         y = y + dy;

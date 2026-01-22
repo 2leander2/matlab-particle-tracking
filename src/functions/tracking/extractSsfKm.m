@@ -6,7 +6,7 @@ function ssf = extractSsfKm(a, f, extent, varargin)
 
     if ~isempty(subset)
         h = histogram(f(5, :), 50);
-        l = h.BinEdges(1:end-1) + diff(h.BinEdges) / 2;
+        l = h.BinEdges(1:end - 1) + diff(h.BinEdges) / 2;
         fitz = idlCall("gaussfit($1, $2, nterms=3)", false, false, l, h.Values);
         w = find(f(5, :) >= (1 - subset) * fitz(1) & f(5, :) <= (1 + subset) * fitz(1));
         fint = f(1:3, w);
@@ -21,7 +21,7 @@ function ssf = extractSsfKm(a, f, extent, varargin)
         maxVal = 255;
     end
 
-    fint = round(fint);
+    fint = idlRound(fint - 1) + 1;
 
     ssf = zeros(extent(1), extent(2), extent(3), 'single');
     filteredSsf = ssf;
@@ -44,4 +44,3 @@ function ssf = extractSsfKm(a, f, extent, varargin)
     ssf = ssf / size(fint, 2);
     ssfIntensity = ssfIntensity / size(fint, 2);
 end
-

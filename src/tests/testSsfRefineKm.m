@@ -31,21 +31,13 @@ function testSsfRefineKm()
     sigma = 1;
     precision = 10;
 
-    % Add ID to features to track them
     features(8, :) = 1:size(features, 2);
-
-    % Use a subset of features to avoid IDL crash on specific particles
-    % The crash happens around particle 3300, so taking first 1000 is safe
     features = features(:, 1:1000);
 
     featuresIdl = features;
     featuresIdl(1:3, :) = featuresIdl(1:3, :) - 1;
 
     imageRawIdl = imageRaw;
-    if max(imageRawIdl(:)) > 255
-        imageRawIdl = ((imageRawIdl - min(imageRawIdl(:))) / ...
-                       (max(imageRawIdl(:)) - min(imageRawIdl(:)))) * 255;
-    end
 
     disp('testSsfRefineKm.m: Running ssfRefineKm');
     result = ssfRefineKm(imageRaw, features, extent, ...
@@ -56,7 +48,6 @@ function testSsfRefineKm()
     fprintf('Size of result: %s\n', mat2str(size(result)));
     fprintf('Size of resultIdl: %s\n', mat2str(size(resultIdl)));
 
-    % Match results by ID (row 12)
     idRow = 12;
     [~, idxResult, idxIdl] = intersect(result(idRow, :), resultIdl(idRow, :));
     result = result(:, idxResult);
@@ -65,7 +56,6 @@ function testSsfRefineKm()
     fprintf('Matched %d particles\n', size(result, 2));
 
     result(1:3, :) = result(1:3, :) - 1;
-    % resultIdl is already 0-based from IDL
 
     diffs = abs(result - resultIdl);
     maxDiffs = max(diffs, [], 2);
